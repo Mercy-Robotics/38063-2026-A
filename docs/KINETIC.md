@@ -208,4 +208,9 @@ Not yet checked on our robot with 1.9.29. Robot on blocks, one person at **STOP*
 - [ ] **K13** **Vision** page: temperature ____ °C, fps ____, pipeline 0.
 - [ ] **K14** INIT each main OpMode: its tab opens by itself and no card is empty, cut off or needs scrolling at 1366 x 768. Exceptions ____ .
 - [ ] **K15** Optional: **3D Field**, **Import CAD**, a point named `Camera` on the lens, **Align and save**. Then `Robot3dCameraTest` runs and passes (lens within 0.5 in).
-- [ ] **K16** Gamepads (new in 1.9.17), "BioBuzzRobot": the Driver Station gamepad drives, rumbles and shows the alliance light, with competition mode off and on. Laptop gamepad: turn off the laptop's Wi-Fi while a stick is held, and the wheels stop.
+- [ ] **K16** Gamepads (new in 1.9.17), "BioBuzzRobot": the Driver Station gamepad drives, rumbles and shows the alliance light, with competition mode off and on. Laptop gamepad:
+  - [ ] Hold a stick and turn off the laptop's Wi-Fi: the wheels stop.
+  - [ ] Turn the Wi-Fi back on with the stick still held: the wheels stay stopped until you let go of everything once.
+  - [ ] Hold a laptop button and move the Driver Station stick: the Driver Station takes over at once. Let go of that stick: after 0.3 s the laptop drives again, but the held button does nothing until you release it.
+  - [ ] Turn on a second laptop's gamepad with the same number: it is refused with a message.
+  - [ ] Hold a laptop stick while pressing INIT, then again while pressing START: it reads as centered for the first 0.5 s.
