@@ -375,7 +375,7 @@ public final class BioBuzzConstants {
         /** ADD: longest drive in (in), at most COLLECT_STANDOFF_IN; ConstantsCheck keeps the tip in front of the FLOWER's bar. */
         @KineticTunable(label = "Longest drive in", units = "in", min = 0.6, max = 24,
                 description = "Hard limit on the drive in; at most the standoff. Too far puts the tip into the FLOWER's bar.")
-        public static double COLLECT_DRIVE_IN_MAX_IN = 6.25;
+        public static double COLLECT_DRIVE_IN_MAX_IN = 7.0;
         /** ADD: the shovel stows only this far from the FLOWER plate (in), so it never swings back inside the FLOWER. */
         @KineticTunable(label = "Clear before stow", units = "in", min = 4.5, max = 24,
                 description = "The shovel stows only once the front is this far from the FLOWER plate.")
@@ -407,11 +407,11 @@ public final class BioBuzzConstants {
         /** TUNE: wait at the back wall with the intake on (s). */
         @KineticTunable(label = "Wait at the back wall", units = "s", min = 0, max = 10,
                 description = "Wait at the back wall, intake on, while POLLEN roll in; more collects more but costs time.")
-        public static double COLLECT_SEC = 1.5;
+        public static double COLLECT_SEC = 1.0;
         /** TUNE: wiggle: back up this far and push in again, shovel out (in); 0 = none. */
         @KineticTunable(label = "Wiggle distance", units = "in", min = 0, max = 4,
                 description = "How far each wiggle backs up before pushing in again; 0 = no wiggle.")
-        public static double COLLECT_WIGGLE_IN = 4.0;
+        public static double COLLECT_WIGGLE_IN = 2.0;
         /** TUNE: number of wiggles after the wait. */
         @KineticTunable(label = "Wiggles", min = 1, max = 4,
                 description = "Wiggles after the wait; each adds about 1.4 s.")
@@ -419,11 +419,11 @@ public final class BioBuzzConstants {
         /** TUNE: after backing clear, shovel out: strafe this far left, right and back to center (in); 0 = none. */
         @KineticTunable(label = "Side wiggle", units = "in", min = 0, max = 3,
                 description = "After backing clear, shovel out: strafe this far left, right and back; 0 = none.")
-        public static double COLLECT_SIDE_WIGGLE_IN = 2.0;
+        public static double COLLECT_SIDE_WIGGLE_IN = 1.0;
         /** TUNE: at the back wall, lift the shovel this far and back down (deg); 0 = none. */
         @KineticTunable(label = "Jog angle", units = "deg", min = 0, max = 90,
                 description = "At the back wall the shovel lifts this far and back down to shake POLLEN loose; 0 = no jog.")
-        public static double COLLECT_JOG_DEG = 45.0;
+        public static double COLLECT_JOG_DEG = 60.0;
         /** TUNE: number of jogs during COLLECT_SEC. */
         @KineticTunable(label = "Jogs", min = 0, max = 4,
                 description = "Shovel jogs during the wait at the back wall; 0 = none.")
@@ -431,7 +431,7 @@ public final class BioBuzzConstants {
         /** TUNE: time up, then the same time down, for one jog (s); the servo needs about 0.25 s for 60 deg. */
         @KineticTunable(label = "Jog half time", units = "s", min = 0.05, max = 1,
                 description = "Time up, then the same time down, for one jog; raise it if the shovel does not get there.")
-        public static double COLLECT_JOG_HALF_SEC = 0.5;
+        public static double COLLECT_JOG_HALF_SEC = 0.3;
         /** TUNE: AUTO only: the shovel stays down this long after backing clear, intake on (s); 0 = stow at once. */
         @KineticTunable(label = "AUTO stow delay", units = "s", min = 0, max = 2,
                 description = "AUTO keeps the shovel down this long after backing clear, intake on; 0 = stow at once.")
