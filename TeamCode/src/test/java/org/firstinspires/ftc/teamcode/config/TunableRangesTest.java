@@ -164,7 +164,7 @@ public class TunableRangesTest {
     /** Values the code reads only at INIT are locked while RUNNING, so Kinetic never shows a change that does nothing. */
     @Test
     public void initOnlyValuesAreLockedWhileRunning() throws Exception {
-        for (String name : new String[]{"FLYWHEEL_APPLY_PIDF", "AT_SPEED_BELOW_FRAC", "AT_SPEED_ABOVE_FRAC"}) {
+        for (String name : new String[]{"FLYWHEEL_KINETIC", "FLYWHEEL_APPLY_PIDF", "AT_SPEED_BELOW_FRAC", "AT_SPEED_ABOVE_FRAC"}) {
             KineticTunable a = BioBuzzConstants.Shooter.class.getField(name).getAnnotation(KineticTunable.class);
             assertFalse(name + " needs whileRunning = false", a.whileRunning());
         }

@@ -104,9 +104,13 @@ public final class BioBuzzConstants {
                 {33.0, 1125.0},
                 {37.0, 1125.0},
                 {43.0, 1125.0}};
-        /** VERIFY: send the flywheel PIDF to the motor at INIT and when a gain changes. */
+        /** VERIFY on the robot: Kinetic holds the flywheel speed and corrects for the battery. Off = the hub's own speed control. */
+        @KineticTunable(label = "Kinetic flywheel control", whileRunning = false,
+                description = "On: Kinetic holds the speed and corrects for the battery. Off: the hub does, as before.")
+        public static boolean FLYWHEEL_KINETIC = true;
+        /** VERIFY: send the flywheel PIDF to the motor at INIT and when a gain changes (only with FLYWHEEL_KINETIC off). */
         @KineticTunable(label = "Send flywheel gains", whileRunning = false,
-                description = "On: the four gains below go to the motor. Off: the motor keeps its own gains.")
+                description = "Hub control only. On: the four gains below go to the motor. Off: the motor keeps its own.")
         public static boolean FLYWHEEL_APPLY_PIDF = true;
         /** TUNE: flywheel P gain (goBILDA StarterBot value). */
         @KineticTunable(label = "Flywheel P", role = KineticRoles.GAIN, min = 0,
@@ -158,6 +162,12 @@ public final class BioBuzzConstants {
         public static double EMPTY_AFTER_LAST_SHOT_SEC = 1.2;
 
         // ---- fixed ----
+        /** VERIFY: battery voltage (V) at which the four gains were tuned; nobody wrote it down. Kinetic control turns the gains into volts with it. */
+        public static final double FLYWHEEL_GAINS_AT_VOLTS = 12.0;
+        /** FIXED: the hub's gains count full power as 32767. */
+        public static final double HUB_FULL_POWER = 32767.0;
+        /** TUNE: time between two battery (and flywheel current) readings (s); each one is a hub call. */
+        public static final double FLYWHEEL_BATTERY_READ_SEC = 0.5;
         /** VERIFY (ask a mentor): fastest flywheel speed Kinetic accepts (ticks/s); the motor tops out near 2800. */
         public static final double FLYWHEEL_MAX_TPS = 2800.0;
         /** FIXED (ask a mentor): fastest speed the Manual TeleOp D-pad may reach (ticks/s). */

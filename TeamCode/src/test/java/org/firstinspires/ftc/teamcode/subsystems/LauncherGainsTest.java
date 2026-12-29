@@ -27,6 +27,7 @@ public class LauncherGainsTest {
     private Launcher launcher;
 
     // The shipped values, put back after each test.
+    private boolean savedKinetic;
     private boolean savedApply;
     private double savedP;
     private double savedI;
@@ -35,6 +36,8 @@ public class LauncherGainsTest {
 
     @Before
     public void setUp() {
+        savedKinetic = BioBuzzConstants.Shooter.FLYWHEEL_KINETIC;
+        BioBuzzConstants.Shooter.FLYWHEEL_KINETIC = false;     // the hub's own speed control
         savedApply = BioBuzzConstants.Shooter.FLYWHEEL_APPLY_PIDF;
         savedP = BioBuzzConstants.Shooter.FLYWHEEL_PIDF_P;
         savedI = BioBuzzConstants.Shooter.FLYWHEEL_PIDF_I;
@@ -45,6 +48,7 @@ public class LauncherGainsTest {
 
     @After
     public void restoreConstants() {
+        BioBuzzConstants.Shooter.FLYWHEEL_KINETIC = savedKinetic;
         BioBuzzConstants.Shooter.FLYWHEEL_APPLY_PIDF = savedApply;
         BioBuzzConstants.Shooter.FLYWHEEL_PIDF_P = savedP;
         BioBuzzConstants.Shooter.FLYWHEEL_PIDF_I = savedI;

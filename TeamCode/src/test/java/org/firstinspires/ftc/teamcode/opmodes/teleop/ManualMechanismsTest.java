@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -35,9 +36,18 @@ public class ManualMechanismsTest {
     // Pretend clock (s) for the gate.
     private double clock;
     private ManualMechanisms mechanisms;
+    private boolean savedKinetic;
 
+    @After
+    public void restore() {
+        BioBuzzConstants.Shooter.FLYWHEEL_KINETIC = savedKinetic;
+    }
+
+    /** The hub's own speed control, so the log shows the asked speed; LauncherKineticTest covers Kinetic's. */
     @Before
     public void setUp() {
+        savedKinetic = BioBuzzConstants.Shooter.FLYWHEEL_KINETIC;
+        BioBuzzConstants.Shooter.FLYWHEEL_KINETIC = false;
         Launcher launcher = new Launcher();
         launcher.configure(pretendFlywheel(), pretendServo(feederLog));
         Intake intake = new Intake();

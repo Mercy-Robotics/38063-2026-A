@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import java.util.Arrays;
+import java.util.Iterator;
 
+import com.kinetic.KineticMechanismControl;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -9,7 +11,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.HardwareNames;
 import org.firstinspires.ftc.teamcode.dashboard.DashboardHooks;
@@ -27,6 +31,12 @@ public class Launcher {
     private double feederPower;        // + = toward the flywheel
     private boolean flywheelReversing; // unjamming
     private boolean openLoop;          // plain power mode: how the flywheel stops (BRAKE)
+    private KineticMechanismControl control;   // null = the hub holds the speed (FLYWHEEL_KINETIC off)
+    private double flywheelPower;      // last power we sent (-1..1); not known while the hub holds the speed
+    private VoltageSensor battery;     // null = Kinetic counts with 12 V
+    private double batteryVolts = Double.NaN;
+    private long batteryReadNanos;
+    private long currentReadNanos;
     private Servo gate;                // null = not configured (INIT warns)
     private boolean gateWanted;
     private double gateSent = Double.NaN;
@@ -34,6 +44,8 @@ public class Launcher {
 
     /** Sets everything up and leaves it stopped. */
     public void init(HardwareMap hardwareMap) {
+        Iterator<VoltageSensor> sensors = hardwareMap.voltageSensor.iterator();
+        battery = sensors.hasNext() ? sensors.next() : null;
         configure(hardwareMap.get(DcMotorEx.class, HardwareNames.FLYWHEEL),
                 hardwareMap.get(CRServo.class, HardwareNames.FEEDER));
         configureGate(hardwareMap.tryGet(Servo.class, HardwareNames.GATE));
@@ -56,7 +68,8 @@ public class Launcher {
     /** The rest of init(); public for tests. */
     public void configure(DcMotorEx flywheelMotor, CRServo feederServo) {
         flywheel = flywheelMotor;
-        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        control = BioBuzzConstants.Shooter.FLYWHEEL_KINETIC ? newControl() : null;
+        flywheel.setMode(control != null ? DcMotor.RunMode.RUN_WITHOUT_ENCODER : DcMotor.RunMode.RUN_USING_ENCODER);
         flywheel.setZeroPowerBehavior(BioBuzzConstants.Shooter.FLYWHEEL_BRAKE_ON_STOP
                 ? DcMotor.ZeroPowerBehavior.BRAKE : DcMotor.ZeroPowerBehavior.FLOAT);
         Arrays.fill(appliedPidf, Double.NaN);
@@ -70,7 +83,9 @@ public class Launcher {
         targetTps = 0.0;
         feederPower = 0.0;
         flywheelReversing = false;
-        openLoop = false;
+        openLoop = control != null;
+        flywheelPower = 0.0;
+        batteryVolts = Double.NaN;
         DashboardHooks.resetAtSpeedWindow();
     }
 
@@ -89,6 +104,10 @@ public class Launcher {
         ActionLog.change("flywheel", wanted > 0.0 ? String.format(java.util.Locale.ROOT, "%.0f tps", wanted) : "stop (brake)");
         if (wanted > 0.0) {
             flywheelReversing = false;
+            if (control != null) {
+                control.velocity(wanted);        // velocity() sends the power, every loop
+                return;
+            }
             if (openLoop) {
                 flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
                 openLoop = false;
@@ -101,6 +120,10 @@ public class Launcher {
 
     // Power is zeroed before AND after the mode change so no old speed command is applied.
     private void stopFlywheelPower() {
+        flywheelPower = 0.0;
+        if (control != null) {
+            control.stop();
+        }
         flywheel.setPower(0.0);
         if (!openLoop) {
             flywheel.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -127,24 +150,75 @@ public class Launcher {
                 flywheelReversing = true;
                 ActionLog.change("flywheel", "BACKWARD (unjam)");
             }
-            flywheel.setPower(-BioBuzzConstants.Shooter.FLYWHEEL_UNJAM_POWER);
+            flywheelPower = -BioBuzzConstants.Shooter.FLYWHEEL_UNJAM_POWER;
+            flywheel.setPower(flywheelPower);
         } else if (flywheelReversing) {
+            flywheelPower = 0.0;
             flywheel.setPower(0.0);      // plain power mode with zero power: brakes
             flywheelReversing = false;
             ActionLog.change("flywheel", "stop (brake)");
         }
     }
 
-    /** Measured tps (a hub read: once per loop). Also sends PIDF gains changed live. */
+    /** Measured tps (a hub read). Call it once in EVERY loop: with Kinetic control this also sends the flywheel power. */
     public double velocity() {
         applyPidfIfChanged();
         double v = flywheel.getVelocity();
         DashboardHooks.shooter(targetTps, v, feederPower > 0.0);
+        sendCurrent();
+        if (control != null) {
+            if (targetTps > 0.0) {
+                setControlGains();
+                flywheelPower = control.update(flywheel.getCurrentPosition(), v, batteryVolts());
+                flywheel.setPower(flywheelPower);
+            } else {
+                DashboardHooks.shooterPower(flywheelPower);
+            }
+        }
         return v;
     }
 
+    /** Power of the flywheel, 0 to 1: the last one sent, or a guess from the target speed while the hub holds the speed. */
+    public double flywheelPower() {
+        return control != null || targetTps <= 0.0 ? Math.abs(flywheelPower) : targetTps / BioBuzzConstants.Shooter.FLYWHEEL_MAX_TPS;
+    }
+
+    private static KineticMechanismControl newControl() {
+        return new KineticMechanismControl("Shooter", KineticMechanismControl.Type.FLYWHEEL).units("ticks")
+                .atSpeedBand(BioBuzzConstants.Shooter.AT_SPEED_BELOW_FRAC, BioBuzzConstants.Shooter.AT_SPEED_ABOVE_FRAC,
+                        BioBuzzConstants.Shooter.AT_SPEED_FLOOR_TPS);
+    }
+
+    /** The hub gains as volts, every loop, so the same four Kinetic settings tune both kinds of control. */
+    private void setControlGains() {
+        double volts = BioBuzzConstants.Shooter.FLYWHEEL_GAINS_AT_VOLTS / BioBuzzConstants.Shooter.HUB_FULL_POWER;
+        control.gains().pid(BioBuzzConstants.Shooter.FLYWHEEL_PIDF_P * volts, BioBuzzConstants.Shooter.FLYWHEEL_PIDF_I * volts,
+                BioBuzzConstants.Shooter.FLYWHEEL_PIDF_D * volts);
+        control.gains().feedforward(0.0, BioBuzzConstants.Shooter.FLYWHEEL_PIDF_F * volts, 0.0, 0.0);
+    }
+
+    /** Motor current (A) for the dashboard: a hub call, so twice a second and never in competition mode. */
+    private void sendCurrent() {
+        long now = System.nanoTime();
+        if ((now - currentReadNanos) / 1.0e9 >= BioBuzzConstants.Shooter.FLYWHEEL_BATTERY_READ_SEC) {
+            currentReadNanos = now;
+            DashboardHooks.send(() -> DashboardHooks.shooterCurrent(flywheel.getCurrent(CurrentUnit.AMPS)));
+        }
+    }
+
+    /** Battery voltage (V), read twice a second; NaN = none yet. */
+    private double batteryVolts() {
+        long now = System.nanoTime();
+        if (battery != null && (Double.isNaN(batteryVolts)
+                || (now - batteryReadNanos) / 1.0e9 >= BioBuzzConstants.Shooter.FLYWHEEL_BATTERY_READ_SEC)) {
+            batteryReadNanos = now;
+            batteryVolts = battery.getVoltage();
+        }
+        return batteryVolts;
+    }
+
     private void applyPidfIfChanged() {
-        if (!BioBuzzConstants.Shooter.FLYWHEEL_APPLY_PIDF) {
+        if (control != null || !BioBuzzConstants.Shooter.FLYWHEEL_APPLY_PIDF) {
             return;
         }
         double[] wanted = {BioBuzzConstants.Shooter.FLYWHEEL_PIDF_P, BioBuzzConstants.Shooter.FLYWHEEL_PIDF_I,

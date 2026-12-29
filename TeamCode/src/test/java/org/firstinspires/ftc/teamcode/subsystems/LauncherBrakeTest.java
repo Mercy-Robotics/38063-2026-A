@@ -13,6 +13,7 @@ import java.util.List;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -26,9 +27,18 @@ public class LauncherBrakeTest {
     private final List<String> flywheelLog = new ArrayList<>();
     private final List<String> feederLog = new ArrayList<>();
     private Launcher launcher;
+    private boolean savedKinetic;
 
+    @After
+    public void restore() {
+        BioBuzzConstants.Shooter.FLYWHEEL_KINETIC = savedKinetic;
+    }
+
+    /** These tests are about the hub's own speed control; LauncherKineticTest has the same for Kinetic's. */
     @Before
     public void setUp() {
+        savedKinetic = BioBuzzConstants.Shooter.FLYWHEEL_KINETIC;
+        BioBuzzConstants.Shooter.FLYWHEEL_KINETIC = false;
         launcher = new Launcher();
         launcher.configure(pretendFlywheel(), pretendFeeder());
     }
