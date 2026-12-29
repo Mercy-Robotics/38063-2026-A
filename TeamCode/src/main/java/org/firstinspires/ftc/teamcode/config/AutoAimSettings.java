@@ -246,10 +246,10 @@ public final class AutoAimSettings {
         }
 
         // ---- live on Kinetic ----
-        /** VERIFY: which pose filter steers. CURRENT until the hub logs show KINETIC is better (tools/compare-pose-logs.py). */
+        /** VERIFY on the field: which pose filter steers. CURRENT = our own filter, as before 2026-12-28. */
         @KineticTunable(label = "Pose filter",
-                description = "Which filter steers; compare the PoseCmp hub logs before switching.")
-        public static PoseFilter POSE_FILTER = PoseFilter.CURRENT;
+                description = "Which filter gives the field position. CURRENT is our older one, if KINETIC drifts or jumps.")
+        public static PoseFilter POSE_FILTER = PoseFilter.KINETIC;
         /** TUNE: auto-aim stands within this angle of the cell's center line (deg); same as the shooting cone. */
         @KineticTunable(label = "Auto-aim arc", units = "deg", min = 0, max = 60,
                 description = "Auto-aim stands within this angle of the cell's center line; more allows more side shots.")

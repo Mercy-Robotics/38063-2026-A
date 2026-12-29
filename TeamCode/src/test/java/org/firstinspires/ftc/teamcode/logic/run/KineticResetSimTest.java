@@ -65,11 +65,11 @@ public class KineticResetSimTest {
         assertTrue("reset by the camera", byTags);
     }
 
-    /** The shipped switch: CURRENT until the hub logs show Kinetic is better. */
+    /** The shipped switch (user, 2026-12-28). */
     @Test
-    public void theShippedFilterIsOurs() {
-        assertTrue(AutoAimSettings.Positioning.POSE_FILTER == AutoAimSettings.Positioning.PoseFilter.CURRENT);
-        assertFalse(RouteExecutor.Config.fromConstants().kineticResets);
+    public void theShippedFilterIsKinetic() {
+        assertTrue(AutoAimSettings.Positioning.POSE_FILTER == AutoAimSettings.Positioning.PoseFilter.KINETIC);
+        assertTrue(RouteExecutor.Config.fromConstants().kineticResets);
     }
 
     /** Route 1, both alliances, the camera 1 in off; once CURRENT, once KINETIC. */
