@@ -35,7 +35,7 @@ The other guides:
 | Manual TeleOp | 3 Backup | The backup TeleOp: drive, aim and shoot by hand (no camera, no odometry). Only when BioBuzzRobot cannot run. |
 | Gate Servo Setup, Shovel Servo Setup | 4 Setup | Check the gate arm's closed and open positions; measure the FLOWER shovel's hard stop, out angle and direction. |
 | Shooter Tuner, Limelight Diagnostic | 5 Tuning | Build the shot table; check the camera. |
-| Pedro Path Test: Forward, Pedro Path Test: Strafe | 9 Tests (Autonomous) | Pedro path tests. They stop if a leg takes over 6 s or the robot gets 60 in from its start. |
+| Pedro Path Test: Forward, Pedro Path Test: Strafe | 9 Tests (Autonomous) | Pedro path tests: hold A to drive, let go to stop. They also stop if a leg takes over 6 s or the robot gets 60 in from its start. |
 | Kinetic Competition Mode | Kinetic | Turns the Kinetic laptop link off (or on) for an event: PLAY switches it. Run it before every event ([Before an event](#before-an-event)). |
 | Kinetic Device Tester, Kinetic Drive Tuning, Kinetic Mechanism Tuning | Kinetic | Run only by the Kinetic laptop app. Practice only. Never **Save** a Kinetic flywheel class ([`docs/KINETIC.md`](docs/KINETIC.md#mechanism-tuning)). |
 

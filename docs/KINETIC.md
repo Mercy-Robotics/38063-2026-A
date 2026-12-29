@@ -12,6 +12,7 @@ Our code is checked against Kinetic **1.9.32** (`DashboardSetup.CHECKED_KINETIC_
 * [What the robot sends](#what-the-robot-sends)
 * [Team layout](#team-layout)
 * [Tunables](#tunables)
+* [Flywheel control](#flywheel-control)
 * [Flywheel PIDF](#flywheel-pidf)
 * [Shot table with the Shooter Tuner](#shot-table-with-the-shooter-tuner)
 * [Mechanism Tuning](#mechanism-tuning)
@@ -55,11 +56,14 @@ Never edit `TeamCode/src/main/java/com/kinetic/`: it is Kinetic's own copy.
 | `Drive/Reset heading` | the **Drive mode** card's button: same as holding View. Refused while the robot drives itself | BioBuzzRobot |
 | `Field/Shot` | shooting line, range band and HIVE keep-out while auto-score plans | BioBuzzRobot |
 | `Gate and shovel/State` | commanded angles of the two arms, drawn on the **Drive** tab | BioBuzzRobot, Auto Route Picker |
-| `Drive/<wheel>/power` | wheel power (-1 to 1) | Manual TeleOp |
+| `Drive/<wheel>/power`, `Drive/<wheel>/velocity` | wheel power (-1 to 1) and speed (ticks/s) | TeleOps, both route pickers, path tests |
+| `Drive/Command` | what the sticks or a drive assist ask for: forward, left, turn (-1 to 1) | TeleOps |
 | `Shooter/TargetTps`, `VelocityTps`, `AtSpeed` | flywheel target and speed (ticks/s) | every OpMode with the flywheel |
+| `Shooter/Output`, `Shooter/Current`, `Shooter/AppliedVolts` | flywheel power (-1 to 1), motor current (A, twice a second) and volts | every OpMode with the flywheel |
 | `Shooter/Shots` | POLLEN launched since INIT, counted from flywheel dips (an estimate: there is no ball sensor) | every OpMode with the flywheel |
 | `Shooter/RangeIn` | ball exit to aim point (in): the shot table's range | Shooter Tuner, BioBuzzRobot |
 | `Shooter Tuner/...`, `Shooter/Record row` | sliders, switch and button | Shooter Tuner |
+| `Limelight/det/...`, `Limelight/captureAgeMs`, `Limelight/pipeline` | every AprilTag seen (in, forward / left / up from the robot), age of the image, pipeline | OpModes that read the camera |
 | `Limelight/...`, `Field/Limelight` | target, tags, latency, camera pose. `rangeIn` is the floor distance to the nearest tag; no number until a tag is seen | OpModes that read the camera |
 | `Kinetic/Controls/<OpMode>` | gamepad labels | app start |
 | marks `Auto step 3`, `Auto done`, `Shot 2` | labeled ticks on the graphs | Auto Route Picker, flywheel OpModes |
@@ -112,6 +116,17 @@ To make a value live, take `final` off it and give it a `@KineticTunable` line w
 3. [Build and deploy](../README.md#build-and-deploy), commit.
 4. **Revert all**. Filter **Saved on robot**: it must be empty.
 
+## Flywheel control
+
+`Shooter.FLYWHEEL_KINETIC` (on since 2026-12-28): Kinetic holds the flywheel speed and corrects for the battery voltage. It uses our four
+`FLYWHEEL_PIDF` gains, turned into volts. Off: the hub's own speed control, as before; INIT again after changing it.
+
+**Not measured yet** (we counted with these):
+* The battery voltage when the gains were tuned: `FLYWHEEL_GAINS_AT_VOLTS` = 12 V.
+* The volts that only overcome friction (kS): 0. "Kinetic Mechanism Tuning" can measure it.
+
+The flywheel may settle a little faster or slower than with the hub's control, so check the shots at 39 in before a match (K17).
+
 ## Flywheel PIDF
 
 1. Robot on blocks. "Shooter Tuner", PLAY, press **A** (flywheel on).
@@ -130,7 +145,7 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 ## Mechanism Tuning
 
 "Kinetic Mechanism Tuning" is run by the **Mechanisms** page. It can measure the flywheel without changing our code.
-**Never press Save to make a Kinetic flywheel class.** Our `Launcher` uses the hub's own speed control, and the two must never run on one motor.
+**Never press Save to make a Kinetic flywheel class.** Our `Launcher` already controls that motor ([Flywheel control](#flywheel-control)), and two controls must never run on one motor.
 
 ## Kinetic Drive Tuning
 
@@ -248,3 +263,6 @@ Not yet checked on our robot with 1.9.32. Robot on blocks, one person at **STOP*
   - [ ] Hold a laptop button and move the Driver Station stick: the Driver Station takes over at once. Let go of that stick: after 0.3 s the laptop drives again, but the held button does nothing until you release it.
   - [ ] Turn on a second laptop's gamepad with the same number: it is refused with a message.
   - [ ] Hold a laptop stick while pressing INIT, then again while pressing START: it reads as centered for the first 0.5 s.
+- [ ] **K17** Kinetic flywheel control. On blocks, "Shooter Tuner": first set 500 ticks/s, **A**: it holds a steady speed. Then 1125 ticks/s: it spins up, holds a steady speed and brakes on **A**. Then **X** stops it too. Do the same with `Shooter.FLYWHEEL_KINETIC` off (INIT again) and compare the speed. On the field: shots from 39 in still score. If not: `Shooter.FLYWHEEL_KINETIC` off, INIT again.
+- [ ] **K18** Kinetic position filter. First "Limelight Diagnostic": the distance to a tag matches the tape. Then "BioBuzzRobot": drive around, stop in front of the tags: the robot on the **Field** card stands where it really is and does not jump. RT still aims and scores. If not: `Positioning.POSE_FILTER` = CURRENT, INIT again.
+- [ ] **K19** Path tests with 5 ft of room (full power, no power limit): hold **A**, let go after about 1 ft: the robot stops at once.

@@ -155,9 +155,12 @@ TeleOp, group "5 Tuning". Gamepad 1 only.
 | D-pad right / left (press) | Range +0.5 / -0.5 in. | `Shooter.TUNER_RANGE_STEP_IN` |
 | LB (hold, with the D-pad) | Big steps: 50 ticks/s and 2 in. | `Shooter.TUNER_SPEED_BIG_STEP_TPS`, `TUNER_RANGE_BIG_STEP_IN` |
 | A (press) | Flywheel start / stop. | fixed in code |
-| B (hold) | Feed POLLEN (only while the flywheel runs). No odometry here: B opens the gate arm once the flywheel is at speed; the feeder runs once the arm is fully open and the flywheel is at speed. | fixed in code |
+| X, B or Back (press) | **Stop the flywheel.** It also stops by itself: jammed (power but no speed for 0.75 s), a lost gamepad, any button not in this table, or after 10 minutes. Press A to start again. | Kinetic's test guard |
+| RT (hold) | Feed POLLEN (only while the flywheel runs). No odometry here: RT opens the gate arm once the flywheel is at speed; the feeder runs once the arm is fully open and the flywheel is at speed. | fixed in code |
 | Y (press) | Record a row: the range and the speed. Kinetic's "Shooter Tuner/Record row" button and its Shot table **Record row** (with **Robot record button** on) do the same. | fixed in code |
-| X (press) | Forget all recorded rows. | fixed in code |
+| LB + Y (press) | Forget all recorded rows. | fixed in code |
+
+Only a person's A starts the flywheel; the laptop's switch can only stop it. It does not run in competition mode.
 
 ## "Gate Servo Setup"
 
@@ -202,7 +205,7 @@ No other buttons. The robot does not drive.
 ## No buttons
 
 - "Pinpoint Live" and "Pedro Pose Live" (group "1 Start here"): the motors stay off; you push the robot by hand.
-- "Pedro Path Test: Forward" and "Pedro Path Test: Strafe" (Autonomous, group "9 Tests"): path tests, no buttons.
+- "Pedro Path Test: Forward" and "Pedro Path Test: Strafe" (Autonomous, group "9 Tests"): path tests. PLAY, then **hold A** to drive. Letting go, X, B or Back stops the robot, and so does a robot that is blocked for 0.75 s, a lost gamepad, or 12 s. **There is no power limit:** the robot drives at full path speed. First run: let go of A after about 1 ft. Not in competition mode.
 - "Kinetic Device Tester" (group "Kinetic"): the Kinetic laptop app's **Hardware** page runs it.
 - "Kinetic Drive Tuning" (group "Kinetic"): the Kinetic laptop app's **Drive Tuning** page runs it ([`KINETIC.md`](KINETIC.md#kinetic-drive-tuning)).
 - "Kinetic Mechanism Tuning" (group "Kinetic"): the Kinetic laptop app's **Mechanisms** page runs it ([`KINETIC.md`](KINETIC.md#mechanism-tuning)).

@@ -41,6 +41,9 @@ public final class DashboardSetup {
         // Robot box on the Field card: inches from the center of rotation (the pose, not the middle of the robot) to each edge.
         Kinetic.setRobotExtents(BioBuzzConstants.Robot.FRONT_EXTENT_IN, BioBuzzConstants.Robot.REAR_EXTENT_IN,
                 BioBuzzConstants.Robot.LEFT_EXTENT_IN, BioBuzzConstants.Robot.RIGHT_EXTENT_IN);
+        // Kinetic's own motor tests run only while the button is held. Their power limit stays Kinetic's 0.6 (its flywheel top speed
+        // test needs more).
+        Kinetic.tuning.requireHold(true);
         Kinetic.addTunableListener((id, value) -> ActionLog.log(tunableLine(id, value)));   // each laptop edit, in the match log
         ControlLabels.publishAll();        // after tunables, so saved button changes show
         // RouteCatalog takes about 2.5 s to build: on the main thread it held up the app's start and crashed a Toast.

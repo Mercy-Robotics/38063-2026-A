@@ -114,6 +114,8 @@ public class ControlLabelsTest {
         files.put(ControlLabels.LIMELIGHT_DIAGNOSTIC, "opmodes/diagnostics/LimelightDiagnostic.java");
         files.put(ControlLabels.GATE_SERVO_SETUP, "opmodes/diagnostics/GateServoSetup.java");
         files.put(ControlLabels.SHOVEL_SERVO_SETUP, "opmodes/diagnostics/ShovelServoSetup.java");
+        files.put(ControlLabels.PATH_TEST_FORWARD, "opmodes/diagnostics/pathtests/Test_Forward.java");
+        files.put(ControlLabels.PATH_TEST_STRAFE, "opmodes/diagnostics/pathtests/Test_Strafe.java");
         Pattern name = Pattern.compile("@(?:TeleOp|Autonomous)\\(name\\s*=\\s*\"([^\"]+)\"");
         assertEquals(files.size() + 1, ControlLabels.all().size());   // + the Default map (no OpMode)
         for (ControlLabels.Sheet s : ControlLabels.all()) {

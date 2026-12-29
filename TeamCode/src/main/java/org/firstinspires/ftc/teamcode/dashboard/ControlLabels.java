@@ -30,6 +30,8 @@ public final class ControlLabels {
     static final String BIOBUZZ_ROBOT = "BioBuzzRobot";
     static final String SHOOTER_TUNER = "Shooter Tuner";
     static final String ROBOT_CHECK = "00 Robot Check";
+    static final String PATH_TEST_FORWARD = "Pedro Path Test: Forward";
+    static final String PATH_TEST_STRAFE = "Pedro Path Test: Strafe";
     static final String LIMELIGHT_DIAGNOSTIC = "Limelight Diagnostic";
     static final String GATE_SERVO_SETUP = "Gate Servo Setup";
     static final String SHOVEL_SERVO_SETUP = "Shovel Servo Setup";
@@ -39,7 +41,6 @@ public final class ControlLabels {
     /** OpModes with no gamepad buttons of their own: an empty map each, so the app does not show them the Default labels. */
     static final List<String> NO_LABELS = Collections.unmodifiableList(Arrays.asList(
             "Pedro Pose Live", "Pinpoint Live",
-            "Pedro Path Test: Forward", "Pedro Path Test: Strafe",
             "Test Gamepad (Built-in)", "Test Hardware (Built-in)",
             "Kinetic Competition Mode", "Kinetic Device Tester", "Kinetic Drive Tuning", "Kinetic Mechanism Tuning"));
 
@@ -72,7 +73,7 @@ public final class ControlLabels {
     static List<Sheet> all() {
         return Arrays.asList(fromTable(MANUAL_TELEOP, ControllerBindings.manualTeleOp()), autoRoutePicker(AUTO_ROUTE_PICKER), autoRoutePicker(KINETIC_AUTO_ROUTES),
                 fromTable(BIOBUZZ_ROBOT, ControllerBindings.bioBuzzRobot()), shooterTuner(), robotCheck(), limelightDiagnostic(),
-                gateServoSetup(), shovelServoSetup(), fromTable(DEFAULT, ControllerBindings.bioBuzzRobot()));
+                gateServoSetup(), shovelServoSetup(), pathTest(PATH_TEST_FORWARD), pathTest(PATH_TEST_STRAFE), fromTable(DEFAULT, ControllerBindings.bioBuzzRobot()));
     }
 
     /** Sends one map, cleared first so a button that moved does not keep its old label. The Default map gets no OpMode name. */
@@ -150,9 +151,20 @@ public final class ControlLabels {
         s.press("left_bumper+dpad_right", "Range +" + bigRange + " in");
         s.press("left_bumper+dpad_left", "Range -" + bigRange + " in");
         s.driver("a", "Flywheel start / stop", KineticControls.TOGGLE, null);
-        s.driver("b", "Feed POLLEN (only while the flywheel runs)", KineticControls.HOLD, null);
+        s.driver("right_trigger", "Feed POLLEN (only while the flywheel runs)", KineticControls.HOLD, null);
+        s.press("x", "STOP the flywheel");
+        s.press("b", "STOP the flywheel");
         s.press("y", "Record a shot table row (range, speed)");
-        s.press("x", "Forget all recorded rows");
+        s.press("left_bumper+y", "Forget all recorded rows");
+        return s;
+    }
+
+    /** The two path tests: the buttons are fixed in PathTest.java. */
+    private static Sheet pathTest(String name) {
+        Sheet s = new Sheet(name);
+        s.driver("a", "Hold to drive; let go = STOP", KineticControls.HOLD, null);
+        s.press("x", "STOP");
+        s.press("b", "STOP");
         return s;
     }
 

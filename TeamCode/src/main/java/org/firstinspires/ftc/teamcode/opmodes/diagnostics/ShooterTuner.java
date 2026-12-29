@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import com.kinetic.Kinetic;
+import com.kinetic.KineticTestGuard;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -22,13 +23,15 @@ import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 /**
  * Builds the shot table: park at a known range, set a flywheel speed (tps), fire, record a row.
  * Range = tape from the BALL EXIT to the HIVE foot line + 3.0 in. SAFETY: keep hands clear of the flywheel and the back.
+ * X, B or Back stops the flywheel, and so does a jam, a lost gamepad or 10 minutes. Not in competition mode.
  */
 @TeleOp(name = "Shooter Tuner", group = "5 Tuning")
 public class ShooterTuner extends OpMode {
     private Launcher launcher;
     private FlywheelReady ready;
     private ShotCounter counter;
-    // B opens the gate at speed; the feeder waits until it is fully open (as in a match).
+    private KineticTestGuard guard;
+    // RT opens the gate at speed; the feeder waits until it is fully open (as in a match).
     private final BallGate gate = new BallGate();
 
     private double targetTps = BioBuzzConstants.Shooter.MANUAL_TARGET_TPS;
@@ -42,7 +45,6 @@ public class ShooterTuner extends OpMode {
     private final ButtonPress rightPress = new ButtonPress();
     private final ButtonPress aPress = new ButtonPress();
     private final ButtonPress yPress = new ButtonPress();
-    private final ButtonPress xPress = new ButtonPress();
 
     // Flywheel dip of the last feed (fraction of the target; compare with SHOT_DIP_FRAC).
     private double minSinceFeed = Double.NaN;
@@ -62,6 +64,10 @@ public class ShooterTuner extends OpMode {
                 BioBuzzConstants.Shooter.AT_SPEED_FALL_SEC);
         counter = new ShotCounter(BioBuzzConstants.Shooter.SHOT_DIP_FRAC, BioBuzzConstants.Shooter.AT_SPEED_FLOOR_TPS,
                 BioBuzzConstants.Shooter.SHOT_REFRACTORY_SEC, BioBuzzConstants.Shooter.AT_SPEED_BELOW_FRAC);
+        guard = KineticTestGuard.mechanism(KineticTestGuard.Tier.STAND, BioBuzzConstants.Shooter.FLYWHEEL_MAX_TPS)
+                .exemptFromDefaultCap(true)                      // spins in place, needs full power to spin up
+                .timeLimit(DiagnosticsSettings.SHOOTER_TUNER_MAX_RUN_SEC)
+                .exemptKeys(KineticTestGuard.DPAD | KineticTestGuard.LEFT_BUMPER | KineticTestGuard.A | KineticTestGuard.Y);
         DashboardHooks.status("ok", "Shooter Tuner ready: A = flywheel on");
     }
 
@@ -93,27 +99,38 @@ public class ShooterTuner extends OpMode {
         if (leftPress.pressed(gamepad1.dpad_left)) {
             rangeIn = Math.max(0.0, rangeIn - stepR);
         }
-        if (aPress.pressed(gamepad1.a)) {
-            running = !running;
-            counter.start(now);
+        // Only a person's A starts the flywheel; A again stops it.
+        boolean a = aPress.pressed(gamepad1.a);
+        if (running) {
+            running = !a;
+        } else if (guard.confirmed(gamepad1, gamepad2)) {
+            running = guard.arm();
         }
         // the laptop can set the same three (whichever changed last wins)
         targetTps = Math.max(0.0, DashboardHooks.syncNumber("Shooter Tuner/Speed (tps)", targetTps,
                 0.0, DiagnosticsSettings.SHOOTER_TUNER_MAX_TPS, DiagnosticsSettings.SHOOTER_TUNER_SPEED_STEP_TPS));
         rangeIn = Math.max(0.0, DashboardHooks.syncNumber("Shooter Tuner/Range (in)", rangeIn,
                 0.0, DiagnosticsSettings.SHOOTER_TUNER_MAX_RANGE_IN, DiagnosticsSettings.SHOOTER_TUNER_RANGE_STEP_IN));
-        boolean wasRunning = running;
-        running = DashboardHooks.syncToggle("Shooter Tuner/Flywheel on", running);
-        if (running != wasRunning) {
-            counter.start(now);
-        }
+        // the laptop's switch can only stop it
+        running = DashboardHooks.syncToggle("Shooter Tuner/Flywheel on", running) && running;
         DashboardHooks.range(rangeIn);
 
         launcher.setTargetVelocity(running ? targetTps : 0.0);
         double v = launcher.velocity();
+        if (running && guard.mustStop(gamepad1, gamepad2, launcher.flywheelPower(), v)) {
+            running = false;
+            launcher.setTargetVelocity(0.0);
+            EventLog.event("warn", "shooter", guard.reason());
+        }
+        if (!running && guard.armed()) {
+            guard.disarm();
+        }
+        if (running != runningBefore) {
+            counter.start(now);
+        }
         boolean atSpeed = ready.update(now, running, targetTps, v);
         // no odometry: the gate uses the at-speed rule
-        boolean feedAsked = running && gamepad1.b;
+        boolean feedAsked = running && gamepad1.right_trigger > BioBuzzConstants.Driving.TRIGGER_THRESHOLD;
         gate.update(now, feedAsked, atSpeed);
         launcher.setGateOpen(gate.commandedOpen());
         boolean feeding = feedAsked && atSpeed && gate.fullyOpen();
@@ -135,12 +152,13 @@ public class ShooterTuner extends OpMode {
         prevFeeding = feeding;
 
         if (running != runningBefore) {
-            DashboardHooks.status(running ? "info" : "ok", running ? "Flywheel on" : "Flywheel off");
+            DashboardHooks.status(running ? "info" : "ok", running ? "Flywheel on" : guard.reason());
         }
 
-        // Y records a row, X forgets all. The app's Shot table presses "Shooter/Record row".
+        // Y records a row, LB + Y forgets all. The app's Shot table presses "Shooter/Record row".
         // Read all three every loop so each dashboard press is used up once.
-        boolean recordY = yPress.pressed(gamepad1.y);
+        boolean y = yPress.pressed(gamepad1.y);
+        boolean recordY = y && !gamepad1.left_bumper;
         boolean recordTuner = DashboardHooks.button("Shooter Tuner/Record row");
         boolean recordShotTable = DashboardHooks.button("Shooter/Record row");
         if (recordY || recordTuner || recordShotTable) {
@@ -152,7 +170,7 @@ public class ShooterTuner extends OpMode {
             Kinetic.notify("info", "Shot row recorded", row);
             DashboardHooks.status("info", "Row recorded: " + row);
         }
-        if (xPress.pressed(gamepad1.x)) {
+        if (y && gamepad1.left_bumper) {
             if (!rows.isEmpty()) {
                 rowsChanged = true;
                 DashboardHooks.status("ok", "Rows cleared");
@@ -168,6 +186,9 @@ public class ShooterTuner extends OpMode {
 
         telemetry.addData("Flywheel", String.format(Locale.US, "%s  %.0f / %.0f tps%s",
                 running ? "ON" : "off", targetTps, v, atSpeed ? "  READY" : ""));
+        if (!running) {
+            telemetry.addLine("A = flywheel on. " + guard.reason());
+        }
         telemetry.addData("Range", String.format(Locale.US, "%.1f in", rangeIn));
         telemetry.addData("Shots", counter.count() + (Double.isNaN(lastDipDepthFrac) ? ""
                 : String.format(Locale.US, "  dip %.1f%%", lastDipDepthFrac * 100.0)));

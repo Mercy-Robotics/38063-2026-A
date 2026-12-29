@@ -13,6 +13,8 @@ public final class DiagnosticsSettings {
 
     /** Derived: top of the Shooter Tuner speed slider on Kinetic (ticks/s) = Shooter.FLYWHEEL_MAX_TPS. */
     public static final double SHOOTER_TUNER_MAX_TPS = BioBuzzConstants.Shooter.FLYWHEEL_MAX_TPS;
+    /** TUNE: the Shooter Tuner stops the flywheel after this long (s); press A again. At most 600. */
+    public static final double SHOOTER_TUNER_MAX_RUN_SEC = 600.0;
     /** FIXED: top of the Shooter Tuner range slider on Kinetic (in); about one field width. */
     public static final double SHOOTER_TUNER_MAX_RANGE_IN = 144.0;
     /** FIXED: Shooter Tuner speed slider step (ticks/s). */
