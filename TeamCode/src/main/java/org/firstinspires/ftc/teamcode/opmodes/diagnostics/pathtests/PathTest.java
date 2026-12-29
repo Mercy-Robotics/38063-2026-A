@@ -18,7 +18,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
  * A Pedro path test: drives from (0, 0) to (x, y) and back, facing +y (+x is the robot's right) wherever it is put down.
- * Hold A to drive; letting go, X, B, Back, a blocked robot or a lost gamepad stops it. Not in competition mode.
+ * Hold A to drive; letting go, X, B, Back, a blocked robot, a lost gamepad or a lost Driver Station link stops it. Not in
+ * competition mode.
  * If it drifts or does not return to the start, retune {@code pedro/Constants.java}.
  */
 abstract class PathTest extends OpMode {
@@ -32,7 +33,9 @@ abstract class PathTest extends OpMode {
     private final Pose start = poses.of(0, 0, 90);
     private final Pose turnAround;
 
-    private final KineticTestGuard guard = KineticTestGuard.drive(KineticTestGuard.Tier.HOLD).timeLimit(RUN_TIMEOUT_SEC);
+    // Path following needs full power, so Kinetic's 0.6 power limit is off here.
+    private final KineticTestGuard guard = KineticTestGuard.drive(KineticTestGuard.Tier.HOLD).allowFullDrivePower(true)
+            .timeLimit(RUN_TIMEOUT_SEC);
     private WheelReadout wheels;
     private Follower follower;
     private Path outbound;
@@ -82,10 +85,8 @@ abstract class PathTest extends OpMode {
         if (pathState == 0 && !startAsked()) {
             return;
         }
-        // Path following needs its full power, so the guard's power limit is left out here; every other rule counts.
-        double power = Math.min(wheels.largestPower(), guard.maxPower());
         double speed = Math.hypot(follower.velocity().vx, follower.velocity().vy);
-        if (guard.mustStop(gamepad1, gamepad2, power, speed, follower.velocity().omega)) {
+        if (guard.mustStop(gamepad1, gamepad2, wheels.largestPower(), speed, follower.velocity().omega)) {
             stopReason = guard.reason();
             stopDriving();
             return;
