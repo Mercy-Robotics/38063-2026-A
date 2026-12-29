@@ -10,8 +10,10 @@ import com.kinetic.KineticMechanism;
 import com.kinetic.KineticOdometry;
 import com.kinetic.KineticRoles;
 import com.kinetic.KineticTopic;
+import com.kinetic.KineticVision;
 
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
+import org.firstinspires.ftc.teamcode.config.HardwareNames;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.DrivePath;
@@ -79,6 +81,7 @@ public final class DashboardHooks {
         /** POLLEN launched in this OpMode: Kinetic's Practice Match page and shot log follow it. */
         static final KineticTopic SHOTS = Kinetic.topic("Shooter/Shots").role(KineticRoles.LAUNCH_COUNT)
                 .meta(KineticRoles.META_ELEMENT, "pollen").group("Shooter");
+        static final KineticVision LIMELIGHT = Kinetic.vision("Limelight").frame("pedro");
     }
 
     private DashboardHooks() {
@@ -156,6 +159,16 @@ public final class DashboardHooks {
     /** Mecanum wheel powers (-1 to 1) for the Wheels card. */
     public static void wheels(double fl, double fr, double bl, double br) {
         send(() -> Topics.DRIVE.wheels(fl, fr, bl, br).send());
+    }
+
+    /** Measured wheel speeds (ticks/s, + = forward). */
+    public static void wheelSpeeds(double fl, double fr, double bl, double br) {
+        send(() -> Topics.DRIVE.wheelVelocities(fl, fr, bl, br).send());
+    }
+
+    /** What the driver or a drive assist asks for, each -1 to 1: forward +, left +, turn + = counter-clockwise. */
+    public static void driveCommand(double forward, double left, double turn) {
+        send(() -> Topics.DRIVE.command(forward, left, turn).send());
     }
 
     /** INIT: shows the Reset heading button on Kinetic's Drive mode card, and drops a click from before this run. */
@@ -298,6 +311,16 @@ public final class DashboardHooks {
         });
     }
 
+    /** Flywheel power (-1 to 1) while nothing holds its speed: stopped, or backward to clear a jam. */
+    public static void shooterPower(double power) {
+        send(() -> Topics.SHOOTER.output(power).send());
+    }
+
+    /** Flywheel motor current (A). */
+    public static void shooterCurrent(double amps) {
+        send(() -> Topics.SHOOTER.current(amps).send());
+    }
+
     private static void sendLaunches(int total) {
         if (total == lastLaunchSent) {
             return;
@@ -362,7 +385,22 @@ public final class DashboardHooks {
             }
             countFrames(framesSeen);
             Kinetic.inputs("Limelight", in);
+            sendDetections(frame);
         });
+    }
+
+    /** Every tag with a 3D position: x forward, y left, z up (in, from the center of rotation), plus the age of the image. */
+    private static void sendDetections(VisionFrame frame) {
+        if (!frame.usable()) {
+            return;
+        }
+        KineticVision camera = Topics.LIMELIGHT;
+        for (TagObservation t : frame.tags) {
+            if (t.hasPosition) {
+                camera.detection(t.id, t.forwardIn, t.leftIn, t.heightIn, Double.NaN, Double.NaN, Double.NaN, Double.NaN);
+            }
+        }
+        camera.pipeline(HardwareNames.PIPELINE_INDEX).captureAgeMs(frame.ageSec * 1000.0).send();
     }
 
     /** The nearest tag with a 3D position, else the first tag; null without tags. */

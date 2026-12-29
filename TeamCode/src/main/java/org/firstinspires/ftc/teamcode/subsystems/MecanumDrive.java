@@ -102,6 +102,7 @@ public class MecanumDrive {
         backRightMotor.setPower(br);
         // the dashboard wants + = forward
         DashboardHooks.wheels(-fl, -fr, -bl, -br);
+        DashboardHooks.driveCommand(-forward, -strafe, -rotate);
     }
 
     /**

@@ -127,6 +127,7 @@ public final class PedroDrive implements RouteDrive {
     public void manualPower(double forward, double strafe, double turn) {
         // Pedro's motors KEEP their last power on NaN, so a NaN would turn "stop" into "keep turning".
         follower.manual(finiteOrZero(forward), finiteOrZero(strafe), finiteOrZero(turn));
+        DashboardHooks.driveCommand(finiteOrZero(forward), finiteOrZero(strafe), finiteOrZero(turn));
         remember(Applied.MANUAL, null, null, null);
     }
 

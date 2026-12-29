@@ -26,6 +26,7 @@ import org.firstinspires.ftc.teamcode.hardware.HubImu;
 import org.firstinspires.ftc.teamcode.hardware.IndicatorLight;
 import org.firstinspires.ftc.teamcode.hardware.LimelightVision;
 import org.firstinspires.ftc.teamcode.hardware.PedroDrive;
+import org.firstinspires.ftc.teamcode.hardware.WheelReadout;
 import org.firstinspires.ftc.teamcode.logic.driving.FlowerAssist;
 import org.firstinspires.ftc.teamcode.logic.driving.ParkAssist;
 import org.firstinspires.ftc.teamcode.logic.driving.ParkCue;
@@ -75,6 +76,7 @@ public class BioBuzzRobot extends OpMode {
 
     // ---- hardware
     private Launcher launcher;
+    private WheelReadout wheelReadout;
     private Intake intake;
     private Shovel shovel;
     private ManualMechanisms mechanisms;       // the hand buttons (shared with the Manual TeleOp)
@@ -188,6 +190,7 @@ public class BioBuzzRobot extends OpMode {
             legacyDrive = new MecanumDrive();
             legacyDrive.init(hardwareMap);
         }
+        wheelReadout = new WheelReadout(hardwareMap, drive != null);
         imu = new HubImu(hardwareMap);
         light = new IndicatorLight(hardwareMap);
 
@@ -405,6 +408,7 @@ public class BioBuzzRobot extends OpMode {
     /** One loop: sense, read the driver, decide, act, report. */
     private void runLoop() {
         DashboardHooks.loopTick();
+        wheelReadout.send();
         now = nowSec();
         sense();
 

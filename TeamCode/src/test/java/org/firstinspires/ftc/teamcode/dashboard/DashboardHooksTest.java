@@ -349,7 +349,35 @@ public class DashboardHooksTest {
         assertEquals(0.1, number("Drive/frontLeft/power"), EPS);
     }
 
+    @Test
+    public void wheelSpeedsAndDriveCommandAreSent() {
+        DashboardHooks.wheelSpeeds(100.0, 200.0, 300.0, 400.0);
+        assertEquals(100.0, number("Drive/frontLeft/velocity"), EPS);
+        assertEquals(400.0, number("Drive/backRight/velocity"), EPS);
+        DashboardHooks.driveCommand(0.5, -0.25, 0.1);
+        assertArrayEquals(new double[]{0.5, -0.25, 0.1}, (double[]) value("Drive/Command"), EPS);
+    }
+
+    @Test
+    public void shooterPowerAndCurrentAreSent() {
+        DashboardHooks.shooterPower(-0.3);
+        assertEquals(-0.3, number("Shooter/Output"), EPS);
+        DashboardHooks.shooterCurrent(4.5);
+        assertEquals(4.5, number("Shooter/Current"), EPS);
+    }
+
     // ---- vision
+
+    /** Only tags with a 3D position get a place on the Field card. */
+    @Test
+    public void eachTagWithAPositionIsADetection() {
+        TagObservation near = TagObservation.withPosition(31, 2.0, 1.0, 0.8, 0.0, 30.0, 40.0, 12.0);
+        TagObservation side = TagObservation.bearingOnly(32, -5.0, 0.5, 0.3, 0.1);
+        DashboardHooks.vision(frame(true, near, side), 10);
+        assertArrayEquals(new double[]{31.0}, (double[]) value("Limelight/det/id"), EPS);
+        assertArrayEquals(new double[]{30.0}, (double[]) value("Limelight/det/x"), EPS);
+        assertEquals(50.0, number("Limelight/captureAgeMs"), EPS);
+    }
 
     private static VisionFrame frame(boolean newFrame, TagObservation... tags) {
         return new VisionFrame(VisionFrame.Status.OK, newFrame, 0.05, 1.0, Arrays.asList(tags));

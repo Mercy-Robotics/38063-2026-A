@@ -30,6 +30,7 @@ import org.firstinspires.ftc.teamcode.hardware.PedroDrive;
 import org.firstinspires.ftc.teamcode.hardware.PinpointInit;
 import org.firstinspires.ftc.teamcode.hardware.RouteDrive;
 import org.firstinspires.ftc.teamcode.hardware.RouteRunnerHardware;
+import org.firstinspires.ftc.teamcode.hardware.WheelReadout;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.field.FieldModel;
 import org.firstinspires.ftc.teamcode.logic.light.LightPattern;
@@ -93,6 +94,7 @@ public class AutoRoutePicker extends OpMode {
     // INIT times (s) the camera was last OK and the Pinpoint last READY; NaN = never.
     private double lastCameraOkSec = Double.NaN;
     private double lastPinpointReadySec = Double.NaN;
+    private WheelReadout wheelReadout;
     private long initNanos;
     private long startNanos;
 
@@ -173,6 +175,7 @@ public class AutoRoutePicker extends OpMode {
             vision = null;
             visionNote = "NO Limelight (" + e.getMessage() + ")";
         }
+        wheelReadout = new WheelReadout(hardwareMap, true);
         hubImu = new HubImu(hardwareMap);
         ActionLog.log("drive: " + driveNote + "; camera: " + visionNote + "; hub IMU: " + (hubImu.ok() ? "ok" : hubImu.note()));
         for (String w : constantsReport.warnings) {
@@ -439,6 +442,7 @@ public class AutoRoutePicker extends OpMode {
             executor.sendShadow();
             log.actions(executor, out);
             hardware.act(out);
+            wheelReadout.send();
             if (failedLoops > 0) {
                 AutoRunLog.event("info", "loop recovered after " + failedLoops + " failed loop(s)");
             }
