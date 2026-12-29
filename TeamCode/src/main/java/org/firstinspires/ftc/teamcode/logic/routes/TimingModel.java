@@ -136,6 +136,9 @@ public final class TimingModel {
         double turnAlong = path.totalTurnRadians() - (pre > 0.0 ? path.preTurnRadians() : 0.0);
         // turning while driving slows the drive (measured on the field)
         double turnCost = p.turnWhileDrivingSec * Math.min(1.0, Math.toDegrees(Math.abs(turnAlong)) / FULL_TURN_COST_DEG);
+        if (!Double.isNaN(path.fileSeconds())) {
+            return pre + path.fileSeconds();          // drawn in Kinetic: its drive time has the turning in it
+        }
         return pre + Math.max(motion(path, speedFraction, pollenHeld).seconds(path.length()), turnSeconds(turnAlong)) + turnCost;
     }
 

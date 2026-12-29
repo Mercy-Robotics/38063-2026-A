@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "R12 M Ms FIRST SHOOT 4 SIDE FLOWER PARK",
+  "startingPose": {
+    "x": 58.924,
+    "y": 8.639,
+    "rotationDeg": -90
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "path",
+        "path": "R12 2 to FLOWER"
+      },
+      {
+        "type": "named",
+        "name": "collect side FLOWER"
+      },
+      {
+        "type": "path",
+        "path": "R12 4 to park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

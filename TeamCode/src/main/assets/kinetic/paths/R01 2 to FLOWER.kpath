@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "R01 2 to FLOWER",
+  "frame": "pedro",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 58.924,
+        "y": 8.639
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 39.641,
+        "y": 12.213
+      }
+    },
+    {
+      "anchor": {
+        "x": 21.672,
+        "y": 47.281
+      },
+      "prevControl": {
+        "x": 27.224,
+        "y": 25.094
+      },
+      "nextControl": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "t": 0.151,
+      "rotationDeg": -90
+    }
+  ],
+  "eventMarkers": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "globalConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 50,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "useDefaultConstraints": false,
+  "idealStartingState": {
+    "velocityIn": 0,
+    "rotationDeg": -90
+  },
+  "goalEndState": {
+    "velocityIn": 0,
+    "rotationDeg": 180
+  },
+  "reversed": false,
+  "holonomic": true
+}

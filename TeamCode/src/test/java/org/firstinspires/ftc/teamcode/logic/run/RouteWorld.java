@@ -100,6 +100,14 @@ public final class RouteWorld extends ShootWorld {
      * REAL_LAG_TICKS loops old (also for paths and holds).
      */
     public boolean realisticDrive;
+    /** Another follower (Kinetic) turns every command into wheel powers {fl, fr, bl, br}, on the realistic drive; null = none. */
+    public WheelDrive wheelDrive;
+    /** The realistic drive's top speeds, as a share: 1 = 50 in/s ahead, 40 in/s sideways. */
+    public double realTopShare = 1.0;
+
+    public interface WheelDrive {
+        double[] powers(DriveCommand cmd, Pose2 odometry, double vx, double vy, double omega, double nowSec);
+    }
     private static final double REAL_TAU_SEC = 0.15;
     private static final int REAL_LAG_TICKS = 3;
     private static final double REAL_TOP_FORWARD_IN_S = 50.0;
@@ -407,7 +415,7 @@ public final class RouteWorld extends ShootWorld {
     }
 
     /** True if the robot touches its LOADING ZONE. */
-    boolean inLoadingZone() {
+    public boolean inLoadingZone() {
         return Footprint.of(pose()).clippedBounds(plan.field().ownLoadingZone()) != null;
     }
 
@@ -508,6 +516,15 @@ public final class RouteWorld extends ShootWorld {
     // ---- the robot follows the command ----
 
     private void drive(DriveCommand cmd) {
+        if (wheelDrive != null) {
+            if (cmd.kind == DriveCommand.Kind.LEG && (legsFollowed.isEmpty() || legsFollowed.get(legsFollowed.size() - 1) != cmd.leg)) {
+                legsFollowed.add(cmd.leg);
+            }
+            double[] p = wheelDrive.powers(cmd, odometryPose(), vx, vy, omega, t);
+            cameraSteered |= cmd.kind == DriveCommand.Kind.ROBOT && Math.abs(cmd.turn) > 1e-6;
+            driveWheels(p[0], p[1], p[2], p[3]);
+            return;
+        }
         if (cmd.kind != DriveCommand.Kind.ROBOT) {
             realInRobotMode = false;
         }
@@ -573,6 +590,14 @@ public final class RouteWorld extends ShootWorld {
 
     /** realisticDrive: robot power through mecanum wheels with a dead zone, speeds that lag, a strafe that turns the robot a little. */
     private void driveRealistic(DriveCommand cmd) {
+        double f = cmd.forward;
+        double l = cmd.strafe;
+        double tn = headingFrozen ? 0.0 : cmd.turn;
+        cameraSteered |= Math.abs(cmd.turn) > 1e-6;
+        driveWheels(f - l - tn, f + l + tn, f + l - tn, f - l + tn);
+    }
+
+    private void driveWheels(double fl, double fr, double bl, double br) {
         if (!realInRobotMode) {
             // carry the speed it had into robot-frame speeds
             realForward = vx * Math.cos(heading) + vy * Math.sin(heading);
@@ -580,10 +605,7 @@ public final class RouteWorld extends ShootWorld {
             realTurn = omega;
             realInRobotMode = true;
         }
-        double f = cmd.forward;
-        double l = cmd.strafe;
-        double tn = headingFrozen ? 0.0 : cmd.turn;
-        double[] wheel = {f - l - tn, f + l - tn, f + l + tn, f - l + tn};
+        double[] wheel = {fl, bl, fr, br};
         double most = 1.0;
         for (double v : wheel) {
             most = Math.max(most, Math.abs(v));
@@ -594,10 +616,9 @@ public final class RouteWorld extends ShootWorld {
         double fe = (wheel[0] + wheel[1] + wheel[2] + wheel[3]) / 4.0;
         double le = (-wheel[0] + wheel[1] + wheel[2] - wheel[3]) / 4.0;
         double te = (-wheel[0] - wheel[1] + wheel[2] + wheel[3]) / 4.0;
-        realForward += (fe * REAL_TOP_FORWARD_IN_S - realForward) * DT / REAL_TAU_SEC;
-        realLeft += (le * REAL_TOP_STRAFE_IN_S - realLeft) * DT / REAL_TAU_SEC;
+        realForward += (fe * realTopShare * REAL_TOP_FORWARD_IN_S - realForward) * DT / REAL_TAU_SEC;
+        realLeft += (le * realTopShare * REAL_TOP_STRAFE_IN_S - realLeft) * DT / REAL_TAU_SEC;
         realTurn += (te * REAL_TOP_TURN_RAD_S + REAL_STRAFE_YAW * realLeft - realTurn) * DT / REAL_TAU_SEC;
-        cameraSteered |= Math.abs(cmd.turn) > 1e-6;
         vx = realForward * Math.cos(heading) - realLeft * Math.sin(heading);
         vy = realForward * Math.sin(heading) + realLeft * Math.cos(heading);
         omega = realTurn;

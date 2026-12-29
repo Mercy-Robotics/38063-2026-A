@@ -110,7 +110,7 @@ public final class RoutePicker {
     }
 
     /** Builds a route for the other end of the LOADING ZONE ({@link RouteCatalog#withParkSide}); null = that route's park is fixed. */
-    interface ParkSideRoutes {
+    public interface ParkSideRoutes {
         AutoRoute build(AutoRoute planned, ParkSide side);
     }
 
@@ -157,8 +157,8 @@ public final class RoutePicker {
         this(routes, initialAlliance, RouteCatalog::withParkSide);
     }
 
-    /** As above, with another source of park-side routes (tests). */
-    RoutePicker(List<AutoRoute> routes, Alliance initialAlliance, ParkSideRoutes parkSideRoutes) {
+    /** As above, with another source of park-side routes (the Kinetic files, tests). */
+    public RoutePicker(List<AutoRoute> routes, Alliance initialAlliance, ParkSideRoutes parkSideRoutes) {
         this.parkSideRoutes = parkSideRoutes;
         if (routes.isEmpty()) {
             throw new IllegalArgumentException("there is no route to pick");

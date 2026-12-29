@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "R06 PARK other park",
+  "startingPose": {
+    "x": 8.639,
+    "y": 82.424,
+    "rotationDeg": 180
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "path",
+        "path": "R06 1 to park other park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

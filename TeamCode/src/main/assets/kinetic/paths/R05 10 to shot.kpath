@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "R05 10 to shot",
+  "frame": "pedro",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 26,
+        "y": 22
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 26,
+        "y": 82
+      }
+    },
+    {
+      "anchor": {
+        "x": 37.764,
+        "y": 126.629
+      },
+      "prevControl": {
+        "x": 29.921,
+        "y": 116.876
+      },
+      "nextControl": null
+    }
+  ],
+  "rotationTargets": [],
+  "eventMarkers": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "globalConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 50,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "useDefaultConstraints": false,
+  "idealStartingState": {
+    "velocityIn": 0,
+    "rotationDeg": -90
+  },
+  "goalEndState": {
+    "velocityIn": 0,
+    "rotationDeg": 125
+  },
+  "reversed": false,
+  "holonomic": true
+}

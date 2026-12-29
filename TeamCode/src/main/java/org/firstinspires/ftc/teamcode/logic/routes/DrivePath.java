@@ -38,6 +38,14 @@ public final class DrivePath {
     private final double linearTurn;
     private final LegStop stop;
     private final PathPlan plan;
+    /** Number of cubic curves of a Kinetic path; 1 = one Bezier curve over all control points. */
+    private final int pieces;
+    /** Kinetic file name, or null. */
+    private final String fileName;
+    /** Kinetic's drive time (s) when the leg starts where it was drawn; else NaN. */
+    private final double fileSec;
+    /** This near (in) the drawn start the file's drive time counts. */
+    private static final double FILE_START_TOL_IN = 2.0;
     // parameter t and arc length s (in) at each node
     private final double[] tTable;
     private final double[] sTable;
@@ -46,8 +54,11 @@ public final class DrivePath {
     private double jumpArc = Double.NaN;
 
     private DrivePath(Pose2 from, List<Point2> control, HeadingMode mode, Pose2 target, Point2 facePoint,
-                      boolean faceWithBack, double linearTurn, LegStop stop, PathPlan plan) {
+                      boolean faceWithBack, double linearTurn, LegStop stop, PathPlan plan, FilePath file) {
         this.from = from;
+        this.pieces = file == null ? 1 : file.pieces;
+        this.fileName = file == null ? null : file.name;
+        this.fileSec = file != null && from.distanceTo(file.start) <= FILE_START_TOL_IN ? file.seconds : Double.NaN;
         this.plan = plan == null ? PathPlan.NONE : plan;
         this.linearTurn = linearTurn;
         this.stop = stop;
@@ -99,7 +110,7 @@ public final class DrivePath {
             }
             turn = best;
         }
-        return new DrivePath(from, pts, step.mode(), step.target(), step.facePoint(), step.faceWithBack(), turn, step.stop(), step.plan());
+        return new DrivePath(from, pts, step.mode(), step.target(), step.facePoint(), step.faceWithBack(), turn, step.stop(), step.plan(), step.file());
     }
 
     /** A straight move with an even turn: the implicit move to an INTAKE, SHOOT or PARK pose. */
@@ -107,7 +118,22 @@ public final class DrivePath {
         List<Point2> pts = new ArrayList<Point2>();
         pts.add(new Point2(from.x, from.y));
         pts.add(new Point2(to.x, to.y));
-        return new DrivePath(from, pts, HeadingMode.LINEAR, to, null, false, Angles.error(from.heading, to.heading), LegStop.AUTO, PathPlan.NONE);
+        return new DrivePath(from, pts, HeadingMode.LINEAR, to, null, false, Angles.error(from.heading, to.heading), LegStop.AUTO, PathPlan.NONE, null);
+    }
+
+    /** Name of the Kinetic path file, or null. */
+    public String fileName() {
+        return fileName;
+    }
+
+    /** Kinetic's drive time (s) of the drawn path; NaN if there is none or the leg starts elsewhere. */
+    public double fileSeconds() {
+        return fileSec;
+    }
+
+    /** Number of cubic curves (Kinetic path); 1 = one curve. */
+    public int pieces() {
+        return pieces;
     }
 
     public double length() {
@@ -184,29 +210,37 @@ public final class DrivePath {
         return control.size() - 1;
     }
 
+    /** The curve (0, 1, ...) that parameter t (0-1 over the whole leg) lies on. */
+    private int pieceAt(double t) {
+        return Math.max(0, Math.min(pieces - 1, (int) Math.floor(t * pieces)));
+    }
+
     private Point2 bezier(double t) {
-        int n = control.size();
+        int piece = pieceAt(t);
+        int n = pieces == 1 ? control.size() : 4;
         double[] xs = new double[n];
         double[] ys = new double[n];
         for (int i = 0; i < n; i++) {
-            xs[i] = control.get(i).x;
-            ys[i] = control.get(i).y;
+            xs[i] = control.get(3 * piece + i).x;
+            ys[i] = control.get(3 * piece + i).y;
         }
-        return deCasteljau(xs, ys, t);
+        return deCasteljau(xs, ys, t * pieces - piece);
     }
 
     private Point2 derivative(double t) {
-        int n = control.size() - 1;
+        int piece = pieceAt(t);
+        int n = pieces == 1 ? control.size() - 1 : 3;
         if (n < 1) {
             return new Point2(0, 0);
         }
         double[] xs = new double[n];
         double[] ys = new double[n];
         for (int i = 0; i < n; i++) {
-            xs[i] = n * (control.get(i + 1).x - control.get(i).x);
-            ys[i] = n * (control.get(i + 1).y - control.get(i).y);
+            int k = 3 * piece + i;
+            xs[i] = n * (control.get(k + 1).x - control.get(k).x);
+            ys[i] = n * (control.get(k + 1).y - control.get(k).y);
         }
-        return deCasteljau(xs, ys, t);
+        return deCasteljau(xs, ys, t * pieces - piece);
     }
 
     /** de Casteljau; overwrites the arrays. */

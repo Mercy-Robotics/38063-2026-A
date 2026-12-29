@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "frame": "pedro",
+  "fieldPreset": "biobuzz-2026",
+  "fieldSizeIn": 141.348,
+  "fieldTiles": 6,
+  "robot": {
+    "widthIn": 17.992,
+    "lengthIn": 16.867,
+    "bumperIn": 0,
+    "drivetrain": "mecanum",
+    "trackWidthIn": 13.5,
+    "wheelbaseIn": 13.5,
+    "wheelDiameterIn": 4.094,
+    "maxWheelSpeedIn": 60.63,
+    "motor": null,
+    "massLb": 30,
+    "moiLbIn2": null,
+    "trackingOffset": {
+      "xIn": 0,
+      "yIn": 0
+    },
+    "mechanisms": [],
+    "strafeMultiplier": 1.198,
+    "provenance": {
+      "widthIn": "measured",
+      "lengthIn": "measured",
+      "maxWheelSpeedIn": "measured",
+      "strafeMultiplier": "measured",
+      "trackWidthIn": "estimated",
+      "wheelbaseIn": "estimated"
+    }
+  },
+  "holonomic": true,
+  "defaultConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 50,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "batteryScale": 1,
+  "allianceFlip": "rotate180",
+  "defaultAlliance": "red",
+  "controller": {
+    "translation": {
+      "kP": 5,
+      "kI": 0,
+      "kD": 0
+    },
+    "rotation": {
+      "kP": 6,
+      "kI": 0,
+      "kD": 0
+    },
+    "feedforward": {
+      "kV": 0,
+      "kA": 0.0025,
+      "kStatic": 0.05
+    }
+  },
+  "linkedWaypoints": {},
+  "keepOut": [
+    {
+      "id": "preset-hive",
+      "name": "HIVE",
+      "shape": {
+        "type": "rect",
+        "cx": 70.674,
+        "cy": 70.674,
+        "w": 49.466,
+        "h": 38.944,
+        "rotationDeg": 0
+      },
+      "marginIn": 1,
+      "alliance": "both",
+      "autoOnly": false,
+      "enabled": true,
+      "source": "preset:biobuzz-2026:hive"
+    }
+  ],
+  "wallMarginIn": 0,
+  "collisionMode": "warn",
+  "namedCommands": {
+    "shoot 4": {
+      "previewSeconds": 3.9,
+      "description": "Aims with the camera and shoots. Uses the live shooting tunables."
+    },
+    "collect side FLOWER": {
+      "previewSeconds": 6.52,
+      "description": "Picks up with the live shovel or intake tunables."
+    },
+    "collect rear FLOWER": {
+      "previewSeconds": 6.52,
+      "description": "Picks up with the live shovel or intake tunables."
+    },
+    "park": {
+      "previewSeconds": 0,
+      "description": "Ends the auto here."
+    },
+    "collect GARDEN": {
+      "previewSeconds": 5.43,
+      "description": "Picks up with the live shovel or intake tunables."
+    },
+    "wait for tip": {
+      "previewSeconds": 5.5,
+      "description": "Waits until the camera sees the HIVE tipped. Without a time, the latest safe time is worked out."
+    },
+    "only in the full plan": {
+      "previewSeconds": 0,
+      "description": "Group condition: left out when the partner's tip was seen late."
+    },
+    "not without a tip": {
+      "previewSeconds": 0,
+      "description": "Group condition: left out when no tip was seen."
+    },
+    "without a tip run R05 no tip": {
+      "previewSeconds": 0,
+      "description": "Runs that auto's steps only when no tip was seen."
+    },
+    "shoot 4 AUDIENCE": {
+      "previewSeconds": 4.1,
+      "description": "Aims with the camera and shoots. Uses the live shooting tunables."
+    },
+    "without a tip run R05 no tip other park": {
+      "previewSeconds": 0,
+      "description": "Runs that auto's steps only when no tip was seen."
+    },
+    "wait until 11": {
+      "previewSeconds": 0,
+      "description": "Waits until this time on the route clock (s)."
+    },
+    "wait until 21": {
+      "previewSeconds": 0,
+      "description": "Waits until this time on the route clock (s)."
+    },
+    "wait for tip 9.6": {
+      "previewSeconds": 8.03,
+      "description": "Waits until the camera sees the HIVE tipped. Without a time, the latest safe time is worked out."
+    },
+    "shoot 2 by 12.1": {
+      "previewSeconds": 2.2,
+      "description": "Aims with the camera and shoots. Uses the live shooting tunables."
+    },
+    "wait until 14.5": {
+      "previewSeconds": 1.83,
+      "description": "Waits until this time on the route clock (s)."
+    },
+    "without a tip run R11 no tip": {
+      "previewSeconds": 0,
+      "description": "Runs that auto's steps only when no tip was seen."
+    },
+    "without a tip run R11 no tip other park": {
+      "previewSeconds": 0,
+      "description": "Runs that auto's steps only when no tip was seen."
+    }
+  }
+}

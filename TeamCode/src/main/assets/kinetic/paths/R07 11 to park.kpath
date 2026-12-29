@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "name": "R07 11 to park",
+  "frame": "pedro",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 60.3,
+        "y": 131.209
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 60.3,
+        "y": 127.473
+      }
+    },
+    {
+      "anchor": {
+        "x": 58.687,
+        "y": 123.548
+      },
+      "prevControl": {
+        "x": 60.206,
+        "y": 125.122
+      },
+      "nextControl": {
+        "x": 57.168,
+        "y": 121.974
+      }
+    },
+    {
+      "anchor": {
+        "x": 49.643,
+        "y": 120.726
+      },
+      "prevControl": {
+        "x": 54.223,
+        "y": 121.176
+      },
+      "nextControl": {
+        "x": 45.064,
+        "y": 120.275
+      }
+    },
+    {
+      "anchor": {
+        "x": 31.917,
+        "y": 120.171
+      },
+      "prevControl": {
+        "x": 38.85,
+        "y": 120.173
+      },
+      "nextControl": {
+        "x": 24.984,
+        "y": 120.169
+      }
+    },
+    {
+      "anchor": {
+        "x": 10.996,
+        "y": 120.402
+      },
+      "prevControl": {
+        "x": 17.331,
+        "y": 120.268
+      },
+      "nextControl": null
+    }
+  ],
+  "rotationTargets": [],
+  "eventMarkers": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "globalConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 50,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "useDefaultConstraints": false,
+  "idealStartingState": {
+    "velocityIn": 0,
+    "rotationDeg": 90
+  },
+  "goalEndState": {
+    "velocityIn": 0,
+    "rotationDeg": 90
+  },
+  "reversed": false,
+  "holonomic": true
+}

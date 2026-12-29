@@ -26,6 +26,7 @@ public final class ControlLabels {
     /** Driver Station OpMode names (the name in each @TeleOp / @Autonomous line). */
     static final String MANUAL_TELEOP = "Manual TeleOp";
     static final String AUTO_ROUTE_PICKER = "Auto Route Picker";
+    static final String KINETIC_AUTO_ROUTES = "Kinetic Auto Routes";
     static final String BIOBUZZ_ROBOT = "BioBuzzRobot";
     static final String SHOOTER_TUNER = "Shooter Tuner";
     static final String ROBOT_CHECK = "00 Robot Check";
@@ -69,7 +70,7 @@ public final class ControlLabels {
 
     /** Every map, in Driver Station menu order. */
     static List<Sheet> all() {
-        return Arrays.asList(fromTable(MANUAL_TELEOP, ControllerBindings.manualTeleOp()), autoRoutePicker(),
+        return Arrays.asList(fromTable(MANUAL_TELEOP, ControllerBindings.manualTeleOp()), autoRoutePicker(AUTO_ROUTE_PICKER), autoRoutePicker(KINETIC_AUTO_ROUTES),
                 fromTable(BIOBUZZ_ROBOT, ControllerBindings.bioBuzzRobot()), shooterTuner(), robotCheck(), limelightDiagnostic(),
                 gateServoSetup(), shovelServoSetup(), fromTable(DEFAULT, ControllerBindings.bioBuzzRobot()));
     }
@@ -118,9 +119,9 @@ public final class ControlLabels {
         }
     }
 
-    /** "Auto Route Picker": gamepad 1, INIT only; after PLAY the robot drives itself. */
-    private static Sheet autoRoutePicker() {
-        Sheet s = new Sheet(AUTO_ROUTE_PICKER);
+    /** "Auto Route Picker" and "Kinetic Auto Routes": gamepad 1, INIT only; after PLAY the robot drives itself. */
+    private static Sheet autoRoutePicker(String name) {
+        Sheet s = new Sheet(name);
         s.init(id(Controls.MENU_PREVIOUS_ROUTE_BUTTON), "Previous route in the set");
         s.init(id(Controls.MENU_NEXT_ROUTE_BUTTON), "Next route in the set");
         String sets = "Sets: " + RoutePicker.setTitles() + " (wraps).";

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "R07 WATER BEARS WAIT SHOOT 4 FLOWER SHOOT 4",
+  "startingPose": {
+    "x": 8.639,
+    "y": 61.678,
+    "rotationDeg": 180
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "path",
+        "path": "R07 1 to wait"
+      },
+      {
+        "type": "path",
+        "path": "R07 2 to wait"
+      },
+      {
+        "type": "path",
+        "path": "R07 3 to wait"
+      },
+      {
+        "type": "named",
+        "name": "wait for tip"
+      },
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "named",
+        "name": "wait until 11"
+      },
+      {
+        "type": "sequential",
+        "children": [
+          {
+            "type": "named",
+            "name": "not without a tip"
+          },
+          {
+            "type": "path",
+            "path": "R07 7 to FLOWER"
+          },
+          {
+            "type": "named",
+            "name": "collect rear FLOWER"
+          },
+          {
+            "type": "path",
+            "path": "R07 9 to shot"
+          }
+        ]
+      },
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "path",
+        "path": "R07 11 to park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

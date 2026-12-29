@@ -29,7 +29,7 @@ import org.firstinspires.ftc.teamcode.logic.run.DriveCommand;
  * The only class that talks to Pedro Pathing. It owns the drive motors: never write drive power from another class.
  * Inches, radians, odometry frame. AUTO moves carry speed limits ({@link LegMotion}); TeleOp moves never do.
  */
-public final class PedroDrive {
+public final class PedroDrive implements RouteDrive {
     /** Re-issue a hold only if the target moved more than this (in, rad); re-issuing resets Pedro. */
     private static final double HOLD_REISSUE_IN = 0.05;
     private static final double HOLD_REISSUE_RAD = Math.toRadians(0.25);
@@ -74,6 +74,7 @@ public final class PedroDrive {
     }
 
     /** Runs the localizer and the motors. Call once per loop, first. */
+    @Override
     public void update() {
         if (limits != null) {
             limits.update(System.nanoTime(), remainingOnPathIn());   // ramps up by the clock, slows down by the distance left
@@ -87,12 +88,14 @@ public final class PedroDrive {
     }
 
     /** Odometry pose: inches and radians, heading in (-PI, PI]. */
+    @Override
     public Pose2 pose() {
         Pose p = follower.pose();
         return new Pose2(p.x(), p.y(), p.heading());
     }
 
     /** in/s */
+    @Override
     public double speedInPerSec() {
         return Math.hypot(follower.velocity().vx, follower.velocity().vy);
     }
@@ -108,11 +111,13 @@ public final class PedroDrive {
     }
 
     /** rad/s (callers only use its size) */
+    @Override
     public double omegaRadPerSec() {
         return follower.velocity().omega;
     }
 
     /** Tells odometry the real pose (in, rad). */
+    @Override
     public void setPose(Pose2 pose) {
         follower.setPose(new Pose(pose.x, pose.y, pose.heading));
         applied = Applied.NONE;
@@ -201,6 +206,7 @@ public final class PedroDrive {
     }
 
     /** Applies a route runner command: hold a pose, drive through waypoints, or follow a DRIVE leg. */
+    @Override
     public void apply(DriveCommand command) {
         switch (command.kind) {
             case WAYPOINTS:
@@ -240,6 +246,7 @@ public final class PedroDrive {
     }
 
     /** Stops the drive and sends zero power to the motors. */
+    @Override
     public void stop() {
         follower.stop();
         // update() writes the motor power: send the zero now

@@ -1,0 +1,182 @@
+package org.firstinspires.ftc.teamcode.kinetic;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import com.kinetic.core.AssetLister;
+import com.kinetic.core.AssetProvider;
+import com.kinetic.core.AutoFiles;
+
+import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
+import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
+import org.firstinspires.ftc.teamcode.logic.routes.DrivePath;
+import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
+import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
+import org.firstinspires.ftc.teamcode.logic.routes.Step;
+import org.junit.Test;
+
+/** The Java routes, written as Auto Builder files and read back, are the same routes. */
+public class KineticRoutesTest {
+    private static KineticRoutes read;
+    private static KineticRoutes shipped;
+
+    static final class Memory implements AssetProvider, AssetLister {
+        private final Map<String, String> files;
+
+        Memory(Map<String, String> files) {
+            this.files = files;
+        }
+
+        @Override
+        public byte[] read(String path) {
+            String s = path.startsWith("kinetic/") ? files.get(path.substring(8)) : null;
+            return s == null ? null : s.getBytes(StandardCharsets.UTF_8);
+        }
+
+        @Override
+        public String[] list(String dir) {
+            TreeSet<String> names = new TreeSet<String>();
+            for (String f : files.keySet()) {
+                if (("kinetic/" + f).startsWith(dir + "/")) {
+                    names.add(("kinetic/" + f).substring(dir.length() + 1));
+                }
+            }
+            return names.toArray(new String[0]);
+        }
+    }
+
+    /** The Java routes, written and read back (no files on disk). */
+    static synchronized KineticRoutes fresh() {
+        if (read == null) {
+            read = new KineticRoutes(new AutoFiles(null, new Memory(WriteAutoFilesMain.files())));
+        }
+        return read;
+    }
+
+    /** The files in the app, as drawn (and edited) in Kinetic. */
+    static synchronized KineticRoutes shipped() {
+        if (shipped == null) {
+            Map<String, String> files = new TreeMap<String, String>();
+            File root = new File("src/main/assets/kinetic");
+            for (String dir : new String[] {".", "paths", "autos"}) {
+                File[] found = new File(root, dir).listFiles();
+                for (File f : found == null ? new File[0] : found) {
+                    if (f.isFile()) {
+                        try {
+                            files.put((dir.equals(".") ? "" : dir + "/") + f.getName(), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+                        } catch (IOException e) {
+                            throw new IllegalStateException(e);
+                        }
+                    }
+                }
+            }
+            shipped = new KineticRoutes(new AutoFiles(null, new Memory(files)));
+        }
+        return shipped;
+    }
+
+    @Test
+    public void everyFileInTheAppCanBeRead() {
+        KineticRoutes k = shipped();
+        for (AutoRoute r : k.all()) {
+            k.withParkSide(r, RouteCatalog.PLANNED_PARK_SIDE.other());
+        }
+        assertTrue(k.problems().toString(), k.problems().isEmpty());
+        assertEquals(RouteCatalog.all().size(), k.all().size());
+    }
+
+    @Test
+    public void everyRouteComesBack() {
+        KineticRoutes k = fresh();
+        assertTrue(k.problems().toString(), k.problems().isEmpty());
+        assertEquals(RouteCatalog.all().size(), k.all().size());
+        StringBuilder wrong = new StringBuilder();
+        for (int i = 0; i < k.all().size(); i++) {
+            AutoRoute java = RouteCatalog.all().get(i);
+            compare(java, k.all().get(i), wrong);
+            if (!RouteCatalog.hasFixedPark(java)) {
+                AutoRoute other = k.withParkSide(k.all().get(i), RouteCatalog.PLANNED_PARK_SIDE.other());
+                assertNotNull(java.id() + " " + k.problems(), other);
+                compare(RouteCatalog.withParkSide(java, RouteCatalog.PLANNED_PARK_SIDE.other()), other, wrong);
+            }
+        }
+        assertTrue(wrong.toString(), wrong.length() == 0);
+    }
+
+    /** Compares step kinds, poses and driven paths; the no-tip steps may sit elsewhere in the list. */
+    private static void compare(AutoRoute java, AutoRoute file, StringBuilder wrong) {
+        String id = java.id();
+        RouteAnalysis a = java.analyze();
+        RouteAnalysis b = file.analyze();
+        System.out.printf("%s java %.2f s, file %.2f s%n", id, a.totalSeconds(), b.totalSeconds());
+        if (java.size() != file.size()) {
+            wrong.append(id).append(": ").append(java.size()).append(" steps, file ").append(file.size()).append('\n');
+            return;
+        }
+        for (int pass = 0; pass < 2; pass++) {
+            int j = 0;
+            for (int i = 0; i < java.size(); i++) {
+                if (java.giveUpOnly(i) != (pass == 1)) {
+                    continue;
+                }
+                while (file.giveUpOnly(j) != (pass == 1)) {
+                    j++;
+                }
+                step(id + " step " + i, (pass == 1 ? a.giveUpPlan() : a).step(i), (pass == 1 ? b.giveUpPlan() : b).step(j), wrong);
+                if (java.fullPlanOnly(i) != file.fullPlanOnly(j) || java.skippedOnGiveUp(i) != file.skippedOnGiveUp(j)) {
+                    wrong.append(id).append(" step ").append(i).append(": other condition\n");
+                }
+                j++;
+            }
+        }
+    }
+
+    private static void step(String at, RouteAnalysis.StepInfo a, RouteAnalysis.StepInfo b, StringBuilder wrong) {
+        if (a.step.kind() != b.step.kind()) {
+            wrong.append(at).append(": ").append(a.step.describe()).append(" became ").append(b.step.describe()).append('\n');
+            return;
+        }
+        if (a.step instanceof Step.WaitForTip) {
+            // worked out again from the drawn paths: Kinetic's careful speeds need more time, so the robot may give up earlier, not later
+            Step.WaitForTip w = (Step.WaitForTip) a.step;
+            Step.WaitForTip v = (Step.WaitForTip) b.step;
+            double earlier = w.giveUpSec() - v.giveUpSec();
+            if (earlier > 2.0 || earlier < -0.3 || w.hasLateBranch() != v.hasLateBranch()
+                    || w.giveUpByAutoEnd() != v.giveUpByAutoEnd()) {
+                wrong.append(at).append(": ").append(w.describe()).append(" became ").append(v.describe()).append('\n');
+            }
+        } else if (!(a.step instanceof Step.Drive) && !(a.step instanceof Step.Start)
+                && !a.step.describe().replace("-0 deg", "0 deg").equals(b.step.describe().replace("-0 deg", "0 deg"))) {
+            wrong.append(at).append(": ").append(a.step.describe()).append(" became ").append(b.step.describe()).append('\n');
+        }
+        near(at + " from", a.from, b.from, 0.05, wrong);
+        near(at + " to", a.to, b.to, 0.05, wrong);
+        if (a.path != null && b.path != null) {
+            DrivePath p = a.path;
+            DrivePath q = b.path;
+            for (int i = 0; i <= 20; i++) {
+                near(at + " path " + i, p.poseAt(p.length() * i / 20.0), q.poseAt(q.length() * i / 20.0), 0.12, wrong);
+            }
+            if (Math.abs(a.durationSec - b.durationSec) > 0.25) {
+                System.out.printf("   %s drive: java %.2f s, file %.2f s%n", at, a.durationSec, b.durationSec);
+            }
+        }
+    }
+
+    private static void near(String at, Pose2 a, Pose2 b, double tolIn, StringBuilder wrong) {
+        double deg = Math.toDegrees(Angles.distance(a.heading, b.heading));
+        if (a.distanceTo(b) > tolIn || deg > 0.3) {
+            wrong.append(at).append(": ").append(a).append(" became ").append(b).append('\n');
+        }
+    }
+}

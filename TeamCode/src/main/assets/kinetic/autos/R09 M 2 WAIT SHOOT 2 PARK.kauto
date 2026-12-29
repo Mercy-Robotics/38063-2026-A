@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "R09 M 2 WAIT SHOOT 2 PARK",
+  "startingPose": {
+    "x": 61.678,
+    "y": 132.709,
+    "rotationDeg": 90
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "path",
+        "path": "R09 1 to wait"
+      },
+      {
+        "type": "named",
+        "name": "wait for tip 9.6"
+      },
+      {
+        "type": "named",
+        "name": "shoot 2 by 12.1"
+      },
+      {
+        "type": "path",
+        "path": "R09 4 to wait"
+      },
+      {
+        "type": "named",
+        "name": "wait until 14.5"
+      },
+      {
+        "type": "path",
+        "path": "R09 6 to park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

@@ -9,11 +9,11 @@ import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Shovel;
 
 /**
- * Glue between {@link RouteExecutor} and the robot; it decides nothing. Each loop: {@link #sense} (runs Pedro),
+ * Glue between {@link RouteExecutor} and the robot; it decides nothing. Each loop: {@link #sense} (runs the odometry),
  * {@code executor.update}, then {@link #act}.
  */
 public final class RouteRunnerHardware {
-    private final PedroDrive drive;
+    private final RouteDrive drive;
     private final Launcher launcher;
     private final Intake intake;
     private final Shovel shovel;
@@ -26,7 +26,7 @@ public final class RouteRunnerHardware {
     private boolean shovelIsOut;
 
     /** {@code vision}, {@code localizer} and {@code imu} may be null. The shovel is already STOWED. */
-    public RouteRunnerHardware(PedroDrive drive, Launcher launcher, Intake intake, Shovel shovel,
+    public RouteRunnerHardware(RouteDrive drive, Launcher launcher, Intake intake, Shovel shovel,
                                LimelightVision vision, GoBildaPinpointDriver pinpoint,
                                GuardedPinpointLocalizer localizer, HubImu imu) {
         this.drive = drive;
@@ -39,7 +39,7 @@ public final class RouteRunnerHardware {
         this.imu = imu;
     }
 
-    /** Runs Pedro and reads the robot. Clocks (s): route since PLAY, vision since INIT (spots a frozen camera). */
+    /** Runs the odometry and reads the robot. Clocks (s): route since PLAY, vision since INIT (spots a frozen camera). */
     public RouteExecutor.Inputs sense(double routeClockSec, double visionClockSec) {
         drive.update();
         RouteExecutor.Inputs in = new RouteExecutor.Inputs();

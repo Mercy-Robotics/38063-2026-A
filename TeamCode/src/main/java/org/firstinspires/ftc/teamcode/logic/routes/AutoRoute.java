@@ -158,6 +158,13 @@ public final class AutoRoute {
         return new AutoRoute(id, title, description, startTile, alliance, firstTip, partnerTipDoneSec, moved, fullPlanOnly, giveUpOnly, skippedOnGiveUp);
     }
 
+    /** The same route with step {@code index} replaced and the partner's tip assumed done at {@code tipDoneSec} (s; NaN = the default). */
+    AutoRoute withStep(int index, Step step, double tipDoneSec) {
+        List<Step> changed = new ArrayList<Step>(steps);
+        changed.set(index, step);
+        return new AutoRoute(id, title, description, startTile, alliance, firstTip, tipDoneSec, changed, fullPlanOnly, giveUpOnly, skippedOnGiveUp);
+    }
+
     /** This route in the given alliance's frame. */
     public AutoRoute forAlliance(Alliance target) {
         if (target == alliance) {
@@ -270,6 +277,12 @@ public final class AutoRoute {
         /** Start pose (in, deg); must be first. */
         public Builder start(double x, double y, double headingDeg) {
             steps.add(new Step.Start(Pose2.ofDegrees(x, y, headingDeg), ""));
+            return this;
+        }
+
+        /** Adds a ready-made step (routes read from Kinetic files). */
+        public Builder add(Step step) {
+            steps.add(step);
             return this;
         }
 

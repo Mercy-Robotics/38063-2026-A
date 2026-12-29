@@ -107,6 +107,7 @@ public class ControlLabelsTest {
         Map<String, String> files = new HashMap<String, String>();
         files.put(ControlLabels.MANUAL_TELEOP, "opmodes/teleop/ManualTeleOp.java");
         files.put(ControlLabels.AUTO_ROUTE_PICKER, "opmodes/auto/AutoRoutePicker.java");
+        files.put(ControlLabels.KINETIC_AUTO_ROUTES, "opmodes/auto/KineticAutoRoutes.java");
         files.put(ControlLabels.BIOBUZZ_ROBOT, "opmodes/teleop/BioBuzzRobot.java");
         files.put(ControlLabels.SHOOTER_TUNER, "opmodes/diagnostics/ShooterTuner.java");
         files.put(ControlLabels.ROBOT_CHECK, "opmodes/diagnostics/RobotCheckOpMode.java");

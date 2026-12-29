@@ -7,6 +7,7 @@ import java.util.Locale;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.config.AutoPlanning;
@@ -27,11 +28,13 @@ import org.firstinspires.ftc.teamcode.hardware.IndicatorLight;
 import org.firstinspires.ftc.teamcode.hardware.LimelightVision;
 import org.firstinspires.ftc.teamcode.hardware.PedroDrive;
 import org.firstinspires.ftc.teamcode.hardware.PinpointInit;
+import org.firstinspires.ftc.teamcode.hardware.RouteDrive;
 import org.firstinspires.ftc.teamcode.hardware.RouteRunnerHardware;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.field.FieldModel;
 import org.firstinspires.ftc.teamcode.logic.light.LightPattern;
 import org.firstinspires.ftc.teamcode.logic.position.PoseStore;
+import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.run.MenuMemory;
 import org.firstinspires.ftc.teamcode.logic.run.RouteExecutor;
@@ -58,7 +61,7 @@ public class AutoRoutePicker extends OpMode {
     /** This many failed loops in a row stop the robot. */
     private static final int MAX_FAILED_LOOPS = 5;
 
-    private PedroDrive drive;                       // null without Pedro or the Pinpoint: then no route can run
+    private RouteDrive drive;                       // null without the drive or the Pinpoint: then no route can run
     private String driveNote = "";
     private GoBildaPinpointDriver pinpoint;
     private PinpointInit pinpointInit;              // zeroes and checks the Pinpoint's gyro in INIT (null without a drive)
@@ -93,10 +96,44 @@ public class AutoRoutePicker extends OpMode {
     private long initNanos;
     private long startNanos;
 
+    // ---- what the Kinetic version changes ----
+
+    /** The OpMode's name in the log. */
+    protected String title() {
+        return "Auto Route Picker";
+    }
+
+    protected String driveName() {
+        return "Pedro";
+    }
+
+    /** The routes of the menu (RED). */
+    protected List<AutoRoute> routes() {
+        return RouteCatalog.all();
+    }
+
+    /** Builds a route that parks at the other end of the LOADING ZONE. */
+    protected RoutePicker.ParkSideRoutes parkSideRoutes() {
+        return RouteCatalog::withParkSide;
+    }
+
+    protected RouteDrive createDrive(HardwareMap map, GuardedPinpointLocalizer odometry) {
+        return new PedroDrive(Constants.create(map, odometry)).withAutoLimits(Constants.foresightConfig.maxVelocityConstraint);
+    }
+
+    /** PLAY: the route is about to start for this alliance. */
+    protected void beforeRun(Alliance alliance) {
+    }
+
+    /** Extra INIT screen lines. */
+    protected List<String> initNotes() {
+        return Collections.emptyList();
+    }
+
     /** INIT: checks the settings, finds the hardware and builds the menu. */
     @Override
     public void init() {
-        ActionLog.start("Auto Route Picker: INIT");
+        ActionLog.start(title() + ": INIT");
         DashboardHooks.tab(DashboardHooks.TAB_ROUTE);
         RobotDrawings.clearShot();
         constantsReport = ConstantsCheck.run();
@@ -118,14 +155,14 @@ public class AutoRoutePicker extends OpMode {
 
         try {
             localizer = Constants.guardedLocalizer(hardwareMap);
-            drive = new PedroDrive(Constants.create(hardwareMap, localizer)).withAutoLimits(Constants.foresightConfig.maxVelocityConstraint);
+            drive = createDrive(hardwareMap, localizer);
             pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, HardwareNames.PINPOINT);
             pinpointInit = new PinpointInit(pinpoint, Constants.localizerConfig);
-            driveNote = "Pedro + Pinpoint";
+            driveNote = driveName() + " + Pinpoint";
         } catch (RuntimeException e) {
             drive = null;
             localizer = null;
-            driveNote = "NO DRIVE (Pedro/Pinpoint failed: " + e.getMessage() + ")";
+            driveNote = "NO DRIVE (" + driveName() + "/Pinpoint failed: " + e.getMessage() + ")";
         }
         String visionNote;
         try {
@@ -144,13 +181,13 @@ public class AutoRoutePicker extends OpMode {
         if (drive != null) {
             hardware = new RouteRunnerHardware(drive, launcher, intake, shovel, vision, pinpoint, localizer, hubImu);
         }
-        picker = new RoutePicker(RouteCatalog.all(), Alliance.RED);
+        picker = new RoutePicker(routes(), Alliance.RED, parkSideRoutes());
         picker.warmUpInBackground();          // the other park side takes 2.5 s: a STOP during it in init_loop restarted the app
         // Open on the last INIT's choice: a menu back on RED once ran RED on BLUE.
         String kept = MenuMemory.describe();
         ActionLog.log(MenuMemory.restoreInto(picker) ? "menu restored from the last INIT: " + kept : "menu opens fresh (kept: " + kept + ")");
         startCheck = new StartAllianceCheck(new TagPoseSolver(new FieldModel(), TagPoseSolver.Config.fromConstants()));
-        menuSync = new RouteMenuSync(RouteCatalog.all());
+        menuSync = new RouteMenuSync(routes());
         String fromLaptop = menuSync.adoptLaptopPick(picker);
         if (!fromLaptop.isEmpty()) {
             ActionLog.log("menu from the laptop: " + fromLaptop);
@@ -243,6 +280,9 @@ public class AutoRoutePicker extends OpMode {
         if (trim1 != 0.0 || trim2 != 0.0) {
             telemetry.addLine(String.format(Locale.ROOT, "FLOWER trim (in): 1 %+.2f, 2 %+.2f", trim1, trim2));
         }
+        for (String note : initNotes()) {
+            telemetry.addLine(ScreenText.fit(note));
+        }
         telemetry.addLine(BioBuzzConstants.Shovel.screenLine());
         if (DashboardHooks.linkOn()) {
             telemetry.addLine(DiagnosticsSettings.KINETIC_LINK_ON_LINE);
@@ -268,7 +308,7 @@ public class AutoRoutePicker extends OpMode {
         }
         MenuMemory.remember(picker);
         DashboardHooks.tab(DashboardHooks.TAB_AUTO);
-        ActionLog.start("Auto Route Picker: PLAY " + picker.choice().route.id() + ", " + picker.alliance() + ", park " + picker.parkSide());
+        ActionLog.start(title() + ": PLAY " + picker.choice().route.id() + ", " + picker.alliance() + ", park " + picker.parkSide());
         // One bad read right at PLAY must not refuse the route: OK within the grace time counts. The route still stops if the Pinpoint
         // never shows the start pose or stays not READY.
         double initSec = secondsSince(initNanos);
@@ -296,6 +336,7 @@ public class AutoRoutePicker extends OpMode {
             try {
                 picker.choice().analysis.latePlan();     // slow: built now, not in the middle of the route
                 picker.choice().analysis.giveUpPlan();
+                beforeRun(picker.alliance());
                 executor = new RouteExecutor(picker.choice().analysis);
             } catch (IllegalArgumentException e) {
                 refusedBecause = "a setting edited after INIT is invalid: " + e.getMessage();

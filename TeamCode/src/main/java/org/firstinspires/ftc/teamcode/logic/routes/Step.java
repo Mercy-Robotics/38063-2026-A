@@ -95,6 +95,8 @@ public abstract class Step {
         private final boolean allowUnderHive;
         private final LegStop stop;
         private final PathPlan plan;
+        /** Set only for a leg drawn in Kinetic, else null. */
+        private FilePath file;
 
         /** A leg without PathPlanner extras. */
         public Drive(List<Point2> via, Pose2 target, HeadingMode mode, Point2 facePoint, boolean faceWithBack,
@@ -126,6 +128,17 @@ public abstract class Step {
             this.allowUnderHive = allowUnderHive;
             this.stop = stop;
             this.plan = plan;
+        }
+
+        /** The Kinetic file of the leg, or null. */
+        public FilePath file() {
+            return file;
+        }
+
+        public Drive withFile(FilePath newFile) {
+            Drive d = (Drive) withNote(note());
+            d.file = newFile;
+            return d;
         }
 
         /** PathPlanner extras of the leg. */
@@ -210,7 +223,9 @@ public abstract class Step {
 
         @Override
         public Step withNote(String note) {
-            return new Drive(via, target, mode, facePoint, faceWithBack, speedFraction, label, wallContact, allowUnderHive, stop, plan, note);
+            Drive d = new Drive(via, target, mode, facePoint, faceWithBack, speedFraction, label, wallContact, allowUnderHive, stop, plan, note);
+            d.file = file;
+            return d;
         }
 
         @Override
@@ -219,8 +234,10 @@ public abstract class Step {
             for (Point2 p : via) {
                 v.add(rotate(p, fieldSize));
             }
-            return new Drive(v, rotate(target, fieldSize), mode, facePoint == null ? null : rotate(facePoint, fieldSize),
+            Drive d = new Drive(v, rotate(target, fieldSize), mode, facePoint == null ? null : rotate(facePoint, fieldSize),
                     faceWithBack, speedFraction, label, wallContact, allowUnderHive, stop, plan.halfTurn(fieldSize), note());
+            d.file = file == null ? null : new FilePath(file.name, file.seconds, rotate(file.start, fieldSize), file.pieces);
+            return d;
         }
 
         @Override

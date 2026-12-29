@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "R01 SHOOT 4 SIDE FLOWER SHOOT 4 FLOWER PARK",
+  "startingPose": {
+    "x": 58.924,
+    "y": 8.639,
+    "rotationDeg": -90
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "path",
+        "path": "R01 2 to FLOWER"
+      },
+      {
+        "type": "named",
+        "name": "collect side FLOWER"
+      },
+      {
+        "type": "path",
+        "path": "R01 4 to shot"
+      },
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "path",
+        "path": "R01 6 to FLOWER"
+      },
+      {
+        "type": "named",
+        "name": "collect rear FLOWER"
+      },
+      {
+        "type": "path",
+        "path": "R01 8 to park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

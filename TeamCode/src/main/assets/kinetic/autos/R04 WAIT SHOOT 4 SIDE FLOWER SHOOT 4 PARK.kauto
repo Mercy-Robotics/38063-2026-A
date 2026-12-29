@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "name": "R04 WAIT SHOOT 4 SIDE FLOWER SHOOT 4 PARK",
+  "startingPose": {
+    "x": 32.67,
+    "y": 132.709,
+    "rotationDeg": 90
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "path",
+        "path": "R04 1 to wait"
+      },
+      {
+        "type": "named",
+        "name": "wait for tip"
+      },
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "sequential",
+        "children": [
+          {
+            "type": "named",
+            "name": "not without a tip"
+          },
+          {
+            "type": "path",
+            "path": "R04 4 to FLOWER"
+          },
+          {
+            "type": "named",
+            "name": "collect side FLOWER"
+          }
+        ]
+      },
+      {
+        "type": "sequential",
+        "children": [
+          {
+            "type": "named",
+            "name": "only in the full plan"
+          },
+          {
+            "type": "path",
+            "path": "R04 6 to shot"
+          },
+          {
+            "type": "named",
+            "name": "shoot 4"
+          }
+        ]
+      },
+      {
+        "type": "path",
+        "path": "R04 8 to park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

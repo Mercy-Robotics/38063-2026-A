@@ -1,6 +1,6 @@
 # Autonomous routes
 
-The robot has **12 auto routes**. Pick one on the Driver Station with **"Auto Route Picker"** (Autonomous, group "2 Autonomous").
+The robot has **12 auto routes**. Pick one on the Driver Station with **"Auto Route Picker"** (Autonomous, group "2 Autonomous"). "Kinetic Auto Routes" runs the same routes from Kinetic's Auto Builder, but is not proven on the robot yet: see [Auto Builder](KINETIC.md#auto-builder).
 
 * Pictures, start tiles, times and points: [`autos/index.html`](autos/index.html) (open it in a browser). The code makes it: never edit it.
 * Times are estimates. Compare routes with them, but do not trust them to the second.

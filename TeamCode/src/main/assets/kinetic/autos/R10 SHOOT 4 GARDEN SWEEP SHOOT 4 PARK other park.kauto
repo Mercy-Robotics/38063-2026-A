@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "R10 SHOOT 4 GARDEN SWEEP SHOOT 4 PARK other park",
+  "startingPose": {
+    "x": 58.924,
+    "y": 8.639,
+    "rotationDeg": -90
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "path",
+        "path": "R10 2 to GARDEN"
+      },
+      {
+        "type": "named",
+        "name": "collect GARDEN"
+      },
+      {
+        "type": "path",
+        "path": "R10 4 to shot"
+      },
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "path",
+        "path": "R10 6 to park other park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

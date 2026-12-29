@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "R01 8 to park",
+  "frame": "pedro",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 47.281,
+        "y": 119.676
+      },
+      "prevControl": null,
+      "nextControl": null
+    },
+    {
+      "anchor": {
+        "x": 10.639,
+        "y": 92.088
+      },
+      "prevControl": null,
+      "nextControl": null
+    }
+  ],
+  "rotationTargets": [],
+  "eventMarkers": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "globalConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 49.877,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "useDefaultConstraints": false,
+  "idealStartingState": {
+    "velocityIn": 0,
+    "rotationDeg": 90
+  },
+  "goalEndState": {
+    "velocityIn": 0,
+    "rotationDeg": 180
+  },
+  "reversed": false,
+  "holonomic": true
+}

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "R05 WAIT SHOOT 4 GARDEN SHOOT 4 PARK other park",
+  "startingPose": {
+    "x": 32.67,
+    "y": 132.709,
+    "rotationDeg": 90
+  },
+  "resetPose": true,
+  "command": {
+    "type": "sequential",
+    "children": [
+      {
+        "type": "path",
+        "path": "R05 1 to wait"
+      },
+      {
+        "type": "named",
+        "name": "wait for tip"
+      },
+      {
+        "type": "named",
+        "name": "shoot 4"
+      },
+      {
+        "type": "named",
+        "name": "without a tip run R05 no tip other park"
+      },
+      {
+        "type": "sequential",
+        "children": [
+          {
+            "type": "named",
+            "name": "not without a tip"
+          },
+          {
+            "type": "path",
+            "path": "R05 5 to GARDEN"
+          },
+          {
+            "type": "named",
+            "name": "collect GARDEN"
+          }
+        ]
+      },
+      {
+        "type": "path",
+        "path": "R05 9 to shot"
+      },
+      {
+        "type": "sequential",
+        "children": [
+          {
+            "type": "named",
+            "name": "only in the full plan"
+          },
+          {
+            "type": "path",
+            "path": "R05 10 to shot"
+          },
+          {
+            "type": "named",
+            "name": "shoot 4"
+          }
+        ]
+      },
+      {
+        "type": "path",
+        "path": "R05 12 to park other park"
+      },
+      {
+        "type": "named",
+        "name": "park"
+      }
+    ]
+  }
+}

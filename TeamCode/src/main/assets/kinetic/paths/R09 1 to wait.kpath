@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "R09 1 to wait",
+  "frame": "pedro",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 61.678,
+        "y": 132.709
+      },
+      "prevControl": null,
+      "nextControl": null
+    },
+    {
+      "anchor": {
+        "x": 60.399,
+        "y": 131.645
+      },
+      "prevControl": null,
+      "nextControl": null
+    }
+  ],
+  "rotationTargets": [],
+  "eventMarkers": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "globalConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 43.818,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "useDefaultConstraints": false,
+  "idealStartingState": {
+    "velocityIn": 0,
+    "rotationDeg": 90
+  },
+  "goalEndState": {
+    "velocityIn": 0,
+    "rotationDeg": 86.559
+  },
+  "reversed": false,
+  "holonomic": true
+}

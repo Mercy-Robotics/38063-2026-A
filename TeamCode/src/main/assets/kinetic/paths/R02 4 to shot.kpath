@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "name": "R02 4 to shot",
+  "frame": "pedro",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 8.996,
+        "y": 15.839
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 14.247,
+        "y": 17.379
+      }
+    },
+    {
+      "anchor": {
+        "x": 19.682,
+        "y": 33.397
+      },
+      "prevControl": {
+        "x": 17.403,
+        "y": 24.647
+      },
+      "nextControl": {
+        "x": 21.962,
+        "y": 42.146
+      }
+    },
+    {
+      "anchor": {
+        "x": 24.83,
+        "y": 61.949
+      },
+      "prevControl": {
+        "x": 23.38,
+        "y": 52.417
+      },
+      "nextControl": {
+        "x": 26.281,
+        "y": 71.481
+      }
+    },
+    {
+      "anchor": {
+        "x": 29.71,
+        "y": 87.585
+      },
+      "prevControl": {
+        "x": 27.769,
+        "y": 80.308
+      },
+      "nextControl": {
+        "x": 31.651,
+        "y": 94.861
+      }
+    },
+    {
+      "anchor": {
+        "x": 36.806,
+        "y": 104.923
+      },
+      "prevControl": {
+        "x": 34.041,
+        "y": 100.615
+      },
+      "nextControl": {
+        "x": 39.572,
+        "y": 109.23
+      }
+    },
+    {
+      "anchor": {
+        "x": 45.762,
+        "y": 114.168
+      },
+      "prevControl": {
+        "x": 42.7,
+        "y": 112.116
+      },
+      "nextControl": {
+        "x": 48.824,
+        "y": 116.221
+      }
+    },
+    {
+      "anchor": {
+        "x": 54.172,
+        "y": 118.665
+      },
+      "prevControl": {
+        "x": 51.796,
+        "y": 117.461
+      },
+      "nextControl": {
+        "x": 56.548,
+        "y": 119.869
+      }
+    },
+    {
+      "anchor": {
+        "x": 59.243,
+        "y": 122.934
+      },
+      "prevControl": {
+        "x": 58.295,
+        "y": 121.051
+      },
+      "nextControl": {
+        "x": 60.192,
+        "y": 124.816
+      }
+    },
+    {
+      "anchor": {
+        "x": 60.3,
+        "y": 131.209
+      },
+      "prevControl": {
+        "x": 60.3,
+        "y": 127.407
+      },
+      "nextControl": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "t": 1.868,
+      "rotationDeg": -90
+    },
+    {
+      "t": 4.305,
+      "rotationDeg": 90.1
+    }
+  ],
+  "eventMarkers": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "globalConstraints": {
+    "maxVelIn": 58,
+    "maxAccIn": 130,
+    "maxDecIn": 50,
+    "maxAngVelDeg": 200,
+    "maxAngAccDeg": 720,
+    "maxCentripetalIn": null,
+    "unlimited": false
+  },
+  "useDefaultConstraints": false,
+  "idealStartingState": {
+    "velocityIn": 0,
+    "rotationDeg": -90
+  },
+  "goalEndState": {
+    "velocityIn": 0,
+    "rotationDeg": 90.1
+  },
+  "reversed": false,
+  "holonomic": true
+}

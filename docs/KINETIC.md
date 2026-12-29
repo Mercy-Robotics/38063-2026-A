@@ -16,6 +16,7 @@ Our code is checked against Kinetic **1.9.32** (`DashboardSetup.CHECKED_KINETIC_
 * [Shot table with the Shooter Tuner](#shot-table-with-the-shooter-tuner)
 * [Mechanism Tuning](#mechanism-tuning)
 * [Kinetic Drive Tuning](#kinetic-drive-tuning)
+* [Auto Builder](#auto-builder)
 * [Hubs card](#hubs-card)
 * [Printed controller sheet](#printed-controller-sheet)
 * [Logs](#logs)
@@ -139,6 +140,39 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 2. Run **Measure only** and compare with `pedro/Constants.java`. Do not replace the Pinpoint pod offsets without comparing.
 3. Commit before you apply anything. Then run both "Pedro Path Test" OpModes. Worse? Go back to the commit.
 4. Charged battery (12.0 V), clear floor, one person at **STOP**.
+
+## Auto Builder
+
+"Kinetic Auto Routes" runs the 12 routes from the files in `TeamCode/src/main/assets/kinetic`, which you edit on Kinetic's **Auto Builder** page. "Auto Route Picker" still runs the Java routes. A Java route is removed only after its Kinetic version has passed on the robot.
+
+- **Names:** `R04 ...` is route 4. `... other park` parks at the corner end. `R05 no tip` holds the steps for when no tip was seen.
+- **Draw for RED.** The robot turns the paths for BLUE. Edits count from the next INIT.
+- **Speeds** are in each path's constraints. The robot also slows by itself where mecanum wheels cannot go that fast (sideways, diagonal, turning).
+- **Named commands** work where the path before them ends and use the live tunables (shovel, intake, shooting):
+
+| Command | What it does |
+| --- | --- |
+| `shoot 4`, `shoot 4 REAR`, `shoot 2 by 12.1` | aim with the camera and shoot; a fixed cell; stop at a time (s) |
+| `collect side FLOWER`, `collect rear FLOWER`, `collect GARDEN` | pick up |
+| `wait for tip` | wait for the partner's tip; the latest safe time is worked out from the paths |
+| `wait for tip 9.6`, `wait until 14.5` | the same with a fixed time (s) |
+| `only in the full plan`, `not without a tip` | first step of a group: skip the group after a late tip, or with no tip |
+| `without a tip run R05 no tip` | run that auto's steps only when no tip was seen |
+| `park` | the end |
+
+- **Markers on a path:** `spin up`, `intake on`, `intake off`.
+- Use only paths, waits, named commands and sequential groups. INIT shows `FILE ...` for an auto it cannot read.
+- After moving a **shooting pose**, test the shot again.
+- After an edit run the tests: `KineticDriveSimTest` drives every route in simulation.
+- `tools/write-auto-files.sh --force` writes all files again from the Java routes. **Edits made in Kinetic are lost.**
+
+First run on the robot, wheels off the ground, then on the field at an empty spot:
+
+- [ ] **B1** INIT "Kinetic Auto Routes". You should see `KINETIC DRIVES` and no `FILE` line. The log says how long reading took: ____ ms.
+- [ ] **B2** On blocks, route 6, PLAY: all four wheels turn the way the robot should go. **STOP** at once if not.
+- [ ] **B3** On the field, route 6. It parks in the zone. Off by ____ in.
+- [ ] **B4** Tune `Auto/Controller` on the dashboard: shaking = lower **kP**; stops short = raise **kStatic**; slides past = lower the paths' slowing-down limit. Copy the values into `kinetic.project.json`.
+- [ ] **B5** Route 1, then the others. Compare each with its Java route: time, poses, HIVE and FLOWER clearance.
 
 ## Hubs card
 

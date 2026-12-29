@@ -31,6 +31,7 @@ The other guides:
 | 00 Robot Check | 1 Start here | A guided test of every part, robot on blocks. Run it after a change to a part or a cable. |
 | Pinpoint Live, Pedro Pose Live | 1 Start here | Show what the odometry counts while you push the robot. Motors stay off. |
 | Auto Route Picker | 2 Autonomous | **The way to run an auto.** Pick one of the 12 routes, the alliance and the park side at INIT ([`docs/AUTOS.md`](docs/AUTOS.md)). |
+| Kinetic Auto Routes | 2 Autonomous | The same 12 routes, drawn in Kinetic's Auto Builder and driven by Kinetic. **Not proven on the robot yet: do not use it in a match** ([`docs/KINETIC.md`](docs/KINETIC.md#auto-builder)). |
 | Manual TeleOp | 3 Backup | The backup TeleOp: drive, aim and shoot by hand (no camera, no odometry). Only when BioBuzzRobot cannot run. |
 | Gate Servo Setup, Shovel Servo Setup | 4 Setup | Check the gate arm's closed and open positions; measure the FLOWER shovel's hard stop, out angle and direction. |
 | Shooter Tuner, Limelight Diagnostic | 5 Tuning | Build the shot table; check the camera. |
