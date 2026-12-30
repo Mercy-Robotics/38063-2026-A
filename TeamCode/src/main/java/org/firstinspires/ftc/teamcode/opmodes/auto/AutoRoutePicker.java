@@ -348,7 +348,7 @@ public class AutoRoutePicker extends OpMode {
         }
         if (executor != null && refusedBecause.isEmpty()) {
             try {
-                // Kinetic's pose filter, only for the hub log (PoseCmp)
+                // Kinetic's pose filter: the hub log (PoseCmp), and the odometry resets if POSE_FILTER is KINETIC
                 executor.useShadow(KineticFusedPose.shadow(picker.choice().analysis.field().model()));
             } catch (RuntimeException e) {
                 ActionLog.log("Kinetic shadow not started: " + e);

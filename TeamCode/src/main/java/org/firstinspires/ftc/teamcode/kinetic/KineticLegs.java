@@ -11,6 +11,7 @@ import com.kinetic.auto.KineticProject;
 import com.kinetic.auto.KineticTrajectory;
 import com.kinetic.auto.KineticTrajectoryGenerator;
 
+import org.firstinspires.ftc.teamcode.logic.driving.HeadingProfile;
 import org.firstinspires.ftc.teamcode.logic.geometry.Point2;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.DrivePath;
@@ -49,6 +50,21 @@ public final class KineticLegs {
             turns.add(new KineticPath.RotationTarget(sampler.tAtDistance(t.at * sampler.lengthIn()), Math.toDegrees(t.headingRad)));
         }
         return path(name, points, turns, leg, limits);
+    }
+
+    /** Straight lines through the corners of {@code way}, with its heading at each one, ending at {@code end}. */
+    static KineticPath corners(String name, HeadingProfile way, Pose2 end, KineticConstraints limits) {
+        int last = way.vertexCount() - 1;
+        List<KineticPath.Waypoint> points = new ArrayList<KineticPath.Waypoint>();
+        List<KineticPath.RotationTarget> turns = new ArrayList<KineticPath.RotationTarget>();
+        for (int i = 0; i <= last; i++) {
+            points.add(new KineticPath.Waypoint(i == last ? end.x : way.x(i), i == last ? end.y : way.y(i), null, null, null, false));
+            if (i > 0 && i < last) {
+                turns.add(new KineticPath.RotationTarget(i, Math.toDegrees(way.headingAtVertex(i))));
+            }
+        }
+        return new KineticPath(name, null, FRAME, points, turns, null, null, null, limits, false,
+                0.0, Math.toDegrees(way.startHeading()), 0.0, end.headingDegrees(), false, true);
     }
 
     /** Kinetic limits of a leg: {@code base}, lowered to the leg's own top speed, gentle start and gentle stop. */

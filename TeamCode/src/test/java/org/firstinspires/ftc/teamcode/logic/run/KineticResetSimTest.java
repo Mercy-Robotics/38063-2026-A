@@ -3,12 +3,17 @@ package org.firstinspires.ftc.teamcode.logic.run;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Proxy;
+
 import org.junit.After;
 import org.junit.Test;
 
 import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
 import org.firstinspires.ftc.teamcode.config.GameRules;
+import org.firstinspires.ftc.teamcode.dashboard.KineticFusedPose;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.position.FusedPoseFilter;
+import org.firstinspires.ftc.teamcode.logic.position.KineticShadow;
 import org.firstinspires.ftc.teamcode.logic.position.PoseStore;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
@@ -63,6 +68,40 @@ public class KineticResetSimTest {
         }
         assertTrue("finished", w.executor.finished());
         assertTrue("reset by the camera", byTags);
+    }
+
+    /** The filter breaks after the start: its old pose is never used, the camera resets. */
+    @Test
+    public void aBrokenFilterLeavesTheResetToTheCamera() {
+        AutoRoute r = RouteCatalog.byId("self_flower_collect_park").forAlliance(Alliance.RED);
+        RouteExecutor.Config cfg = RouteExecutor.Config.fromConstants();
+        cfg.kineticResets = true;
+        RouteWorld w = new RouteWorld(r.analyze(), cfg);
+        KineticShadow.Config sc = KineticShadow.Config.fromConstants();
+        KineticFusedPose real = new KineticFusedPose(sc);
+        FusedPoseFilter breaks = (FusedPoseFilter) Proxy.newProxyInstance(FusedPoseFilter.class.getClassLoader(), new Class<?>[] {FusedPoseFilter.class},
+                (proxy, method, args) -> {
+                    // once it stands at the second shooting stop: the old pose is near enough to be taken
+                    if (method.getName().equals("addOdometry") && w.t > 10.0 && w.executor.phase() == RouteExecutor.Phase.CONFIRMING_TIP) {
+                        throw new IllegalStateException("broken");
+                    }
+                    return method.invoke(real, args);
+                });
+        w.executor.useShadow(new KineticShadow(w.plan.field().model(), sc, breaks));
+        w.realOdometryReset = true;
+        w.cameraBiasY = -1.0;
+        w.partnerTipAt = r.partnerTipSec();
+        boolean failed = false;
+        while (w.t < LIMIT + 1.0 && !w.executor.finished()) {
+            w.tick();
+            for (String line : w.executor.poseCompareLines()) {
+                failed |= line.contains("FAILED");
+            }
+        }
+        assertTrue("the filter broke", failed);
+        assertTrue("finished", w.executor.finished());
+        assertTrue("reset by the camera: " + w.executor.events(), w.said("odometry reset by the AprilTags"));
+        assertFalse("never by the broken filter", w.said("odometry reset by the Kinetic filter"));
     }
 
     /** The shipped switch (user, 2026-12-28). */

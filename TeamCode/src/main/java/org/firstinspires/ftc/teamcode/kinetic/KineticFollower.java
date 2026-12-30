@@ -11,6 +11,7 @@ import com.kinetic.auto.KineticProject;
 import com.kinetic.auto.KineticTrajectory;
 import com.kinetic.auto.KineticTrajectoryGenerator;
 
+import org.firstinspires.ftc.teamcode.logic.driving.HeadingProfile;
 import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.DrivePath;
@@ -153,10 +154,11 @@ public final class KineticFollower {
             return;
         }
         DrivePath leg = c.leg;
+        if (leg == null && (c.waypoints.size() > 1 || c.turnHoldIn > 0.0 || c.turnSettleIn > 0.0)) {
+            startCorners(c, pose, vx, vy);
+            return;
+        }
         if (leg == null) {
-            if (c.waypoints.size() != 1) {
-                throw new IllegalArgumentException("AUTO moves have one waypoint, this one has " + c.waypoints.size());
-            }
             leg = DrivePath.straight(pose, c.pose);
         }
         if (leg.length() < MIN_PATH_IN) {
@@ -168,6 +170,19 @@ public final class KineticFollower {
         if (path == null) {
             path = KineticLegs.withinReach(KineticLegs.of("move", leg, KineticLegs.limits(project.defaultConstraints, c.motion)), project);
         }
+        trajectory = KineticTrajectoryGenerator.generate(KineticLegs.startingAt(path, pose, speed), project);
+    }
+
+    /** A planned way round: straight lines through every waypoint, a stop at each corner, turning where the planner's wall check turned. */
+    private void startCorners(DriveCommand c, Pose2 pose, double vx, double vy) {
+        HeadingProfile way = HeadingProfile.build(pose, c.waypoints, c.pose.heading, c.turnHoldIn, c.turnSettleIn);
+        if (way.isEmpty()) {
+            return;
+        }
+        KineticPath path = KineticLegs.withinReach(KineticLegs.corners("move", way, c.pose, KineticLegs.limits(project.defaultConstraints, c.motion)),
+                project);
+        double d = Math.atan2(way.y(1) - way.y(0), way.x(1) - way.x(0));
+        double speed = Math.max(0.0, vx * Math.cos(d) + vy * Math.sin(d));
         trajectory = KineticTrajectoryGenerator.generate(KineticLegs.startingAt(path, pose, speed), project);
     }
 

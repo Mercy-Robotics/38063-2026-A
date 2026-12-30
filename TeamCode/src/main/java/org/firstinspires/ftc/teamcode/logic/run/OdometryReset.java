@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.logic.position.OdometryFix;
 
 /**
  * Resets the odometry x, y once per shooting stop, standing still with the HIVE tags in view. The heading stays the Pinpoint's.
- * Also runs Kinetic's pose filter next to the odometry for the PoseCmp log lines (only with a shadow).
+ * Also runs Kinetic's pose filter next to the odometry (only with a shadow): for the PoseCmp log lines, and for the reset if POSE_FILTER is KINETIC.
  */
 final class OdometryReset {
     private final RouteExecutor run;
@@ -23,6 +23,8 @@ final class OdometryReset {
     /** Null = no shadow. */
     KineticShadow shadow;
     private Pose2 shadowBeforeLoop;
+    /** The filter threw in this loop: its pose may be old. */
+    private boolean shadowFailed;
     /** The odometry and the Kinetic pose as the robot first stood still at this stop (null = not yet). */
     private Pose2 curAtStill;
     private Pose2 shadowAtStill;
@@ -37,11 +39,13 @@ final class OdometryReset {
         if (shadow == null) {
             return;
         }
+        shadowFailed = true;
         try {
             shadowBeforeLoop = shadow.pose();
             shadow.update(run.now, run.pose, run.cur.speedInS, run.cur.omegaRadS, run.frame, run.pose);
+            shadowFailed = false;
         } catch (RuntimeException e) {
-            shadow.note("FAILED " + e);    // only the comparison: the route goes on
+            shadow.note("FAILED " + e);    // the route goes on; a reset uses the camera
         }
     }
 
@@ -81,7 +85,7 @@ final class OdometryReset {
 
     private void resetTo(RouteExecutor.Outputs out, Pose2 camera) {
         Pose2 pose = run.pose;
-        Pose2 kinetic = shadow == null ? null : shadow.pose();
+        Pose2 kinetic = shadow == null || shadowFailed ? null : shadow.pose();
         boolean useKinetic = run.cfg.kineticResets && kinetic != null;
         Pose2 target = useKinetic ? kinetic : camera;
         double moved = target.distanceTo(pose);

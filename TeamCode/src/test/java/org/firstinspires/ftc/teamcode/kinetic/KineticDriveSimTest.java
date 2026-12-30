@@ -1,13 +1,20 @@
 package org.firstinspires.ftc.teamcode.kinetic;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import com.kinetic.auto.KineticTrajectory;
+
 import org.firstinspires.ftc.teamcode.config.GameRules;
+import org.firstinspires.ftc.teamcode.logic.driving.HeadingProfile;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
 import org.firstinspires.ftc.teamcode.logic.routes.Issue;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
@@ -15,6 +22,7 @@ import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteValidator;
 import org.firstinspires.ftc.teamcode.logic.routes.Step;
 import org.firstinspires.ftc.teamcode.logic.run.DriveCommand;
+import org.firstinspires.ftc.teamcode.logic.run.RouteExecutor;
 import org.firstinspires.ftc.teamcode.logic.run.RouteWorld;
 import org.junit.Test;
 
@@ -150,5 +158,70 @@ public class KineticDriveSimTest {
             assertTrue(r.id() + ": drives without odometry: " + w.lastOut.drive.kind, w.lastOut.drive.kind == DriveCommand.Kind.ROBOT
                     || Math.hypot(w.lastIn.speedInS, 0.0) < 1.0 || w.executor.finished());
         }
+    }
+
+    /** A planned way round the HIVE: through every corner, turning where the planner's wall check turned, ending on the pose. */
+    @Test
+    public void aMoveWithCornersGoesThroughThemAll() {
+        Pose2 from = Pose2.ofDegrees(40.0, 100.0, 140.0);
+        Pose2 to = Pose2.ofDegrees(27.0, 112.0, 80.0);
+        List<double[]> points = Arrays.asList(new double[] {32.0, 100.0}, new double[] {to.x, to.y});
+        for (double[] holdSettle : new double[][] {{0.0, 0.0}, {3.0, 4.0}}) {
+            KineticFollower f = new KineticFollower(KineticRoutesTest.shipped().project);
+            f.update(DriveCommand.waypoints(points, to, holdSettle[0], holdSettle[1], null), from, 0.0, 0.0, 0.0, 0.0);
+            HeadingProfile way = HeadingProfile.build(from, points, to.heading, holdSettle[0], holdSettle[1]);
+            KineticTrajectory t = f.trajectory();
+            double nearest = Double.POSITIVE_INFINITY;
+            for (int i = 0; i < t.size(); i++) {
+                KineticTrajectory.State s = t.state(i);
+                nearest = Math.min(nearest, Math.hypot(s.x - 32.0, s.y - 100.0));
+                Pose2 planned = way.poseAt(s.distIn);
+                assertEquals("x at " + s.distIn, planned.x, s.x, 0.1);
+                assertEquals("y at " + s.distIn, planned.y, s.y, 0.1);
+                assertEquals("heading at " + s.distIn, 0.0, Math.toDegrees(Angles.error(planned.heading, Math.toRadians(s.rotationDeg))), 1.0);
+            }
+            assertEquals("the corner", 0.0, nearest, 0.05);
+            assertEquals(to.x, t.finalState().x, 1e-6);
+            assertEquals(to.y, t.finalState().y, 1e-6);
+            assertEquals(to.headingDegrees(), t.finalState().rotationDeg, 1e-6);
+        }
+    }
+
+    /** Blocked and pushed 8 in on the way to a shooting pose: the planner's way round has a corner, and the AUTO goes on. */
+    @Test
+    public void aRobotPushedOffItsWayToAShotDrivesTheWayRound() {
+        int runs = 0;
+        for (AutoRoute r : routes()) {
+            if (!r.id().equals("partner_shoot_flower_park")) {
+                continue;
+            }
+            RouteWorld w = world(r, 1.0);
+            w.partnerTipAt = r.partnerTipSec();
+            boolean corners = false;
+            double legSince = Double.NaN;
+            boolean pushed = false;
+            while (w.t < 31.0 && !w.executor.finished()) {
+                w.tick();
+                List<Step> steps = w.executor.route().steps();
+                int i = w.executor.stepIndex();
+                boolean toShot = w.lastOut.status.phase == RouteExecutor.Phase.MOVING
+                        || w.lastOut.status.phase == RouteExecutor.Phase.DRIVING && i + 1 < steps.size() && steps.get(i + 1) instanceof Step.Shoot;
+                if (toShot && Double.isNaN(legSince)) {
+                    legSince = w.t;
+                }
+                if (toShot && !pushed && w.t - legSince >= 1.2) {
+                    pushed = true;
+                    w.x += r.alliance() == Alliance.RED ? -8.0 : 8.0;
+                }
+                w.frozen = pushed && toShot;
+                corners |= w.lastOut.drive.kind == DriveCommand.Kind.WAYPOINTS && w.lastOut.drive.waypoints.size() > 1;
+            }
+            String line = "pushed " + line(r, w, 1.0);
+            System.out.println(line);
+            assertTrue("a way with corners: " + line, corners);
+            assertTrue(line, w.executor.finished() && w.clipTicks == 0);
+            runs++;
+        }
+        assertTrue("no route tested", runs > 0);
     }
 }
