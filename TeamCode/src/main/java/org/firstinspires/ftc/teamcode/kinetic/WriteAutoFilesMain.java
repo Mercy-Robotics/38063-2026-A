@@ -57,6 +57,8 @@ public final class WriteAutoFilesMain {
     private static final double TRANSLATION_KP = 5.0;
     private static final double ROTATION_KP = 6.0;
     private static final double STATIC_POWER = 0.05;
+    /** Power per in/s: full power at the top speed. At 0 Kinetic also ignores STATIC_POWER and ACCEL_POWER. */
+    private static final double SPEED_POWER = Math.round(1.0e6 / TOP_FORWARD_IN_S) / 1.0e6;
     /** First guess: power per in/s^2; the motors need about 0.15 s to reach a new speed. */
     private static final double ACCEL_POWER = 0.0025;
 
@@ -323,7 +325,7 @@ public final class WriteAutoFilesMain {
         KineticKeepOut hive = new KineticKeepOut("preset-hive", "HIVE", KineticKeepOut.RECT, c, c, FieldGeometry.HIVE_FRAME_WIDTH_X_IN,
                 FieldGeometry.HIVE_FRAME_DEPTH_Y_IN, 0.0, Double.NaN, null, 1.0, "both", false, true, "preset:biobuzz-2026:hive", null);
         return new KineticProject(KineticLegs.FRAME, KineticProject.DEFAULT_FIELD_PRESET, FieldGeometry.SIZE_IN, 6, robot, true, limits, 1.0,
-                "rotate180", "red", new KineticProject.Gains(TRANSLATION_KP, 0, 0, ROTATION_KP, 0, 0, 0, ACCEL_POWER, STATIC_POWER), null,
+                "rotate180", "red", new KineticProject.Gains(TRANSLATION_KP, 0, 0, ROTATION_KP, 0, 0, SPEED_POWER, ACCEL_POWER, STATIC_POWER), null,
                 Collections.singletonList(hive), 0.0, "warn", commands);
     }
 

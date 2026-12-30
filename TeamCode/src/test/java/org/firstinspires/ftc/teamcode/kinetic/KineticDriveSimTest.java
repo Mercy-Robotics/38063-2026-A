@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import com.kinetic.auto.KineticMecanum;
+import com.kinetic.auto.KineticProject;
 import com.kinetic.auto.KineticTrajectory;
 
 import org.firstinspires.ftc.teamcode.config.GameRules;
@@ -100,6 +102,44 @@ public class KineticDriveSimTest {
             }
         }
         assertTrue(bad.toString(), bad.length() == 0);
+    }
+
+    /** The follower gets a turn only every 40 ms, as in the slower loops of the hub logs: still as planned, touching nothing. */
+    @Test
+    public void everyRouteRunsWithSlowLoops() {
+        StringBuilder bad = new StringBuilder();
+        for (AutoRoute r : routes()) {
+            for (double top : TOP_SHARE) {
+                RouteWorld w = world(r, top);
+                RouteWorld.WheelDrive every = w.wheelDrive;
+                double[][] kept = new double[1][];
+                int[] loop = {0};
+                w.wheelDrive = (cmd, pose, vx, vy, omega, now) -> {
+                    if (loop[0]++ % 2 == 0) {
+                        kept[0] = every.powers(cmd, pose, vx, vy, omega, now);
+                    }
+                    return kept[0];
+                };
+                if (!Double.isNaN(r.partnerTipSec())) {
+                    w.partnerTipAt = r.partnerTipSec();
+                }
+                w.runUntilFinished(31.0);
+                if (!parked(w) || w.clipTicks > 0 || w.shotTimes.size() != w.plan.pollenShot() || w.shotsAtDownCell > 0) {
+                    bad.append("slow ").append(line(r, w, top)).append('\n');
+                }
+            }
+        }
+        assertTrue(bad.toString(), bad.length() == 0);
+    }
+
+    /** The friction power (kStatic) and the acceleration power (kA) of the settings reach the wheels: Kinetic drops both when kV is 0. */
+    @Test
+    public void theFrictionAndAccelerationPowersCount() {
+        KineticProject p = KineticRoutesTest.shipped().project;
+        KineticMecanum wheels = KineticMecanum.fromProject(p);
+        double steady = wheels.robotRelative(1.0, 0.0, 0.0, 0.0, 0.0, 0.0)[0];
+        assertTrue("friction power: " + steady, steady > p.controller.kStatic);
+        assertTrue("acceleration power", wheels.robotRelative(1.0, 0.0, 0.0, 100.0, 0.0, 0.0)[0] > steady + 0.1);
     }
 
     /** No partner tip at all: the robot gives up, takes the no-tip steps and still parks. */
