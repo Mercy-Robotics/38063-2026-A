@@ -342,6 +342,10 @@ public final class RouteWorld extends ShootWorld {
             omega = 0.0;
         }
         if (frozen) {
+            if (wheelDrive != null) {
+                wheelDrive.powers(out.drive, odometryPose(), 0.0, 0.0, 0.0, t);     // a blocked robot's drive goes on trying
+                realInRobotMode = false;
+            }
             vx = 0.0;
             vy = 0.0;
             omega = 0.0;

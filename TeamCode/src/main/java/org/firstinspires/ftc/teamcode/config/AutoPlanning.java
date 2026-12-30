@@ -117,6 +117,8 @@ public final class AutoPlanning {
         public static final double TURN_DONE_DEG = 4.0;
         /** TUNE: also arrived within this distance (in) after standing still ARRIVE_LOOSE_STILL_SEC (s). */
         public static final double ARRIVE_LOOSE_IN = 4.0;
+        /** TUNE: a step that starts this far (in) from its planned start checks its way first and goes round what is in it. */
+        public static final double OFF_PLAN_IN = 6.0;
         /** TUNE: the standing-still time for that (s). */
         public static final double ARRIVE_LOOSE_STILL_SEC = 0.6;
         /** TUNE: a DRIVE followed by a DRIVE is done this close to its end, still moving (in); 0 = always stop. Gentle stops always stop. */

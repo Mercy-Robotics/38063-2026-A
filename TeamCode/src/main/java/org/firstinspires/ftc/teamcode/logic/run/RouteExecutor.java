@@ -217,8 +217,12 @@ public final class RouteExecutor {
     final FieldModel field;
     final ShotTable table = ShotTable.fromConstants();
     final ScoringPlanner planner;
+    /** The same with the smaller gap the routes keep from the FLOWERS: for the way back onto the plan. */
+    final ScoringPlanner closePlanner;
     final HiveTracker tracker;
     private final ClusterAnalyzer analyzer;
+    /** True once the motors are off for a step that starts off the plan. */
+    private boolean stoppedToPlan;
     /** The plan the run started with. */
     final RouteAnalysis fullPlan;
     /** The plan followed now: the full one, its late plan after a late tip, or the give-up plan once no tip was seen. */
@@ -297,6 +301,10 @@ public final class RouteExecutor {
         ScoringPlanner.Config shootCfg = ScoringPlanner.Config.fromConstants(table);
         shootCfg.area = plan.field().ownHalf(AutoPlanning.Checker.SIDE_LINE_MARGIN_IN);     // stay on our half (G402)
         this.planner = new ScoringPlanner(field, shootCfg);
+        ScoringPlanner.Config closeCfg = ScoringPlanner.Config.fromConstants(table);
+        closeCfg.area = shootCfg.area;
+        closeCfg.flowerMarginIn = AutoPlanning.Checker.FLOWER_KEEPOUT_MARGIN_IN;
+        this.closePlanner = new ScoringPlanner(field, closeCfg);
         this.tracker = new HiveTracker(field, alliance, HiveTracker.Config.fromConstants());
         this.fill = HiveFill.start(tracker.upSide());
         this.trackerChanges = tracker.changeCount();
@@ -400,9 +408,9 @@ public final class RouteExecutor {
         }
     }
 
-    /** For tests: true while the park guard's straight move runs (it never goes under the HIVE). */
+    /** For tests: true while the park guard's straight move, or a way round instead of a leg, runs (it never goes under the HIVE). */
     boolean onShortcut() {
-        return runner instanceof MoveRunner && ((MoveRunner) runner).shortcut;
+        return runner instanceof OffPlanRunner || (runner instanceof MoveRunner && ((MoveRunner) runner).shortcut);
     }
 
     /** For tests: the park guard fires now, whatever the clock says. */
@@ -458,6 +466,16 @@ public final class RouteExecutor {
         gateKept = false;
         while (index < route.size()) {
             if (runner == null) {
+                if (!stoppedToPlan && !skippedNow(index) && offPlan()) {
+                    // looking for a way round can take many loops' time on the Hub: motors off first
+                    stoppedToPlan = true;
+                    doing = "off the plan: stopped to look for a clear way";
+                    out.drive = DriveCommand.stop(here());
+                    out.flywheelTps = IDLE_TPS;
+                    spin(out, preSpinTps(index));
+                    break;
+                }
+                stoppedToPlan = false;
                 stepStartSec = now;
                 runner = begin();
             }
@@ -603,7 +621,11 @@ public final class RouteExecutor {
         switch (step.kind()) {
             case DRIVE: {
                 StepRunner straight = guard.parkNow && !guard.keeps(index) ? guard.shortcut() : null;
-                return straight != null ? straight : new DriveRunner(this, (Step.Drive) step);
+                if (straight != null) {
+                    return straight;
+                }
+                StepRunner round = OffPlanRunner.insteadOf(this, (Step.Drive) step);
+                return round != null ? round : new DriveRunner(this, (Step.Drive) step);
             }
             case INTAKE:
                 return isFlowerCollect(step) ? new FlowerCollectRunner(this, info) : new PickupRunner(this, (Step.Intake) step, info);
@@ -673,6 +695,18 @@ public final class RouteExecutor {
     /** The pose now, as a new object with a normalized heading. */
     Pose2 here() {
         return new Pose2(pose.x, pose.y, pose.heading);
+    }
+
+    /** A checked way to {@code target}: with TeleOp's gap to the FLOWERS if there is one, else with the routes' smaller gap. */
+    ScoringPlanner.Route checkedWay(Pose2 target) {
+        ScoringPlanner.Route way = planner.routeTo(here(), target);
+        return way != null ? way : closePlanner.routeBetween(here(), target);
+    }
+
+    /** True if the robot is not where the running step was planned to start (it was blocked, pushed or a move timed out). */
+    boolean offPlan() {
+        Pose2 planned = plan.step(index).from;
+        return planned != null && pose.distanceTo(planned) > Run.OFF_PLAN_IN;
     }
 
     /** Speed limits of a move with the POLLEN held now (the same numbers the plan used). */

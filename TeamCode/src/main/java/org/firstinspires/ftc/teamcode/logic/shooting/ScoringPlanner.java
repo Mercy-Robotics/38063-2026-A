@@ -25,6 +25,13 @@ import org.firstinspires.ftc.teamcode.logic.geometry.RobotShape;
 public final class ScoringPlanner {
     /** Passes of the aim in {@link #standAt} (the ball exit moves as the robot turns). */
     private static final int AIM_PASSES = 10;
+    /** {@link #routeBetween} tries points this far from a tight spot (in) and at these angles around it (deg). */
+    private static final double ENTRY_STEP_IN = 4.0;
+    private static final double ENTRY_MAX_IN = 24.0;
+    private static final int ENTRY_STEP_DEG = 15;
+    private static final int FULL_TURN_DEG = 360;
+    /** At most this many roads are planned per part of one search (into the target, out of the start). */
+    private static final int MAX_ROADS = 60;
 
     /** What to search (in, deg). Costs are in inches of driving. */
     public static final class Config {
@@ -42,6 +49,8 @@ public final class ScoringPlanner {
         public double sweepToleranceIn;
         /** The most degrees per inch of driving a turn squeezed into a route may ask of the robot. */
         public double maxTurnDegPerIn;
+        /** Gap kept from the FLOWERS (in); the HIVE frame always gets KEEPOUT_MARGIN_IN. */
+        public double flowerMarginIn = AutoShoot.KEEPOUT_MARGIN_IN;
         /** Where the whole robot must stay; null = the whole field. AUTO: our half (G402). */
         public Rect area;
 
@@ -173,17 +182,19 @@ public final class ScoringPlanner {
             room = new Rect(Math.max(room.minX, cfg.area.minX), Math.min(room.maxX, cfg.area.maxX),
                     Math.max(room.minY, cfg.area.minY), Math.min(room.maxY, cfg.area.maxY));
         }
-        double margin = AutoShoot.KEEPOUT_MARGIN_IN;
+        double margin = cfg.flowerMarginIn;
+        List<Rect> obstacles = field.hardObstacles();
+        obstacles.set(0, field.hiveFrame().inflate(AutoShoot.KEEPOUT_MARGIN_IN - margin));
         double clearance = AutoShoot.WALL_CLEARANCE_IN;
         RouteSweep.Settings settings = RouteSweep.Settings.fromConstants();
         settings.toleranceIn = cfg.sweepToleranceIn;
-        sweep = new RouteSweep(room, clearance, field.hardObstacles(), margin, cfg.robot, settings);
+        sweep = new RouteSweep(room, clearance, obstacles, margin, cfg.robot, settings);
         // Reach = radius of the smallest circle around the robot. Obstacles grow by it (the robot may turn while driving); the field
         // shrinks only by the nearest edge, so every pose flush against a wall stays reachable. The route check catches squeezes.
         double reach = sweep.reachIn();
-        List<Rect> drivingObstacles = grown(field.hardObstacles(), reach + margin);
+        List<Rect> drivingObstacles = grown(obstacles, reach + margin);
         travel = new PathPlanner(room.inflate(-(cfg.robot.smallestExtentIn() + clearance)), drivingObstacles);
-        standingObstacles = grown(field.hardObstacles(), margin);
+        standingObstacles = grown(obstacles, margin);
         standingBounds = room.inflate(-clearance);
         Rect turnSafeBounds = room.inflate(-(reach + clearance));
         repair = new RouteRepair(sweep, new PathPlanner(turnSafeBounds, drivingObstacles), turnSafeBounds, field.center(), cfg.maxTurnDegPerIn);
@@ -360,5 +371,88 @@ public final class ScoringPlanner {
         }
         List<double[]> waypoints = travel.plan(robot.x, robot.y, target.x, target.y);
         return waypoints == null ? null : repair.makeSafe(robot, target, waypoints);
+    }
+
+    /**
+     * Like {@link #routeTo}, but also out of and into spots too close to a FLOWER or the HIVE to turn in: straight out, by road to a point
+     * near the target, already turned, then straight in. Null if there is none. Slow (about 5 ms on a PC, at worst 80): stop the
+     * robot first. {@link #MAX_ROADS} limits it.
+     */
+    public Route routeBetween(Pose2 robot, Pose2 target) {
+        List<double[]> entries = new ArrayList<double[]>();         // {distance, angle} from the target
+        for (double d = ENTRY_STEP_IN; d <= ENTRY_MAX_IN; d += ENTRY_STEP_IN) {
+            for (int deg = 0; deg < FULL_TURN_DEG; deg += ENTRY_STEP_DEG) {
+                if (slidesSafely(beside(target, d, deg), target)) {
+                    entries.add(new double[]{d, deg});
+                }
+            }
+        }
+        if (entries.isEmpty()) {
+            return null;            // nothing fits at the target
+        }
+        int[] triesLeft = {MAX_ROADS};
+        Route way = routeInto(robot, target, entries, triesLeft);
+        triesLeft[0] = MAX_ROADS;
+        for (double d = ENTRY_STEP_IN; way == null && d <= ENTRY_MAX_IN; d += ENTRY_STEP_IN) {
+            for (int deg = 0; deg < FULL_TURN_DEG; deg += ENTRY_STEP_DEG) {
+                Pose2 exit = beside(robot, d, deg);
+                if (triesLeft[0] <= 0 || !slidesSafely(robot, exit)) {
+                    continue;
+                }
+                Route rest = routeInto(exit, target, Collections.<double[]>emptyList(), triesLeft);
+                if (rest == null || (way != null && rest.travelIn + d >= way.travelIn)) {
+                    continue;
+                }
+                List<double[]> points = new ArrayList<double[]>(straightTo(exit));
+                points.addAll(rest.waypoints);
+                way = checked(way, robot, target, points, d + rest.turnHoldIn, rest.turnSettleIn);
+            }
+        }
+        return way;
+    }
+
+    /** Straight there, {@link #routeTo}, or by road to one of the {@code entries} near the target and then straight in. */
+    private Route routeInto(Pose2 robot, Pose2 target, List<double[]> entries, int[] triesLeft) {
+        triesLeft[0]--;
+        Route way = checked(null, robot, target, straightTo(target), 0.0, 0.0);
+        if (way == null) {
+            way = routeTo(robot, target);
+        }
+        if (way != null) {
+            return way;
+        }
+        double ring = Double.POSITIVE_INFINITY;
+        for (double[] e : entries) {
+            if (e[0] > ring || triesLeft[0]-- <= 0) {
+                break;              // the nearest entry points that work win
+            }
+            Route road = routeTo(robot, beside(target, e[0], (int) e[1]));
+            if (road == null || (way != null && road.travelIn + e[0] >= way.travelIn)) {
+                continue;
+            }
+            List<double[]> points = new ArrayList<double[]>(road.waypoints);
+            points.addAll(straightTo(target));
+            way = checked(way, robot, target, points, road.turnHoldIn, road.turnSettleIn + e[0]);
+            if (way != null) {
+                ring = e[0];
+            }
+        }
+        return way;
+    }
+
+    /** The road through {@code points} if its wall check passes, else {@code otherwise}. */
+    private Route checked(Route otherwise, Pose2 robot, Pose2 target, List<double[]> points, double holdIn, double settleIn) {
+        return sweep.isSafe(HeadingProfile.build(robot, points, target.heading, holdIn, settleIn))
+                ? new Route(robot, points, holdIn, settleIn) : otherwise;
+    }
+
+    /** True if the robot can move straight from one pose to the other without turning. */
+    private boolean slidesSafely(Pose2 from, Pose2 to) {
+        return sweep.isSafe(HeadingProfile.build(from, straightTo(to), from.heading));
+    }
+
+    private static Pose2 beside(Pose2 p, double distanceIn, int deg) {
+        double a = Math.toRadians(deg);
+        return new Pose2(p.x + distanceIn * Math.cos(a), p.y + distanceIn * Math.sin(a), p.heading);
     }
 }
