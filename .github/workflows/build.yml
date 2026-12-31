@@ -1,4 +1,4 @@
-name: Measure
+name: Faults
 
 on:
   push:
@@ -7,14 +7,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: measure-${{ github.ref }}
+  group: faults-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  measure:
-    name: Measure
+  faults:
+    name: Put faults back ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,16 +28,5 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - name: Measure
-        run: |
-          ./gradlew --console=plain :TeamCode:compileDebugUnitTestJavaWithJavac
-          ./gradlew --console=plain :TeamCode:testDebugUnitTest --tests '*WallMeasureTest' || true
-          python3 - <<'PY'
-          import glob, xml.etree.ElementTree as ET
-          for f in glob.glob('TeamCode/build/test-results/testDebugUnitTest/*WallMeasure*.xml'):
-              r = ET.parse(f).getroot()
-              for l in (r.findtext('system-out') or '').splitlines():
-                  if l.startswith('WALL'): print('M', l)
-              for c in r.iter('testcase'):
-                  for x in c.findall('failure'): print('M FAILED', c.get('name'), ' '.join((x.get('message') or '').split())[:300])
-          PY
+      - name: Each fault must fail its test
+        run: python3 faults/run.py ${{ matrix.part }} 2
