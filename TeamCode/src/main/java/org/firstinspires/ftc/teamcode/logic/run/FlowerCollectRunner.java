@@ -138,13 +138,17 @@ final class FlowerCollectRunner extends StepRunner {
 
     @Override
     void ifCutNow(ParkGuardWatch.Cut cut) {
+        if (stage == Stage.STOW_WAIT) {
+            cut.backOutSec = Math.max(0.0, c.extendSec - (run.now - stageSec));    // the stow finishes first
+            return;
+        }
         if (collect == null || run.shovel.flower < 0) {
             return;                               // the shovel is in: it leaves at once
         }
         // the shovel is out: it backs out until clear first
         double length = collect.backOut.length();
-        cut.backOutSec = length > 1e-6
-                ? run.plan.timing().collectBackOutSeconds(collect) * Math.min(1.0, Math.max(0.0, c.clearIn - gap()) / length) : 0.0;
+        cut.backOutSec = standingStowSec() + (length > 1e-6
+                ? run.plan.timing().collectBackOutSeconds(collect) * Math.min(1.0, Math.max(0.0, c.clearIn - gap()) / length) : 0.0);
         if (!cutShort && (stage == Stage.COLLECT || stage == Stage.WIGGLE_OUT || stage == Stage.WIGGLE_IN)) {
             cut.held += take;
         }
@@ -362,8 +366,7 @@ final class FlowerCollectRunner extends StepRunner {
     private boolean clearOfFlower(RouteExecutor.Outputs out) {
         run.shovel.flower = -1;
         run.holdPose = run.here();
-        FlowerCollectPlan planned = run.plan.step(run.index).collect;    // the late plan may have taken over
-        boolean stowFirst = (planned != null ? planned : collect).stowFirst;
+        boolean stowFirst = stowsStanding();
         if (stowFirst && stage != Stage.STOW_WAIT) {
             run.shovel.downUntilSec = run.now;
             next(Stage.STOW_WAIT, "the shovel swings in standing still: on the next step's way it would reach a wall, the HIVE or a FLOWER");
@@ -371,6 +374,17 @@ final class FlowerCollectRunner extends StepRunner {
         }
         run.shovel.downUntilSec = run.now + (stowAtOnce || stowFirst || run.shovel.stowedEarly ? 0.0 : cfg.shovelStowDelaySec);
         return true;
+    }
+
+    /** True if the plan has the shovel swing in while the robot stands, before the next step. */
+    private boolean stowsStanding() {
+        FlowerCollectPlan planned = run.plan.step(run.index).collect;    // the late plan may have taken over
+        return (planned != null ? planned : collect).stowFirst;
+    }
+
+    /** Time (s) that standing stow still adds after the back-out. */
+    private double standingStowSec() {
+        return stowsStanding() ? c.extendSec : 0.0;
     }
 
     /** True in the side-to-side wiggle while clear of the plate: the wall guard watches the shovel. */
@@ -413,7 +427,8 @@ final class FlowerCollectRunner extends StepRunner {
 
     /** True if {@code moreSec} (s) more, the back-out and the rest of the route no longer fit before the clock stops. */
     private boolean timeShort(double moreSec) {
-        return !cutShort && (run.guard.parkNow || run.now + moreSec + run.plan.timing().collectBackOutSeconds(collect) + afterSec > cfg.clockStopSec);
+        return !cutShort && (run.guard.parkNow || run.now + moreSec + run.plan.timing().collectBackOutSeconds(collect) + standingStowSec()
+                + afterSec > cfg.clockStopSec);
     }
 
     private void next(Stage nextStage, String what) {

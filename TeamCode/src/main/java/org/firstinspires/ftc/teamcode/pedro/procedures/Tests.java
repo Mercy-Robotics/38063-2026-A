@@ -84,17 +84,17 @@ public class Tests extends Procedure {
                 break;
             case LINE:
                 if (!algorithm)
-                    throw new IllegalArgumentException("Algorithm is required for Hold Test.");
+                    throw new IllegalArgumentException("Algorithm is required for Line Test.");
                 completed = runOpMode(new TestsLine(followerFunction, distance.get()));
                 break;
             case CURVED:
                 if (!algorithm)
-                    throw new IllegalArgumentException("Algorithm is required for Hold Test.");
+                    throw new IllegalArgumentException("Algorithm is required for Curve Test.");
                 completed = runOpMode(new TestsCurve(followerFunction, distance.get()));
                 break;
             case INTERPOLATION_CURVED:
                 if (!algorithm)
-                    throw new IllegalArgumentException("Algorithm is required for Hold Test.");
+                    throw new IllegalArgumentException("Algorithm is required for Interpolation Curve Test.");
                 completed = runOpMode(new TestsInterpolation(followerFunction, distance.get()));
                 break;
             case LOCALIZATION:
@@ -168,7 +168,6 @@ class TestsLine extends TuningOpMode<Boolean> {
         Follower follower = followerFunction.apply(hardwareMap);
         follower.setPose(Pose.zero());
 
-        double distance = 48;
         boolean forward = true;
 
         Path path1 = line(Pose.zero(), new Pose(distance,0, 0)).constant(0);
@@ -210,7 +209,6 @@ class TestsCurve extends TuningOpMode<Boolean> {
         Follower follower = followerFunction.apply(hardwareMap);
         follower.setPose(Pose.zero());
 
-        double distance = 48;
         boolean forward = true;
 
         Path path1 = curve(Pose.zero(), new Pose(distance + 0,0), new Pose(distance,distance)).tangent();
@@ -252,7 +250,6 @@ class TestsInterpolation extends TuningOpMode<Boolean> {
         Follower follower = followerFunction.apply(hardwareMap);
         follower.setPose(Pose.zero());
 
-        double distance = 48;
         boolean forward = true;
 
         Path path1 = curve(Pose.zero(), new Pose(distance + 0,0), new Pose(distance,distance)).heading((curve, t) -> Math.PI);
@@ -334,7 +331,7 @@ class TestsOdometry extends TuningOpMode<Boolean> {
     private boolean passedHeading = false;
 
     public TestsOdometry(Function<HardwareMap, Drivetrain> drivetrainFunction, Function<HardwareMap, Localizer> localizerFunction) {
-        super("Localization Test", "Verifies localization and manual control.", true);
+        super("Odometry Test", "The robot drives forward and left and turns by itself to check the odometry.", true);
         this.drivetrainFunction = drivetrainFunction;
         this.localizerFunction = localizerFunction;
     }

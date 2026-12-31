@@ -157,7 +157,7 @@ class ForwardVelocity extends TuningOpMode<Double> {
         localizer.setPose(Pose.zero());
         localizer.update();
 
-        while (!end) {
+        while (!end && !isStopRequested()) {
             localizer.update();
             if (Math.abs(localizer.pose().x()) > distance) {
                 end = true;
@@ -168,6 +168,10 @@ class ForwardVelocity extends TuningOpMode<Double> {
                 velocities.addLast(currentVelocity);
                 velocities.removeFirst();
             }
+        }
+        if (!end) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         drivetrain.stop();
@@ -215,7 +219,7 @@ class StrafeVelocity extends TuningOpMode<Double> {
         localizer.setPose(Pose.zero());
         localizer.update();
 
-        while (!end) {
+        while (!end && !isStopRequested()) {
             localizer.update();
             if (Math.abs(localizer.pose().y()) > distance) {
                 end = true;
@@ -226,6 +230,10 @@ class StrafeVelocity extends TuningOpMode<Double> {
                 velocities.addLast(currentVelocity);
                 velocities.removeFirst();
             }
+        }
+        if (!end) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         drivetrain.stop();
@@ -278,7 +286,7 @@ class ForwardDeceleration extends TuningOpMode<Double> {
 
         drivetrain.drive(power, false);
 
-        while (!stopping) {
+        while (!stopping && !isStopRequested()) {
             localizer.update();
             double currentVelocity = localizer.twist().toVector2D().x();
             if (Math.abs(currentVelocity) > velocity) {
@@ -294,7 +302,7 @@ class ForwardDeceleration extends TuningOpMode<Double> {
 
         boolean end = false;
 
-        while (!end) {
+        while (!end && !isStopRequested()) {
             localizer.update();
             drivetrain.stop(false);
             double currentVelocity = localizer.twist().toVector2D().x();
@@ -312,6 +320,10 @@ class ForwardDeceleration extends TuningOpMode<Double> {
             if (Math.abs(currentVelocity) <= 1) {
                 end = true;
             }
+        }
+        if (!end) {
+            drivetrain.stop(false);
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         drivetrain.stop(false);
@@ -372,7 +384,7 @@ class StrafeDeceleration extends TuningOpMode<Double> {
 
         drivetrain.drive(power, false);
 
-        while (!stopping) {
+        while (!stopping && !isStopRequested()) {
             localizer.update();
             double currentVelocity = localizer.twist().toVector2D().y();
             if (Math.abs(currentVelocity) > velocity) {
@@ -388,7 +400,7 @@ class StrafeDeceleration extends TuningOpMode<Double> {
 
         boolean end = false;
 
-        while (!end) {
+        while (!end && !isStopRequested()) {
             drivetrain.stop(false);
             localizer.update();
             double currentVelocity = localizer.twist().toVector2D().y();
@@ -406,6 +418,10 @@ class StrafeDeceleration extends TuningOpMode<Double> {
             if (Math.abs(currentVelocity) <= 1) {
                 end = true;
             }
+        }
+        if (!end) {
+            drivetrain.stop(false);
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         drivetrain.stop(false);
@@ -531,6 +547,10 @@ class HeadingBraking extends TuningOpMode<List<Double>> {
                 case DONE: {}
             }
         }
+        if (state != State.DONE) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
+        }
 
 
         return coefficients;
@@ -636,6 +656,10 @@ class HeadingTuner extends TuningOpMode<Double> {
                     drivetrain.drive(new DrivePowers(0.0, 0.0, POWER), false);
                 }
             }
+        }
+        if (!done) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         drivetrain.drive(new DrivePowers(0.0, 0.0, 0.0), true);
@@ -773,6 +797,10 @@ class ForwardBraking extends TuningOpMode<List<Double>> {
                 }
                 case DONE: {}
             }
+        }
+        if (state != State.DONE) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         if (state == State.DONE) {
@@ -943,6 +971,10 @@ class StrafeBraking extends TuningOpMode<List<Double>> {
                 case DONE: {}
             }
         }
+        if (state != State.DONE) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
+        }
 
         if (state == State.DONE) {
             double[] c = quadraticFit(velocityToBrakingDistance);
@@ -1090,6 +1122,10 @@ class ForwardTranslational extends TuningOpMode<List<Double>> {
                 }
             }
         }
+        if (!done) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
+        }
 
         drivetrain.drive(new DrivePowers(0.0, 0.0, 0.0), true);
 
@@ -1209,6 +1245,10 @@ class StrafeTranslational extends TuningOpMode<List<Double>> {
                     drivetrain.drive(new DrivePowers(0.0, POWER, 0.0), false);
                 }
             }
+        }
+        if (!done) {
+            drivetrain.stop();
+            throw new InterruptedException();   // STOP: no result from a part run
         }
 
         drivetrain.drive(new DrivePowers(0.0, 0.0, 0.0), true);

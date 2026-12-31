@@ -169,7 +169,7 @@ public class ExpectedPointsTest {
         assertTrue(t, t.contains("plus 20.0 for the HIVE TIP"));
         assertTrue(t, t.contains("the tip needs 3 of the 4 POLLEN fired at the UP cell to land, which is 100.0 percent"));
         assertTrue(t, t.contains("Auto.PLAN_SHOT_SUCCESS"));
-        assertTrue(t, t.contains("measured 100% in AUTO on 2026-12-15"));
+        assertTrue(t, t.contains("AUTO measurement on 2026-12-15 was 100%"));
         for (int i = 0; i < t.length(); i++) {
             assertTrue("plain ASCII", t.charAt(i) < 128);
         }

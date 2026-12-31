@@ -83,7 +83,7 @@ public final class LightPattern {
         return new LightPattern(LightColor.RED, Flash.FAST, "red, fast flash: loop error, sticks only");
     }
 
-    /** The light before PLAY in TELEOP (and AUTO): the alliance color, or orange while the position is not known. */
+    /** The light before PLAY in TELEOP (and AUTO): the alliance color, or orange while not ready. */
     public static LightPattern init(Alliance alliance, boolean ok) {
         return ok ? allianceColor(alliance, "ready") : new LightPattern(LightColor.ORANGE, Flash.FAST, "orange, fast flash: not ready (see the Driver Station)");
     }

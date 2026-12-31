@@ -116,14 +116,9 @@ public final class KineticFollower {
         controller.reset();
     }
 
-    /** Where the robot should be now; null while the camera steers. */
+    /** Where the robot should be now; null while the drive gets robot powers (camera, FLOWER or GARDEN moves, stop). */
     public Pose2 target() {
         return target;
-    }
-
-    /** Distance (in) from the target at the last update. */
-    public double errorIn() {
-        return target == null ? 0.0 : controller.lastErrorDistanceIn();
     }
 
     /** The path being driven, or null. */

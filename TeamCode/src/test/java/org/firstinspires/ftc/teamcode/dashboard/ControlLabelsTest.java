@@ -176,6 +176,16 @@ public class ControlLabelsTest {
         assertTrue(String.valueOf(next), String.valueOf(next.get("note")).contains("PARTNER TIP"));
     }
 
+    /** Back stops the tuner and the path tests like X and B; the shovel setup lists the flip button. */
+    @Test
+    public void theStopAndFlipButtonsAreListed() {
+        ControlLabels.publishAll();
+        for (String name : new String[] {ControlLabels.SHOOTER_TUNER, ControlLabels.PATH_TEST_FORWARD, ControlLabels.PATH_TEST_STRAFE}) {
+            assertTrue(name, String.valueOf(mustFind(map(name), 1, "back").get("action")).startsWith("STOP"));
+        }
+        mustFind(map(ControlLabels.SHOVEL_SERVO_SETUP), 1, "left_bumper");
+    }
+
     /** every map is sent and stays inside Kinetic's limits with known controls and modes. */
     @Test
     public void everyMapStaysInsideKineticLimits() {

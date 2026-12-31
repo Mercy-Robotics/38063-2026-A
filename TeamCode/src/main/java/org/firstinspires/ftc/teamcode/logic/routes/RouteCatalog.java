@@ -72,7 +72,7 @@ public final class RouteCatalog {
         return PartnerTeamRoutes.isTeamRoute(route.id());
     }
 
-    /** The catalog route built to park at the {@code side} end; other routes are returned as they are. */
+    /** The catalog route built to park at the {@code side} end; null for a team route or a route not in the catalog. */
     public static AutoRoute withParkSide(AutoRoute planned, ParkSide side) {
         if (hasFixedPark(planned) || !isCatalogRoute(planned)) {
             return null;

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.logic.routes;
 
 import java.util.Locale;
 
-import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
 import org.firstinspires.ftc.teamcode.config.AutoPlanning;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
@@ -32,12 +31,12 @@ final class MercyMechsRoutes {
     /** Drafts find the switch and give-up times, then the text quotes the real numbers. */
     static AutoRoute mAndMs() {
         // the steps after the wait do not depend on the tip time
-        RouteAnalysis draft = mAndMs(GameRules.AUTO_DURATION_SEC, Double.NaN, FlowerRoutes.anchorTipDoneSec(), "").analyze();
+        RouteAnalysis draft = mAndMs(GameRules.AUTO_DURATION_SEC, Double.NaN, FlowerRoutes.anchorTipDoneSec(), "", Double.NaN).analyze();
         double switchSec = PartnerTipRoutes.switchSec(draft);
         double tipSec = PartnerTipRoutes.plannedPartnerTipSec(switchSec - draft.tipSettleSec(), draft);
-        RouteAnalysis late = mAndMs(GameRules.AUTO_DURATION_SEC, switchSec, tipSec, "").analyze().latePlan();
+        RouteAnalysis late = mAndMs(GameRules.AUTO_DURATION_SEC, switchSec, tipSec, "", Double.NaN).analyze().latePlan();
         double giveUp = Math.max(floorTenth(PartnerTipRoutes.latestGiveUp(late)), switchSec + 0.1);
-        RouteAnalysis a = mAndMs(giveUp, switchSec, tipSec, "").analyze();
+        RouteAnalysis a = mAndMs(giveUp, switchSec, tipSec, "", Double.NaN).analyze();
         RouteAnalysis l = a.latePlan();
         RouteAnalysis g = a.giveUpPlan();
         RouteAnalysis.StepInfo first = shootStep(a);
@@ -73,17 +72,15 @@ final class MercyMechsRoutes {
                 switchSec, l.points(), l.totalSeconds() - firstStep(l, Step.WaitForTip.class).endSec(), giveUp, g.totalSeconds(), a.partnerTipSec(), quotedLatestTip(a), T18233_WAY.maxX, T18233_PARKED.maxX,
                 T18233_PARKED.minY - FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN, T18233_ROBOT_IN, T18233_PARKED_BY_SEC,
                 floorTenth(a.step(firstStep(a, Step.Wait.class).index - 1).startSec), MM_HOLD_UNTIL_SEC);
-        return mAndMs(giveUp, switchSec, tipSec, text);
+        return mAndMs(giveUp, switchSec, tipSec, text, quotedLatestTip(a));
     }
 
-    private static AutoRoute mAndMs(double giveUpSec, double switchSec, double tipSec, String description) {
+    private static AutoRoute mAndMs(double giveUpSec, double switchSec, double tipSec, String description, double byTip) {
         double[] rear = FieldGeometry.FLOWER_CENTERS_IN[REAR_WALL_FLOWER];
         Pose2 s = MM_START;
         Pose2 shot = MM_SHOT;
         Pose2 lineUp = FlowerRoutes.REAR_FLOWER_LINE_UP;
         double bendY = FlowerRoutes.REAR_SHOT_BEND_Y;
-        // the title quotes the latest tip that still gets the full plan
-        double byTip = (Double.isNaN(switchSec) ? giveUpSec : switchSec) - AutoAimSettings.Tags.HIVE_STABLE_SEEN_SEC;
         AutoRoute.Builder b = AutoRoute.builder(M_AND_MS)
                 .partnerTipsFirst(tipSec)
                 .title("M&Ms: MERCY MECHS tip complete by " + PartnerTipRoutes.seconds(byTip)

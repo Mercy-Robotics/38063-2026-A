@@ -564,7 +564,7 @@ public final class RouteExecutor {
         runner = null;
         shooterLine = "";
         failures.add("stopped: " + why);
-        events.add(new Event(now, Math.min(index, route.size()), "stopped everything: " + why, false));
+        events.add(new Event(now, Math.min(index, route.size() - 1) + 1, "stopped everything: " + why, false));
     }
 
     /** The end of every loop: the shovel, the intake carry, the safe outputs of a stopped run, and the status. */

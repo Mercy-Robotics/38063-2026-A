@@ -135,7 +135,7 @@ public final class AutoPlanning {
         public static final double MOVE_TIMEOUT_SPEED_IN_S = AutoAimSettings.AutoShoot.APPROACH_TIMEOUT_SPEED_IN_S;
         /** TUNE: the FLOWER collect spot counts as reached within this distance (in); the seating then puts the robot on it. */
         public static final double FLOWER_LINEUP_TOL_IN = 1.0;
-        /** TUNE: at most this long to seat the robot on the FLOWER collect spot (s), then it goes on anyway; 0 = no seating. */
+        /** TUNE: at most this long to seat the robot on the FLOWER collect spot (s); still outside FLOWER_LINEUP_TOL_IN, it skips the collect; 0 = no seating. */
         public static final double FLOWER_SEAT_MAX_SEC = 1.0;
         /** TUNE: a pick-up is lined up within this distance of its straight line in (in); farther than ARRIVE_POS_TOL_IN = no pick-up. */
         public static final double INTAKE_LINEUP_TOL_IN = 1.0;
@@ -169,7 +169,7 @@ public final class AutoPlanning {
         public static final int ODOMETRY_FAULT_WINDOW_LOOPS = 20;
         /** FIXED: this many bad reads in that window stop the route; one in 10 is normal. */
         public static final int ODOMETRY_FAULT_WINDOW_MAX = 6;
-        /** FIXED: the route stops once the Pinpoint and hub IMU headings drift this far apart (deg); 0 = off. Only a second gyro sees a drifting Pinpoint. */
+        /** FIXED: the route stops once the Pinpoint and hub IMU headings drift this far apart (deg); must be above 0. Only a second gyro sees a drifting Pinpoint. */
         public static final double HEADING_CROSS_CHECK_DEG = 10.0;
         /** FIXED: for this many loops in a row. */
         public static final int HEADING_CROSS_CHECK_LOOPS = 3;

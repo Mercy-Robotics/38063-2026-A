@@ -372,6 +372,23 @@ public class StraightPickupSimTest {
         assertEquals("took all 4", 4, w.takenFromGarden);
     }
 
+    /** A floor pick-up with room for all of them keeps the intake on for the whole dwell, counted from arrival. */
+    @Test
+    public void aFloorPickUpDwellsFromArrival() {
+        AutoRoute r = AutoRoute.builder("floor").start(FieldGeometry.RED_HIVE_AXIS_X_IN, FRONT, -90).shootUp(4)
+                .driveConstant(9.5, 48.0, -90).intakeFloor(9.5, 31.0, 9.5, 41.0, -90, 2).build();
+        RouteWorld w = new RouteWorld(r.analyze());
+        double dwellSec = 0.0;
+        while (w.t < LIMIT + 1.0 && !w.executor.finished()) {
+            w.tick();
+            if (w.lastOut.status.phase == RouteExecutor.Phase.INTAKING && w.lastOut.intakeOn) {
+                dwellSec += RouteWorld.DT;
+            }
+        }
+        double planned = ((Step.Intake) r.step(3)).dwellSec();
+        assertTrue("dwelled " + dwellSec + " s of " + planned, dwellSec >= planned - 2 * RouteWorld.DT);
+    }
+
     /** A GARDEN route's plan. */
     @Test
     public void thePlanEndsTheGardenIntakeBackedOutAtTheLineUpPose() {

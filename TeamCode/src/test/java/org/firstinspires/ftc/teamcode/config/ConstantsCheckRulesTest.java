@@ -151,10 +151,25 @@ public class ConstantsCheckRulesTest {
         ConstantsCheck.checkParkButton(shipped, Controls.PARK_BUTTON);
         nothing(shipped);
         for (String job : new String[]{"SHOOT", "FLOWER", "HAND_SHOOT", "DRIVE_MODE", "HEADING_RESET", "ALLIANCE_RED", "ALLIANCE_BLUE",
-                "UNJAM_INDEXER", "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE"}) {
+                "UNJAM_INDEXER", "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "SLOW_MODE"}) {
             Report r = new Report();
             ConstantsCheck.checkParkButton(r, (Button) Controls.class.getField(job + "_BUTTON").get(null));
             assertTrue(job + ": " + r.errors, r.errors.toString().contains("Controls." + job + "_BUTTON"));
+        }
+    }
+
+    /** The intake button must not also clear a jam or run the intake backward. */
+    @Test
+    public void theIntakeButtonHasNoOtherJob() {
+        Button shipped = Controls.INTAKE_BUTTON;
+        try {
+            for (Button other : new Button[]{Controls.UNJAM_INDEXER_BUTTON, Controls.UNJAM_SHOOTER_BUTTON, Controls.REVERSE_INTAKE_BUTTON}) {
+                Controls.INTAKE_BUTTON = other;
+                Report r = ConstantsCheck.runBioBuzz();
+                assertTrue(r.errors.toString(), r.errors.toString().contains("Controls.INTAKE_BUTTON"));
+            }
+        } finally {
+            Controls.INTAKE_BUTTON = shipped;
         }
     }
 

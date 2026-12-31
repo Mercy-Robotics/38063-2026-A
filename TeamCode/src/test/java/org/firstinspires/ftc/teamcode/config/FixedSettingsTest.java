@@ -153,11 +153,5 @@ public class FixedSettingsTest {
         assertTrue(FieldGeometry.RED_LOADING_ZONE_X_MAX_IN > 0.0 && FieldGeometry.RED_LOADING_ZONE_X_MAX_IN < FieldGeometry.CENTER_IN);
         assertTrue(FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN >= 0.0 && FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN < FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN
                 && FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN <= size);
-        ConstantsCheck.Report cells = new ConstantsCheck.Report();
-        ConstantsCheck.checkClusterGeometry(cells, FieldGeometry.UP_CELL_TAG_ROW_OUT_IN, FieldGeometry.UP_CELL_TAG_ROW_Z_IN,
-                FieldGeometry.UP_CELL_ORIGIN_OUT_IN, FieldGeometry.UP_CELL_ORIGIN_Z_IN, FieldGeometry.DOWN_CELL_TAG_ROW_OUT_IN,
-                FieldGeometry.DOWN_CELL_TAG_ROW_Z_IN, FieldGeometry.HIVE_PIVOT_Z_IN, FieldGeometry.HIVE_TIP_ANGLE_DEG, FieldGeometry.CELL_TILT_DEG,
-                FieldGeometry.TAG_ROW_BEHIND_CELL_FRONT_IN, FieldGeometry.CLUSTER_ORIGIN_ABOVE_STICKER_IN);
-        assertEquals("[]", cells.errors.toString());
     }
 }

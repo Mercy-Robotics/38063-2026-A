@@ -160,7 +160,7 @@ public class Launcher {
         }
     }
 
-    /** Measured tps (a hub read). Call it once in EVERY loop: with Kinetic control this also sends the flywheel power. */
+    /** Measured tps (a hub read). Call it at least once in EVERY loop: with Kinetic control this also sends the flywheel power. */
     public double velocity() {
         applyPidfIfChanged();
         double v = flywheel.getVelocity();

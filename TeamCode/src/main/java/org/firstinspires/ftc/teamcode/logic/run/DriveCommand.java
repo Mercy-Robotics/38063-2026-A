@@ -79,7 +79,7 @@ public final class DriveCommand {
             case WAYPOINTS:
                 return "WAYPOINTS(" + waypoints.size() + " points) to " + pose;
             case ROBOT:
-                return String.format(Locale.ROOT, "ROBOT(camera: forward %.2f, strafe %.2f, turn %.2f)", forward, strafe, turn);
+                return String.format(Locale.ROOT, "ROBOT(forward %.2f, strafe %.2f, turn %.2f)", forward, strafe, turn);
             case LEG:
                 return "LEG(" + leg.mode() + ", " + String.format(Locale.ROOT, "%.1f", leg.length()) + " in) to " + pose;
             default:

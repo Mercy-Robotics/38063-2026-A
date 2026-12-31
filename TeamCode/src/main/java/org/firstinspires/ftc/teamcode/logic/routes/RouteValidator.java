@@ -234,6 +234,7 @@ public final class RouteValidator {
         }
         List<Issue> found = new ArrayList<Issue>();
         checkBranchSteps(a, late, found);
+        TipRules.checkBranch(late, found);
         checkEnd(late, found);
         warnLostPoints(a, late, "the late branch", "a late tip", found);
         String switchText = sec(a.lateAfterSec(a.lateBranchWait()));
@@ -249,7 +250,8 @@ public final class RouteValidator {
     }
 
     private void checkGiveUpBranch(RouteAnalysis a, List<Issue> out) {
-        RouteAnalysis g = a.route().hasGiveUpOnlySteps() ? a.giveUpPlan() : null;
+        boolean branches = a.route().hasGiveUpOnlySteps() || a.route().hasSkippedOnGiveUpSteps();
+        RouteAnalysis g = branches ? a.giveUpPlan() : null;
         if (g == null) {
             return;
         }

@@ -342,22 +342,33 @@ final class RoutePlayer {
     /** Pre-spin (s) before a volley that starts now: the WAIT_FOR_TIP steps just played, plus the DRIVE before them if pre-spun. */
     private double preSpunBefore() {
         double waits = 0.0;
-        int k = out.size() - 1;
+        boolean noWait = true;
+        int k = playedBefore(out.size());
         while (k >= 0 && out.get(k).step instanceof Step.WaitForTip) {
             waits += out.get(k).durationSec;
-            k--;
+            noWait = false;
+            k = playedBefore(k);
         }
         double sec = waits;
-        if (k >= 0 && out.get(k).step instanceof Step.Drive && drivePreSpun(k == out.size() - 1, waits, timing)) {
+        if (k >= 0 && out.get(k).step instanceof Step.Drive && drivePreSpun(noWait, waits, timing)) {
             sec += out.get(k).durationSec;
         }
         return sec;
     }
 
+    /** The last step before {@code k} that is not skipped; -1 if none. */
+    private int playedBefore(int k) {
+        int j = k - 1;
+        while (j >= 0 && out.get(j).skipped) {
+            j--;
+        }
+        return j;
+    }
+
     /** Seconds of the WAIT_FOR_TIP steps just played. */
     private double waitsBefore() {
         double waits = 0.0;
-        for (int k = out.size() - 1; k >= 0 && out.get(k).step instanceof Step.WaitForTip; k--) {
+        for (int k = playedBefore(out.size()); k >= 0 && out.get(k).step instanceof Step.WaitForTip; k = playedBefore(k)) {
             waits += out.get(k).durationSec;
         }
         return waits;
@@ -365,10 +376,11 @@ final class RoutePlayer {
 
     /** True if the step just played pre-spins the flywheel for a volley that needs no move. */
     private boolean preSpunAtPose() {
-        if (out.isEmpty()) {
+        int k = playedBefore(out.size());
+        if (k < 0) {
             return false;
         }
-        Step last = out.get(out.size() - 1).step;
+        Step last = out.get(k).step;
         return last instanceof Step.WaitForTip || last instanceof Step.Drive;
     }
 

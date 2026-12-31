@@ -4,9 +4,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.Test;
 
-import org.firstinspires.ftc.teamcode.config.ConstantsCheck;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 
 /**
@@ -135,24 +137,45 @@ public class CadTagCentersTest {
 
     /** The shipped numbers give no finding. */
     @Test
-    public void theConstantsCheckCatchesAClusterNumberLeftOverFromTheOldReport() {
-        ConstantsCheck.Report ok = new ConstantsCheck.Report();
-        check(ok, FieldGeometry.UP_CELL_ORIGIN_Z_IN, FieldGeometry.DOWN_CELL_TAG_ROW_Z_IN);
-        assertTrue(ok.errors.toString(), ok.errors.isEmpty());
-        ConstantsCheck.Report oldAim = new ConstantsCheck.Report();
-        check(oldAim, 58.31, FieldGeometry.DOWN_CELL_TAG_ROW_Z_IN);
-        assertEquals(oldAim.errors.toString(), 1, oldAim.errors.size());
-        assertTrue(oldAim.errors.get(0), oldAim.errors.get(0).contains("UP_CELL_ORIGIN"));
-        ConstantsCheck.Report oldDown = new ConstantsCheck.Report();
-        check(oldDown, FieldGeometry.UP_CELL_ORIGIN_Z_IN, 35.58);
-        assertEquals(oldDown.errors.toString(), 1, oldDown.errors.size());
-        assertTrue(oldDown.errors.get(0), oldDown.errors.get(0).contains("DOWN_CELL_TAG_ROW"));
+    public void theClusterCheckCatchesANumberLeftOverFromTheOldReport() {
+        List<String> ok = check(FieldGeometry.UP_CELL_ORIGIN_Z_IN, FieldGeometry.DOWN_CELL_TAG_ROW_Z_IN);
+        assertTrue(ok.toString(), ok.isEmpty());
+        List<String> oldAim = check(58.31, FieldGeometry.DOWN_CELL_TAG_ROW_Z_IN);
+        assertEquals(oldAim.toString(), 1, oldAim.size());
+        assertTrue(oldAim.get(0), oldAim.get(0).contains("UP_CELL_ORIGIN"));
+        List<String> oldDown = check(FieldGeometry.UP_CELL_ORIGIN_Z_IN, 35.58);
+        assertEquals(oldDown.toString(), 1, oldDown.size());
+        assertTrue(oldDown.get(0), oldDown.get(0).contains("DOWN_CELL_TAG_ROW"));
     }
 
-    private static void check(ConstantsCheck.Report r, double originZ, double downZ) {
-        ConstantsCheck.checkClusterGeometry(r, FieldGeometry.UP_CELL_TAG_ROW_OUT_IN, FieldGeometry.UP_CELL_TAG_ROW_Z_IN,
-                FieldGeometry.UP_CELL_ORIGIN_OUT_IN, originZ, FieldGeometry.DOWN_CELL_TAG_ROW_OUT_IN, downZ,
-                FieldGeometry.HIVE_PIVOT_Z_IN, FieldGeometry.HIVE_TIP_ANGLE_DEG, FieldGeometry.CELL_TILT_DEG,
-                FieldGeometry.TAG_ROW_BEHIND_CELL_FRONT_IN, FieldGeometry.CLUSTER_ORIGIN_ABOVE_STICKER_IN);
+    /**
+     * HIVE cell numbers: the aim point follows from the tag row (tilted CELL_TILT_DEG), and a DOWN cell is the UP cell turned
+     * HIVE_TIP_ANGLE_DEG about the pivot axle. "Out" is measured from the pivot plane.
+     */
+    private static List<String> check(double originZ, double downZ) {
+        List<String> errors = new ArrayList<>();
+        final double tolerance = 0.02;
+        double tilt = Math.toRadians(FieldGeometry.CELL_TILT_DEG);
+        double behind = FieldGeometry.TAG_ROW_BEHIND_CELL_FRONT_IN;
+        double above = FieldGeometry.CLUSTER_ORIGIN_ABOVE_STICKER_IN;
+        double expectedOriginOut = FieldGeometry.UP_CELL_TAG_ROW_OUT_IN + behind * Math.cos(tilt) - above * Math.sin(tilt);
+        double expectedOriginZ = FieldGeometry.UP_CELL_TAG_ROW_Z_IN + behind * Math.sin(tilt) + above * Math.cos(tilt);
+        if (Math.abs(expectedOriginOut - FieldGeometry.UP_CELL_ORIGIN_OUT_IN) > tolerance
+                || Math.abs(expectedOriginZ - originZ) > tolerance) {
+            errors.add("UP_CELL_ORIGIN_* does not follow from the tag row: expected " + expectedOriginOut + " out, "
+                    + expectedOriginZ + " up");
+        }
+        // A tip turns the UP tag row about the pivot axle onto the DOWN row.
+        double tip = Math.toRadians(FieldGeometry.HIVE_TIP_ANGLE_DEG);
+        double up = FieldGeometry.UP_CELL_TAG_ROW_Z_IN - FieldGeometry.HIVE_PIVOT_Z_IN;
+        double expectedDownOut = FieldGeometry.UP_CELL_TAG_ROW_OUT_IN * Math.cos(tip) + up * Math.sin(tip);
+        double expectedDownZ = FieldGeometry.HIVE_PIVOT_Z_IN - FieldGeometry.UP_CELL_TAG_ROW_OUT_IN * Math.sin(tip)
+                + up * Math.cos(tip);
+        if (Math.abs(expectedDownOut - FieldGeometry.DOWN_CELL_TAG_ROW_OUT_IN) > tolerance
+                || Math.abs(expectedDownZ - downZ) > tolerance) {
+            errors.add("DOWN_CELL_TAG_ROW_* is not the UP tag row turned about the pivot axle: expected " + expectedDownOut
+                    + " out, " + expectedDownZ + " up");
+        }
+        return errors;
     }
 }

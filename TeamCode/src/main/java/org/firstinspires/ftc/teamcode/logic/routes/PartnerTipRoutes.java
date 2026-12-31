@@ -20,9 +20,9 @@ import org.firstinspires.ftc.teamcode.logic.geometry.Rect;
 
 /** Routes where the alliance PARTNER shoots the first HIVE tip (menu set PARTNER TIP). */
 public final class PartnerTipRoutes {
-    /** Rear wall start: shoot 4, side-wall FLOWER, park (route 3). */
+    /** Rear wall start: shoot 4, side-wall FLOWER, park (route 4). */
     public static final String B6_RED_FLOWER_TIP_PARK = "partner_b6_red_flower_tip_park";
-    /** The same with the GARDEN instead: for a partner that takes both FLOWERs (route 4). */
+    /** The same with the GARDEN instead: for a partner that takes both FLOWERs (route 5). */
     public static final String B6_GARDEN_TIP_PARK = "partner_b6_garden_tip_park";
     /** The same with a GARDEN SWEEP along the row (route 11). */
     public static final String B6_GARDEN_SIDE_TIP_PARK = "partner_b6_garden_side_tip_park";
@@ -79,21 +79,21 @@ public final class PartnerTipRoutes {
         return routes;
     }
 
-    // ---- route 3: turned shot, side-wall FLOWER ----
+    // ---- route 4: turned shot, side-wall FLOWER ----
 
     /** Built in passes: a draft finds the switch time, then the route is built with it. */
     private static AutoRoute redFlowerTip(ParkSide side, boolean garden, boolean sweep) {
         // any draft tip finds the same switch time
-        RouteAnalysis draft = redFlowerTip(side, BioBuzzConstants.Auto.PARTNER_FIRST_TIP_DONE_SEC, GameRules.AUTO_DURATION_SEC, Double.NaN, "", garden, sweep).analyze();
+        RouteAnalysis draft = redFlowerTip(side, BioBuzzConstants.Auto.PARTNER_FIRST_TIP_DONE_SEC, GameRules.AUTO_DURATION_SEC, Double.NaN, "", Double.NaN, garden, sweep).analyze();
         double settle = draft.tipSettleSec();
         double switchSec = switchSec(draft);
         double latestTip = switchSec - settle;
         double tipSec = plannedPartnerTipSec(latestTip, draft);
-        RouteAnalysis lateDraft = redFlowerTip(side, tipSec, GameRules.AUTO_DURATION_SEC, switchSec, "", garden, sweep).analyze();
+        RouteAnalysis lateDraft = redFlowerTip(side, tipSec, GameRules.AUTO_DURATION_SEC, switchSec, "", Double.NaN, garden, sweep).analyze();
         // the late and no-tip branches must both end in time
         double latest = Math.min(latestGiveUp(lateDraft.latePlan()), lateDraft.giveUpBranchLatestSec(waitStep(lateDraft)));
         double giveUp = Math.max(Math.floor(latest * 10.0) / 10.0, switchSec + 0.1);
-        RouteAnalysis a = redFlowerTip(side, tipSec, giveUp, switchSec, "", garden, sweep).analyze();
+        RouteAnalysis a = redFlowerTip(side, tipSec, giveUp, switchSec, "", Double.NaN, garden, sweep).analyze();
         RouteAnalysis l = a.latePlan();
         RouteAnalysis g = a.giveUpPlan();
         String pickUp = sweep ? "sweeps up the " + BioBuzzConstants.Auto.GARDEN_REACHABLE_POLLEN + " GARDEN POLLEN along the row (seat on the audience wall, sweep, wait, wiggle, back out)"
@@ -126,16 +126,14 @@ public final class PartnerTipRoutes {
                 garden ? noTipGardenText(giveUp, g) : String.format(Locale.ROOT, "NOT SEEN by %.1f s: no volley, no collect (it still holds 4, G407), it "
                         + "parks: %d points, ending at %.1f s.", giveUp, g.points(), g.totalSeconds()),
                 a.latestPartnerTipSec(), firstShootEnd(a), garden ? noTipPartnerText(giveUp) : "");
-        return redFlowerTip(side, tipSec, giveUp, switchSec, text, garden, sweep);
+        return redFlowerTip(side, tipSec, giveUp, switchSec, text, PartnerTeamRoutes.quotedLatestTip(a), garden, sweep);
     }
 
-    private static AutoRoute redFlowerTip(ParkSide side, double tipSec, double giveUpSec, double switchSec, String description, boolean garden,
-                                          boolean sweep) {
+    private static AutoRoute redFlowerTip(ParkSide side, double tipSec, double giveUpSec, double switchSec, String description, double byTip,
+                                          boolean garden, boolean sweep) {
         double[] flower = FieldGeometry.FLOWER_CENTERS_IN[FlowerRoutes.RED_WALL_FLOWER];
         Pose2 lineUp = FlowerRoutes.RED_FLOWER_LINE_UP;
         Pose2 park = ParkPoses.at(side, PARK_FACING_WALL);
-        // the title quotes the latest tip that still gets the full plan
-        double byTip = Double.isNaN(switchSec) ? tipSec : switchSec - AutoAimSettings.Tags.HIVE_STABLE_SEEN_SEC;
         AutoRoute.Builder b = AutoRoute.builder(sweep ? B6_GARDEN_SIDE_TIP_PARK : garden ? B6_GARDEN_TIP_PARK : B6_RED_FLOWER_TIP_PARK)
                 .partnerTipsFirst(tipSec)
                 .title(garden
@@ -184,7 +182,7 @@ public final class PartnerTipRoutes {
                 .build();
     }
 
-    /** Route 4 and 11 after the wait: shoot 4, GARDEN, bank the 4 at the rear cell. */
+    /** Route 5 and 11 after the wait: shoot 4, GARDEN, bank the 4 at the rear cell. */
     private static AutoRoute gardenAfterTheTip(AutoRoute.Builder b, Pose2 park, boolean sweep) {
         int garden = BioBuzzConstants.Auto.GARDEN_REACHABLE_POLLEN;
         b.shootUp(SHOOT_X_IN, SHOOT_Y_IN, SHOOT_HEADING_DEG, 4)

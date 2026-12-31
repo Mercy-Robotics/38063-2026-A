@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.junit.Test;
 
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
@@ -93,6 +94,20 @@ public class PreSpinPlanTest {
         assertTrue("the volley is skipped", a.step(wait + 1).skipped);
         assertEquals(-1, a.preSpinVolleyIndex(wait));
         assertEquals(-1, a.preSpinVolleyIndex(wait - 1));
+    }
+
+    /** A step left out between the wait and the volley does not lose the pre-spin. */
+    @Test
+    public void aSkippedStepBetweenTheWaitAndTheVolleyKeepsThePreSpin() {
+        Pose2 shot = FlowerRoutes.REAR_FLOWER_SHOT;
+        RouteAnalysis a = AutoRoute.builder("skip_spin").partnerTipsFirst(5.0).start(shot.x, shot.y, shot.headingDegrees())
+                .waitForTip(20.0)
+                .waitSeconds(1.0).giveUpOnly()
+                .shootUp(shot.x, shot.y, shot.headingDegrees(), 4)
+                .build().analyze();
+        assertTrue(a.step(2).skipped);
+        assertEquals(3, a.preSpinVolleyIndex(1));
+        assertEquals(a.step(1).durationSec, a.step(3).preSpunSec, EPS);
     }
 
     /** It gets that drive's time as pre-spin; the saving is capped at AIM_SPINUP_SEC - AIM_AFTER_PRESPIN_SEC. */

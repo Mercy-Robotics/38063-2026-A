@@ -184,9 +184,9 @@ public final class ConstantsCheck {
         Button[] others = {Controls.SHOOT_BUTTON, Controls.FLOWER_BUTTON, Controls.HAND_SHOOT_BUTTON, Controls.DRIVE_MODE_BUTTON,
                 Controls.HEADING_RESET_BUTTON, Controls.ALLIANCE_RED_BUTTON, Controls.ALLIANCE_BLUE_BUTTON, Controls.UNJAM_INDEXER_BUTTON,
                 Controls.UNJAM_SHOOTER_BUTTON, Controls.INTAKE_BUTTON, Controls.REVERSE_INTAKE_BUTTON,
-                Controls.HIVE_FLIP_BUTTON};
+                Controls.HIVE_FLIP_BUTTON, Controls.SLOW_MODE_BUTTON};
         String[] names = {"SHOOT", "FLOWER", "HAND_SHOOT", "DRIVE_MODE", "HEADING_RESET", "ALLIANCE_RED", "ALLIANCE_BLUE", "UNJAM_INDEXER",
-                "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "HIVE_FLIP"};
+                "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "HIVE_FLIP", "SLOW_MODE"};
         for (int i = 0; i < others.length; i++) {
             if (park == others[i]) {
                 r.errors.add("Controls.PARK_BUTTON (" + park + ") is also used by Controls." + names[i] + "_BUTTON: pick a button nothing else uses, or the robot would"
@@ -202,10 +202,11 @@ public final class ConstantsCheck {
                 new Button[]{Controls.SLOW_MODE_BUTTON, Controls.SPEED_UP_BUTTON,
                         Controls.SPEED_DOWN_BUTTON, Controls.SPEED_RESET_BUTTON,
                         Controls.UNJAM_INDEXER_BUTTON, Controls.UNJAM_SHOOTER_BUTTON,
-                        Controls.REVERSE_INTAKE_BUTTON, Controls.SHOVEL_BUTTON,
+                        Controls.INTAKE_BUTTON, Controls.REVERSE_INTAKE_BUTTON, Controls.SHOVEL_BUTTON,
                         Controls.DRIVE_MODE_BUTTON, Controls.HEADING_RESET_BUTTON, Controls.MANUAL_SHOOT_BUTTON},
                 new String[]{"Controls.SLOW_MODE_BUTTON", "Controls.SPEED_UP_BUTTON", "Controls.SPEED_DOWN_BUTTON", "Controls.SPEED_RESET_BUTTON",
-                        "Controls.UNJAM_INDEXER_BUTTON", "Controls.UNJAM_SHOOTER_BUTTON", "Controls.REVERSE_INTAKE_BUTTON",
+                        "Controls.UNJAM_INDEXER_BUTTON", "Controls.UNJAM_SHOOTER_BUTTON", "Controls.INTAKE_BUTTON",
+                        "Controls.REVERSE_INTAKE_BUTTON",
                         "Controls.SHOVEL_BUTTON", "Controls.DRIVE_MODE_BUTTON", "Controls.HEADING_RESET_BUTTON", "Controls.MANUAL_SHOOT_BUTTON"});
         checkHeadingReset(r, Driving.HEADING_RESET_HOLD_SEC);
         checkImuLostAfter(r, Driving.IMU_LOST_AFTER_FAILED_READS);
@@ -406,32 +407,6 @@ public final class ConstantsCheck {
                     + robotNarrowest + " in across it at its best heading) with AutoPlanning.Checker.HIVE_LANE_MARGIN_IN (" + laneMargin + " in) at the leg and "
                     + "Checker.SIDE_LINE_MARGIN_IN (" + AutoPlanning.Checker.SIDE_LINE_MARGIN_IN + " in, G402) at the line: "
                     + String.format(Locale.ROOT, "%.2f", -room) + " in short, so no route may use allowUnderHive.");
-        }
-    }
-
-    /**
-     * HIVE cell numbers: the aim point follows from the tag row (tilted {@code tiltDeg}), and a DOWN cell is the UP cell turned
-     * {@code tipDeg} about the pivot axle. "Out" is measured from the pivot plane. Used by the field CAD test.
-     */
-    public static void checkClusterGeometry(Report r, double tagRowOut, double tagRowZ, double originOut, double originZ, double downOut,
-                                     double downZ, double pivotZ, double tipDeg, double tiltDeg, double rowBehindFront, double originAbove) {
-        final double tolerance = 0.02;
-        double tilt = Math.toRadians(tiltDeg);
-        double expectedOriginOut = tagRowOut + rowBehindFront * Math.cos(tilt) - originAbove * Math.sin(tilt);
-        double expectedOriginZ = tagRowZ + rowBehindFront * Math.sin(tilt) + originAbove * Math.cos(tilt);
-        if (Math.abs(expectedOriginOut - originOut) > tolerance || Math.abs(expectedOriginZ - originZ) > tolerance) {
-            r.errors.add("FieldGeometry.UP_CELL_ORIGIN_* (the aim point: " + originOut + " in out, " + originZ + " in up) does not follow from the tag row ("
-                    + tagRowOut + " in out, " + tagRowZ + " in up): moving " + rowBehindFront + " in up the cell's " + tiltDeg + " degree axis and "
-                    + originAbove + " in out of the sticker plane gives " + String.format(Locale.ROOT, "%.3f out, %.3f up", expectedOriginOut, expectedOriginZ) + ".");
-        }
-        // A tip turns the UP tag row by tipDeg about the pivot axle onto the DOWN row.
-        double tip = Math.toRadians(tipDeg);
-        double up = tagRowZ - pivotZ;
-        double expectedDownOut = tagRowOut * Math.cos(tip) + up * Math.sin(tip);
-        double expectedDownZ = pivotZ - tagRowOut * Math.sin(tip) + up * Math.cos(tip);
-        if (Math.abs(expectedDownOut - downOut) > tolerance || Math.abs(expectedDownZ - downZ) > tolerance) {
-            r.errors.add("FieldGeometry.DOWN_CELL_TAG_ROW_* (" + downOut + " in out, " + downZ + " in up) is not the UP tag row turned " + tipDeg
-                    + " degrees about the pivot axle (" + pivotZ + " in up): that gives " + String.format(Locale.ROOT, "%.3f out, %.3f up", expectedDownOut, expectedDownZ) + ".");
         }
     }
 

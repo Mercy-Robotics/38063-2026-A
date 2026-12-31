@@ -420,7 +420,7 @@ public final class RobotCheckJudge {
         if (!inConfiguration) {
             return warn("The robot configuration has no Limelight called '" + RobotCheckDevice.LIMELIGHT.configName
                             + "'. The robot still drives and shoots without it, but it cannot see the HIVE tags.",
-                    "To use the camera: Driver Station > Configure Robot, add the Limelight 3A as a USB device named exactly '"
+                    "To use the camera: Driver Station > Configure Robot, Ethernet Devices: scan, add the Limelight 3A and name it exactly '"
                             + RobotCheckDevice.LIMELIGHT.configName + "' (HardwareNames.LIMELIGHT).");
         }
         return warn("The Limelight is in the robot configuration but the Control Hub cannot reach it. The robot still drives and"

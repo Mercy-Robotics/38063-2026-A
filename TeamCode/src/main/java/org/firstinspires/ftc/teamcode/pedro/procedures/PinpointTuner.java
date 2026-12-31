@@ -99,10 +99,15 @@ class PinpointCustomPodScalar extends TuningOpMode<Double> {
         waitForStart();
         localizer.setPose(Pose.zero());
         localizer.update();
+        // Keep the last reading before Stop: after Stop the Pinpoint resets (x = 0).
+        double x = 0;
         while (!isStopRequested()) {
             localizer.update();
+            if (!isStopRequested()) {
+                x = localizer.pose().x();
+            }
         }
-        return Math.abs((localizer.pose().x() / distance));
+        return Math.abs((x / distance));
     }
 }
 

@@ -387,4 +387,16 @@ public class PartnerTipRoutesTest {
             assertTrue(r.id() + ": a tip at 12 s gets only the LATE branch", r.analyze().latestPartnerTipSec() < 12.0);
         }
     }
+
+    /** The hover title quotes the same latest tip as the printed text. */
+    @Test
+    public void theTitleQuotesThePrintedTipTime() {
+        for (AutoRoute r : routes()) {
+            RouteAnalysis a = r.analyze();
+            if (a.lateBranchWait() != null) {
+                String want = "tip complete by " + PartnerTipRoutes.seconds(PartnerTeamRoutes.quotedLatestTip(a)) + ",";
+                assertTrue(r.id() + ": " + want + " not in '" + r.title() + "'", r.title().contains(want));
+            }
+        }
+    }
 }
