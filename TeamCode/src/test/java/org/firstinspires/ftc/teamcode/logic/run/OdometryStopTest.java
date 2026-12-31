@@ -56,7 +56,9 @@ public class OdometryStopTest {
 
     /** RT held until {@code when}, then the Pinpoint restarts: auto-score must let go within 5 loops and stay off with RT held. */
     private static void restartWhileRt(AutoShootController.State when) {
-        ShootWorld w = new ShootWorld(Alliance.RED, Pose2.ofDegrees(58.0, BioBuzzConstants.Robot.FRONT_EXTENT_IN, -90));
+        // Beside the HIVE there is a road to drive (APPROACH); against the wall the robot is on the arc already.
+        ShootWorld w = new ShootWorld(Alliance.RED, when == AutoShootController.State.APPROACH ? Pose2.ofDegrees(15.0, 60.0, -90)
+                : Pose2.ofDegrees(58.0, BioBuzzConstants.Robot.FRONT_EXTENT_IN, -90));
         w.ctrlCfg.feedUntilRelease = true;
         Pinpoint p = new Pinpoint();
         p.set(w.pose());
