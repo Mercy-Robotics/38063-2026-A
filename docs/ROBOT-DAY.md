@@ -1,6 +1,6 @@
 # First day back at the robot
 
-One pass, in this order, for code that has only run in simulation (written for `4b7669d`, Kinetic 1.9.39). About 1 to 2 hours. RED unless a box says otherwise.
+One pass, in this order, for code that has only run in simulation (written for the robot code of `c96eeec`, Kinetic 1.9.39). About 1 to 2 hours. RED unless a box says otherwise.
 Kinetic's **Test Day** page opens this file as a checklist ([`KINETIC.md`](KINETIC.md#checklists-on-the-test-day-page)).
 
 **You need:** 3 people, 2 charged batteries, blocks, 2 USB gamepads (light next to **MODE** off), a laptop with Kinetic, a tape measure, 4 POLLEN.
