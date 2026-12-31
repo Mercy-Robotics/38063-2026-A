@@ -398,9 +398,9 @@ public final class RouteWorld extends ShootWorld {
                 vx = (x - x0) / DT;
                 vy = (y - y0) / DT;
             }
-            // only a GARDEN pick-up presses on a wall on purpose
+            // only a GARDEN pick-up presses on a wall on purpose, and the leg to it is planned to end with the side on that wall
             double push = Math.max(Math.abs(pastSideWall) - wasPastSide, Math.abs(pastEndWall) - wasPastEnd);
-            wallPushIn = push > 1e-6 && !gardenPickUp() ? wallPushIn + push : 0.0;
+            wallPushIn = push > 1e-6 && !gardenPickUp() && !atGardenLineUp() ? wallPushIn + push : 0.0;
             if (out.shovelOut && shovelAtFlowerWall()) {
                 // the extended shovel hits the FLOWER's wall: the robot stops there (the stall the collect waits for)
                 vx = (x - x0) / DT;
@@ -859,10 +859,11 @@ public final class RouteWorld extends ShootWorld {
         return isGarden(executor.stepIndex());
     }
 
-    /** True while the runner drives the leg that ends where a GARDEN pick-up starts. */
-    private boolean gardenLineUp() {
+    /** True at the end of the DRIVE leg to a GARDEN pick-up: as near to its end pose as the pick-up's slide onto the wall corrects. */
+    private boolean atGardenLineUp() {
         int i = executor.stepIndex();
-        return i >= 0 && i < plan.steps().size() && plan.step(i).step instanceof Step.Drive && isGarden(i + 1);
+        return i >= 0 && isGarden(i + 1) && plan.step(i).step instanceof Step.Drive
+                && pose().distanceTo(plan.step(i).to) <= BioBuzzConstants.Auto.GARDEN_SEAT_MAX_CORRECTION_IN;
     }
 
     private boolean isGarden(int i) {
@@ -909,10 +910,8 @@ public final class RouteWorld extends ShootWorld {
         if (solid != null && firstSolidClip == null) {
             firstSolidClip = String.format("t=%.2f s at %s: %s", t, p, solid);
         }
-        // the walls have pushed it back by now, so wallPushIn counts too; the leg to a GARDEN may touch the wall it is about to press on
-        double touch = gardenLineUp() ? BioBuzzConstants.Auto.GARDEN_SIDE_PRESS_IN : AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN;
-        String what = poke > AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN || wallPushIn > touch
-                ? String.format("%.2f in through a wall", Math.max(poke, wallPushIn)) : solid;
+        poke = Math.max(poke, wallPushIn);      // the walls have pushed it back by now
+        String what = poke > AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN ? String.format("%.2f in through a wall", poke) : solid;
         if (what != null) {
             clipTicks++;
             if (firstClip == null) {
