@@ -521,11 +521,6 @@ public class PartnerTeamRoutesTest {
         assertTrue(m2().description().contains("their next 2 tip it (about 20 s)"));
     }
 
-    /**
-     * Route 7 only: smallest gap (in) to the parked Coastside. A KNOWN OPEN QUESTION for Eric, not an accepted limit: it only stops the
-     * gap from getting smaller until that is decided. Any other gap to a parked partner stays at {@link #PASSING_GAP_IN}.
-     */
-    private static final double ROUTE_7_OPEN_QUESTION_GAP_IN = 0.9;
     /** Smallest gap (in) to a parked partner robot. */
     private static final double PASSING_GAP_IN = 3.0;
 
@@ -540,10 +535,7 @@ public class PartnerTeamRoutesTest {
             double passing = gapBetween(a, PartnerTeamRoutes.COASTSIDE_PARKED, PartnerTeamRoutes.COASTSIDE_PARKED_SEC,
                     a.totalSeconds());
             assertFalse(al + ": nothing measured after Coastside parked", Double.isInfinite(passing));
-            assertTrue(al + ": passing gap " + passing, passing >= ROUTE_7_OPEN_QUESTION_GAP_IN);
-            assertTrue(al + ": the gap is fine now: use PASSING_GAP_IN and take the warnings out of the texts", passing < PASSING_GAP_IN);
-            assertTrue(al + ": the text gives the gap", waterBears().description().contains(
-                    String.format(Locale.ROOT, "passes the parked Coastside only %.2f in away", passing)));
+            assertTrue(al + ": passing gap " + passing, passing >= PASSING_GAP_IN);
             assertTrue(al + "", hiveFrameGap(a) > AutoPlanning.Checker.HIVE_KEEPOUT_MARGIN_IN - 1e-6);
         }
         RouteAnalysis m = m2().analyze();
@@ -718,11 +710,11 @@ public class PartnerTeamRoutesTest {
         assertTrue(waterBears().description().contains("The give-up time counts to the end of AUTO"));
     }
 
-    /** The text gives the real limit: Coastside reaches no more than 16.4 in into the zone (our park is 5.1 in deep, past the tape), and that leaves a gap. */
+    /** The text gives the real limit: Coastside reaches no more than 14.3 in into the zone (our park is 5.1 in deep, past the tape), and that leaves a gap. */
     @Test
     public void coastsideIsToldHowFarIntoTheZoneItMayReach() {
         double depth = PartnerTeamRoutes.coastsideZoneDepth();
-        assertEquals(16.4, depth, 0.05);
+        assertEquals(14.3, depth, 0.05);
         assertEquals("our park reaches 5.1 in into the zone", 5.1, PartnerTeamRoutes.parkOverlap(PartnerTeamRoutes.WATER_BEARS_PARK), 0.05);
         Rect park = Footprint.of(PartnerTeamRoutes.WATER_BEARS_PARK).bounds();
         assertTrue("our park is above it", park.minY > FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN + depth);
