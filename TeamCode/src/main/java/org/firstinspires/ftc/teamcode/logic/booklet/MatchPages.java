@@ -189,11 +189,11 @@ final class MatchPages {
         msg(b, "An OpMode refuses INIT (`... has errors`)", "Fix the setting it names, or **Revert** it on Kinetic.");
         msg(b, "No OpModes listed", "Build and deploy again.");
         msg(b, "`NO ODOMETRY`", "Check the Pinpoint cable (I2C bus 3). Use \"Manual TeleOp\".");
-        msg(b, "`ODOMETRY LOST`", "Auto-aim, collect and park are off. Drive and shoot by hand. After the match: STOP, INIT, tell a mentor.");
+        msg(b, "`ODOMETRY LOST`", "Drive and shoot by hand. STOP and INIT after the match.");
         msg(b, "`SHOVEL OUT: back out`", "Back out of the FLOWER, then tap **" + buttonName(Controls.FLOWER_BUTTON) + "**.");
         msg(b, "`NO CAMERA`, `Camera: no link`, or `Camera` not `OK`", "Blue USB 3 port. Wait 20 s after power-on. Name must be `limelight`.");
         msg(b, "Will not shoot", "Read the `Waiting:` or `Stopped:` line.");
-        msg(b, "Flywheel slow", "Fresh battery. Check the flywheel encoder cable.");
+        msg(b, "Flywheel slow", "Fresh battery. Check the encoder cable.");
         msg(b, "Light dark", "Servo `light`, Control Hub servo port 5.");
         msg(b, "`NO GATE SERVO`, gate arm still", "Servo `gate`, Control Hub servo port 4, servo mode. Run \"Gate Servo Setup\".");
         msg(b, "`NO SHOVEL SERVO`, shovel still", "Servo `shovel`, Control Hub servo port 3, servo mode. Run \"Shovel Servo Setup\".");
@@ -202,7 +202,7 @@ final class MatchPages {
                 + "** until it scores (in BioBuzzRobot **" + buttonName(Controls.PARK_BUTTON) + "** parks). Write the speed down.");
         msg(b, "`IMU LOST` in \"Manual TeleOp\" (long buzz)", "Drive is robot-centric by itself. On `IMU back`: robot faces away, hold **"
                 + buttonName(Controls.HEADING_RESET_BUTTON) + "**, press **" + buttonName(Controls.DRIVE_MODE_BUTTON) + "**. Tell a mentor.");
-        msg(b, "`GYROS DISAGREE`", "Keep driving. After the match check the Pinpoint cable (I2C bus 3). Tell a mentor.");
+        msg(b, "`GYROS DISAGREE`", "Keep driving. Later check the Pinpoint cable. Tell a mentor.");
         b.append("</table>\n</div>\n<div>\n<h2>Camera and Position</h2>\n<table class=\"md msg\">\n");
         msg(b, "Camera sees no tags", "A mentor redoes the Limelight exposure under the field lights. Then the camera check.");
         msg(b, "`Position` stays `UNKNOWN`", "Back of the robot toward the HIVE (2+ tags).");
