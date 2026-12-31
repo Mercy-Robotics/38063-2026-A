@@ -76,7 +76,7 @@ final class AutoPages {
         // shooter and camera first: every TEAM ROUTE shoots, and a route that waits for a tip needs the camera
         pick(b, "Our shooter is broken", esc(RouteSet.NO_TIP.title), shortRange(noShot));
         pick(b, "Our camera does not work", esc(RouteSet.SELF_TIP.title), shortRange(tip1) + " (or " + RouteSet.NO_TIP.title + " " + shortRange(noShot) + ")");
-        pick(b, "Partner is <b>COASTSIDE CIRCUITS</b>", "Route " + wb + " WATER BEARS", "for now only if they stay out of our LOADING ZONE");
+        pick(b, "Partner is <b>COASTSIDE CIRCUITS</b>", "Route " + wb + " WATER BEARS", "for now only if they do not park");
         pick(b, "Partner is <b>MERCY MECHS</b>", "Route " + mm + " M&amp;Ms", "or " + RouteCatalog.menuNumber(PartnerTeamRoutes.M_AND_MS_FIRST) + ": we tip first");
         pick(b, "Partner is <b>TEAM M</b>", "Route " + m2 + " M\u00b2", "");
         pick(b, "Partner tips our HIVE first, COMPLETE by " + sec(tipBy[0]) + "\u2013" + sec(tipBy[1]) + " s", esc(RouteSet.PARTNER_TIP.title), shortRange(tip2));
@@ -314,7 +314,7 @@ final class AutoPages {
         }
         if (route.id().equals(PartnerTeamRoutes.WATER_BEARS)) {
             PartnerTeamRoutes.Facts f = PartnerTeamRoutes.facts(PartnerTeamRoutes.WATER_BEARS);
-            return " Gray dotted box: COASTSIDE CIRCUITS, parked by " + sec(f.partnerParkedBySec) + " s (page " + wbPage + ").";
+            return " Gray dotted box: COASTSIDE CIRCUITS, if parked, by " + sec(f.partnerParkedBySec) + " s. For now they must not park there (page " + wbPage + ").";
         }
         if (route.id().equals(PartnerTeamRoutes.M_AND_MS)) {
             return " Gray dotted box: MERCY MECHS, parked by " + sec(PartnerTeamRoutes.T18233_PARKED_BY_SEC) + " s (page " + mmPage + ").";

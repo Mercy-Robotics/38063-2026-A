@@ -213,8 +213,8 @@ final class PartnerPages {
         } else if (!m2) {
             rows.add(new Row(f.tipSec, f.tipSec, "HIVE tipped: the rear cell is UP", ""));
             rows.add(new Row(PartnerTeamRoutes.COASTSIDE_CROSSING_FROM_SEC, f.partnerParkedBySec,
-                    "Crossing: drives past the rear-wall end of the HIVE into our LOADING ZONE", ""));
-            rows.add(new Row(f.partnerParkedBySec, f.partnerParkedBySec, "<b>Parked</b> at the zone's HIVE end", "").deadline());
+                    "Only if agreed: crosses past the rear-wall end of the HIVE into our LOADING ZONE", ""));
+            rows.add(new Row(f.partnerParkedBySec, f.partnerParkedBySec, "<b>Parked</b> at the zone's HIVE end (only if agreed)", "").deadline());
             rows.add(new Row(f.inPartnerCrossingSec, f.inPartnerCrossingSec, "", event("Enters the crossing of COASTSIDE CIRCUITS")));
         }
         Collections.sort(rows, PartnerPages::compareRows);
