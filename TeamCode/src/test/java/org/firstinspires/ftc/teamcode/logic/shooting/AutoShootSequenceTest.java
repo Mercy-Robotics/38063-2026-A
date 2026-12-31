@@ -481,10 +481,15 @@ public class AutoShootSequenceTest {
         }
     }
 
-    /** From B1 the robot has to drive; something holds it still: it gives up long before the drive time-out. */
+    /** Beside the HIVE, far from every shooting spot: it has to drive (from B1 a turn on the spot is enough). */
+    private static Pose2 besideTheHive() {
+        return Pose2.ofDegrees(15.0, 60.0, -90);
+    }
+
+    /** The robot has to drive; something holds it still: it gives up long before the drive time-out. */
     @Test
     public void aBlockedDriveStopsAsBlocked() {
-        ShootWorld s = new ShootWorld(Alliance.RED, b1Start());
+        ShootWorld s = new ShootWorld(Alliance.RED, besideTheHive());
         runHeldInPlace(s, 0.0, AutoShoot.APPROACH_STALL_GRACE_SEC + AutoShoot.APPROACH_STALL_SEC + 0.2);
         assertTrue(s.visited.contains(AutoShootController.State.APPROACH));
         s.assertFault(AutoShootController.Fault.APPROACH_STALLED);
@@ -493,7 +498,7 @@ public class AutoShootSequenceTest {
     /** The same, but the speed reading stays above the stall line: only the drive time-out can stop it. */
     @Test
     public void aDriveThatNeverGetsThereStopsOnTheTimeOut() {
-        ShootWorld s = new ShootWorld(Alliance.RED, b1Start());
+        ShootWorld s = new ShootWorld(Alliance.RED, besideTheHive());
         runHeldInPlace(s, 5.0, 15.0);
         assertTrue(s.visited.contains(AutoShootController.State.APPROACH));
         s.assertFault(AutoShootController.Fault.APPROACH_TIMEOUT);

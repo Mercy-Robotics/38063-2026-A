@@ -450,9 +450,14 @@ public final class RouteWorld extends ShootWorld {
 
     /** What every run needs: over in time, no clip, G407, no shot at a DOWN cell (G417), and PARKED. */
     void assertCleanEnd(String what) {
+        assertEquals(what + ": it ended by itself, not by the clock or a fault", "", executor.stoppedBy());
+        assertCleanEndOrClock(what);
+    }
+
+    /** The same, but the 30 s clock may have ended it (it still has to be PARKED by then). */
+    void assertCleanEndOrClock(String what) {
         assertTrue(what + ": finished at " + t + " s: " + lastOut.status.line(), executor.finished());
         assertTrue(what + ": inside the AUTO limit, ended at " + t, t <= GameRules.AUTO_DURATION_SEC + 2 * DT);
-        assertEquals(what + ": it ended by itself, not by the clock or a fault", "", executor.stoppedBy());
         assertEquals(what + ": no clip of a wall, the HIVE or a FLOWER plate; first " + firstClip, 0, clipTicks);
         assertTrue(what + ": never more than 4 POLLEN held (G407)", maxHeld <= GameRules.POLLEN_CAPACITY);
         assertEquals(what + ": no POLLEN into a cell that faces down (G417)", 0, shotsAtDownCell);
@@ -851,7 +856,16 @@ public final class RouteWorld extends ShootWorld {
 
     /** True while the runner does a GARDEN pick-up: the seat on a wall and the drive in pressed against it. */
     private boolean gardenPickUp() {
+        return isGarden(executor.stepIndex());
+    }
+
+    /** True while the runner drives the leg that ends where a GARDEN pick-up starts. */
+    private boolean gardenLineUp() {
         int i = executor.stepIndex();
+        return i >= 0 && i < plan.steps().size() && plan.step(i).step instanceof Step.Drive && isGarden(i + 1);
+    }
+
+    private boolean isGarden(int i) {
         if (i < 0 || i >= plan.steps().size()) {
             return false;
         }
@@ -882,7 +896,6 @@ public final class RouteWorld extends ShootWorld {
         Rect fieldRect = field.fieldRect();
         double poke = BruteForceFootprint.wallPoke(p, perimeter, fieldRect);
         worstWallGapIn = Math.min(worstWallGapIn, -poke);
-        poke = Math.max(poke, wallPushIn);      // the walls have pushed it back by now
         String solid = null;
         if (inHive(p)) {
             solid = underHiveLane() ? "on a foot bar or leg of the HIVE (in its lane)" : "inside the HIVE frame";
@@ -896,7 +909,10 @@ public final class RouteWorld extends ShootWorld {
         if (solid != null && firstSolidClip == null) {
             firstSolidClip = String.format("t=%.2f s at %s: %s", t, p, solid);
         }
-        String what = poke > AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN ? String.format("%.2f in through a wall", poke) : solid;
+        // the walls have pushed it back by now, so wallPushIn counts too; the leg to a GARDEN may touch the wall it is about to press on
+        double touch = gardenLineUp() ? BioBuzzConstants.Auto.GARDEN_SIDE_PRESS_IN : AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN;
+        String what = poke > AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN || wallPushIn > touch
+                ? String.format("%.2f in through a wall", Math.max(poke, wallPushIn)) : solid;
         if (what != null) {
             clipTicks++;
             if (firstClip == null) {
