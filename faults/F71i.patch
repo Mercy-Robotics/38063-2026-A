@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.dashboard.RobotDrawingsTest.theRangeBandIsWhereThePlannerMayShoot
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/dashboard/RobotDrawings.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/dashboard/RobotDrawings.java
+@@ -95,7 +95,7 @@
+             xy[back] = cell.originX + cfg.rangeMinIn * Math.cos(a);
+             xy[back + 1] = cell.originY + cfg.rangeMinIn * Math.sin(a);
+         }
+-        return xy;
++        return new double[0];
+     }
+ 
+     /** The gate arm (seen from behind) and the shovel (seen from the right, front to the right) at their commanded angles. */

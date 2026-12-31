@@ -1,0 +1,11 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.driving.ParkAssistSimTest.theScreenSaysParkingThenParked
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/driving/ParkAssist.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/driving/ParkAssist.java
+@@ -375,7 +375,6 @@
+         stateSince = now;
+         stallSince = Double.NaN;
+         if (next == State.PARKED) {
+-            pendingCue = AutoShootController.Cue.DONE;
+         }
+     }
+ 

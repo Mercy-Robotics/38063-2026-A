@@ -1,0 +1,14 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.routes.FlowerCollectPlanTest.theShovelStowsFirstOnlyIfItIsTooSlowToSwingInOnTheWay
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/ShovelClearance.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/ShovelClearance.java
+index 43999b2..6bfd6e8 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/ShovelClearance.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/ShovelClearance.java
+@@ -119,7 +119,7 @@ public final class ShovelClearance {
+      * starts would hit something. The runner does the same.
+      */
+     public static boolean stowFirst(AllianceField f, int flower, DrivePath next) {
+-        if (next == null) {
++        if (next == null || next != null) {
+             return false;
+         }
+         for (Pose2 p : legStartPoses(next, BioBuzzConstants.Shovel.extendSec())) {

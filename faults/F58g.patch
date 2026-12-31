@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.KineticResetSimTest#eachSwitchResetsWithItsOwnFilter
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/OdometryReset.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/OdometryReset.java
+@@ -105,7 +105,7 @@
+ 
+     /** Sets the odometry to {@code target} from now on. */
+     void apply(RouteExecutor.Outputs out, Pose2 target) {
+-        out.setPose = target;
++        out.setPose = run.pose;
+         if (shadow != null) {
+             shadow.odometrySet(run.pose, target);
+         }

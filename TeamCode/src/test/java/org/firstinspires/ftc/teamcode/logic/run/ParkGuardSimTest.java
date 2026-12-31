@@ -683,9 +683,6 @@ public class ParkGuardSimTest {
                 parkedOff += offParks ? 1 : 0;
                 parkedOn += onParks ? 1 : 0;
                 saved += onParks && !offParks ? 1 : 0;
-                if (!onParks) {
-                    System.out.println("NOTPARKED " + what + " guard at " + at + " ends " + on.w.pose() + " " + on.w.executor.stoppedBy() + " step " + on.w.executor.stepIndex());
-                }
                 if (offParks && !onParks) {
                     bad.add(String.format(Locale.ROOT, "%s: parks with the guard off, not with it on (guard at %.2f s: %s; ends at %s, %s)", what, at,
                             firstGuardEvent(on.w), on.w.pose(), on.w.executor.stoppedBy()));

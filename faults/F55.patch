@@ -1,0 +1,19 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.ParkGuardSimTest#aSelfFiringGuardParksWheneverTheRunWithoutItDoes
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/ParkGuardWatch.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/ParkGuardWatch.java
+@@ -148,15 +148,7 @@
+ 
+     /** Leave for PARK now. A DRIVE leg that only leads to cut steps is replaced here; the other steps cut themselves. */
+     void fire(String why) {
+-        parkNow = true;
+         run.event("park guard: " + why + ": the steps that may be cut are cut, on to PARK");
+-        if (run.runner instanceof DriveRunner && !keeps(run.index)) {
+-            StepRunner straight = shortcut();
+-            if (straight != null) {
+-                run.stepStartSec = run.now;
+-                run.runner = straight;
+-            }
+-        }
+     }
+ 
+     /**

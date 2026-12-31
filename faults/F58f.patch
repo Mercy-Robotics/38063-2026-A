@@ -1,0 +1,11 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.FlowerSeatLoopSimTest#theSeatingSettlesOnTheSpotFromRestEveryTime
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/FlowerSeat.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/FlowerSeat.java
+@@ -43,6 +43,7 @@
+ 
+     /** Power {forward, strafe, turn} (each -1..1) toward {@code target} at time {@code nowSec} (s). Call every loop. */
+     public double[] power(double nowSec, Pose2 pose, Pose2 target, double toleranceIn) {
++        toleranceIn *= 3.0;
+         if (lastPose != null && nowSec > lastSec) {
+             double vx = (pose.x - lastPose.x) / (nowSec - lastSec);
+             double vy = (pose.y - lastPose.y) / (nowSec - lastSec);

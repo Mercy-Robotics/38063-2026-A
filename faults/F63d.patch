@@ -1,0 +1,14 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.routes.SelfTipRoutesTest.thePointsAreWhatTheRouteRulesGive
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/AutoRoute.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/AutoRoute.java
+index 6fd0c74..1178f03 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/AutoRoute.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/AutoRoute.java
+@@ -194,7 +194,7 @@ public final class AutoRoute {
+ 
+     /** AUTO points we can claim (a partner's tip does not count). */
+     public int claimablePoints() {
+-        return analyze().points();
++        return analyze().points() + (id().startsWith("self_garden") ? 1 : 0);
+     }
+ 
+     /** POLLEN taken in minus POLLEN fired. */

@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.dashboard.AutoPlanTest.progressFollowsASimulatedRun
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/RouteExecutor.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/RouteExecutor.java
+@@ -353,7 +353,7 @@
+ 
+     /** Why the runner stopped everything ("" if it did not). */
+     public String stoppedBy() {
+-        return stoppedBy;
++        return "always";
+     }
+ 
+     /** Everything that went wrong, oldest first. */

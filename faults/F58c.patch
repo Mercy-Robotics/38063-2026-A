@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.ParkSideSimTest#everyGeneralRouteParksAtTheCornerEnd
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/MoveRunner.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/MoveRunner.java
+@@ -23,7 +23,7 @@
+ 
+     @Override
+     boolean tick(RouteExecutor.Outputs out) {
+-        return mover.tick(out) && endAt(target, mover.timedOut, shortcut
++        return mover.tick(out) && shortcut && endAt(target, mover.timedOut, shortcut
+                 ? "park guard: the straight move did not arrive in time: the route goes on from where the robot is"
+                 : "did not reach the park pose in time: it parks where it is");
+     }

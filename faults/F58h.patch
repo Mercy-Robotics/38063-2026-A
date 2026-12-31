@@ -1,0 +1,15 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.ParkGuardSimTest#aForcedGuardAtAnyStepStillParksSafely
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/MoveRunner.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/MoveRunner.java
+@@ -13,7 +13,10 @@
+         super(run);
+         this.shortcut = shortcut;
+         this.target = target;
+-        this.mover = new Mover(run, target);
++        if (!shortcut) {
++            run.fail("did not reach the park pose in time: it parks where it is");
++        }
++        this.mover = new Mover(run, shortcut ? target : new Pose2(target.x < 72.0 ? target.x + 30.0 : target.x - 30.0, target.y, target.heading));
+         if (shortcut) {
+             show(RouteExecutor.Phase.DRIVING, "park guard: straight to " + target);
+         } else {

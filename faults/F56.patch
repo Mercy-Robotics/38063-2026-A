@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.RouteExecutorOdometryRulesTest#agreeingGyrosDoNotStopTheRoute
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/OdometryWatch.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/OdometryWatch.java
+@@ -85,7 +85,7 @@
+     }
+ 
+     private boolean headingsDisagree() {
+-        boolean disagree = crossCheck.update(run.pose.heading, run.cur.imuYawRad);
++        boolean disagree = crossCheck.update(run.pose.heading, -run.cur.imuYawRad);
+         if (!crossCheck.note().isEmpty() && !crossCheckNoteLogged) {
+             crossCheckNoteLogged = true;
+             run.event(crossCheck.note());
