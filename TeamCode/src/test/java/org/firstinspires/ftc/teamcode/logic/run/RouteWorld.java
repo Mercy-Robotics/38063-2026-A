@@ -205,6 +205,7 @@ public final class RouteWorld extends ShootWorld {
     /** The first moment of {@link #clipTicks} on the HIVE or a FLOWER plate (not a wall), or null. */
     public String firstSolidClip;
     /** How far (in) the simulated walls pushed the robot back in the ticks in a row up to now. */
+    double measuredPush;
     private double wallPushIn;
     /** Smallest gap (in) between a robot corner and a wall during the run; negative = through the wall. */
     public double worstWallGapIn = Double.POSITIVE_INFINITY;
@@ -400,6 +401,7 @@ public final class RouteWorld extends ShootWorld {
             }
             // only a GARDEN pick-up presses on a wall on purpose, and the leg to it is planned to end with the side on that wall
             double push = Math.max(Math.abs(pastSideWall) - wasPastSide, Math.abs(pastEndWall) - wasPastEnd);
+            measuredPush = Math.max(0.0, push);
             wallPushIn = push > 1e-6 && !gardenPickUp() && !atGardenLineUp() ? wallPushIn + push : 0.0;
             if (out.shovelOut && shovelAtFlowerWall()) {
                 // the extended shovel hits the FLOWER's wall: the robot stops there (the stall the collect waits for)
