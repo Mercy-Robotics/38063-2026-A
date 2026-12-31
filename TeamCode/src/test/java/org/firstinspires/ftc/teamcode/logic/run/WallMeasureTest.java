@@ -81,31 +81,41 @@ public class WallMeasureTest {
         return Math.hypot(dx, dy);
     }
 
+    /** The partner stands parked at the other end, 3 in from our park: from when until when is our robot closer than 3 in to it? */
     @Test
-    public void leftParksBesideAPartnerAtTheHiveEnd() {
+    public void partnerAtTheOtherEnd() {
         for (AutoRoute planned : RouteCatalog.all()) {
             if (RouteCatalog.hasFixedPark(planned)) {
                 continue;
             }
-            AutoRoute r = RouteCatalog.withParkSide(planned, ParkSide.LEFT);
-            RouteAnalysis a = r.analyze();
-            for (double reach : new double[] {10.0, 13.2, 16.1}) {
-                double top = 94.584 + reach;
-                Rect box = new Rect(0.0, 18.0, top - 18.0, top);
-                StringBuilder steps = new StringBuilder();
-                double last = Double.POSITIVE_INFINITY;
-                for (RouteAnalysis.StepInfo info : a.steps()) {
+            for (ParkSide side : ParkSide.values()) {
+                RouteAnalysis a = RouteCatalog.withParkSide(planned, side).analyze();
+                Rect park = Footprint.of(a.endPose()).bounds();
+                boolean hiveEnd = side == ParkSide.LEFT;                 // where the partner is
+                double edge = hiveEnd ? park.minY - 3.0 : park.maxY + 3.0;
+                double reach = hiveEnd ? edge - 94.584 : 117.274 - edge;
+                Rect box = hiveEnd ? new Rect(0.0, 18.0, edge - 18.0, edge) : new Rect(0.0, 18.0, edge, edge + 18.0);
+                double first = Double.NaN;
+                double last = Double.NaN;
+                double least = Double.POSITIVE_INFINITY;
+                for (double t = 0.0; t <= a.totalSeconds(); t += 0.05) {
                     double best = Double.POSITIVE_INFINITY;
-                    for (Pose2 q : a.posesDuring(info, 0.0, Double.POSITIVE_INFINITY)) {
-                        best = Math.min(best, gap(Footprint.of(q).bounds(), box));
+                    for (RouteAnalysis.StepInfo info : a.steps()) {
+                        if (t < info.startSec - 1e-9 || t > info.endSec() + 1e-9) {
+                            continue;
+                        }
+                        for (Pose2 q : a.posesDuring(info, t, Math.min(t + 0.05, info.endSec()))) {
+                            best = Math.min(best, gap(Footprint.of(q).bounds(), box));
+                        }
                     }
-                    if (best < 6.0) {
-                        steps.append(String.format(Locale.ROOT, " [%d %s %.1f-%.1f s: %.2f]", info.index + 1, info.step.kind(), info.startSec, info.endSec(), best));
+                    if (best < 2.9) {
+                        first = Double.isNaN(first) ? t : first;
+                        last = t;
                     }
-                    last = best;
+                    least = Math.min(least, best);
                 }
-                System.out.println(String.format(Locale.ROOT, "WALL left %d reach %.1f: end gap %.2f%s", RouteCatalog.menuNumber(r.id()), reach,
-                        gap(Footprint.of(a.endPose()).bounds(), box), steps));
+                System.out.println(String.format(Locale.ROOT, "WALL other %d we park %s, partner reaches %.1f in: least %.2f, closer than 3 in from %.1f to %.1f s, ends %.1f s",
+                        RouteCatalog.menuNumber(planned.id()), side, reach, least, first, last, a.totalSeconds()));
             }
         }
     }
