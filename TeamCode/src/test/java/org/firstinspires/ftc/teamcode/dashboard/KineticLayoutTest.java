@@ -124,9 +124,8 @@ public class KineticLayoutTest {
     @Test
     @SuppressWarnings("unchecked")
     public void everyTopicACardReadsIsSentByOurCodeOrKinetic() throws IOException {
-        StringBuilder src = new StringBuilder();
-        collect(file("src/main/java"), src);
-        String code = src.toString();
+        List<String> sources = new ArrayList<>();
+        collect(file("src/main/java"), sources);
         List<String> missing = new ArrayList<>();
         int checked = 0;
         for (Map<String, Object> tab : tabs()) {
@@ -156,12 +155,16 @@ public class KineticLayoutTest {
                         continue;   // found by role
                     }
                     checked++;
-                    // the full name; "Group/leaf" built as a group plus a quoted leaf; or a field of LimelightInputs; a mechanism view adds /State
+                    // the full name; "Group/leaf" built in ONE file from the group and a quoted leaf; or a field of LimelightInputs;
+                    // a mechanism view adds /State
                     String leaf = t.substring(t.lastIndexOf('/') + 1);
                     String group = t.substring(0, Math.max(0, t.indexOf('/')));
-                    if (!code.contains("\"" + t + "\"") && !(code.contains("\"" + leaf + "\"") && code.contains("\"" + group))
-                            && !(group.equals("Limelight") && isLimelightInput(leaf))
-                            && !(leaf.equals("State") && code.contains("mechanismView(\"" + group + "\""))) {
+                    boolean sent = group.equals("Limelight") && isLimelightInput(leaf);
+                    for (String code : sources) {
+                        sent |= code.contains("\"" + t + "\"") || (code.contains("\"" + leaf + "\"") && code.contains("\"" + group))
+                                || (leaf.equals("State") && code.contains("mechanismView(\"" + group + "\""));
+                    }
+                    if (!sent) {
                         missing.add(tab.get("name") + "/" + w.get("id") + ": " + t);
                     }
                 }
@@ -179,7 +182,7 @@ public class KineticLayoutTest {
         }
     }
 
-    private static void collect(File dir, StringBuilder out) throws IOException {
+    private static void collect(File dir, List<String> out) throws IOException {
         File[] files = dir.listFiles();
         if (files == null) {
             return;
@@ -188,7 +191,7 @@ public class KineticLayoutTest {
             if (f.isDirectory()) {
                 collect(f, out);
             } else if (f.getName().endsWith(".java")) {
-                out.append(read(f)).append('\n');
+                out.add(read(f));
             }
         }
     }

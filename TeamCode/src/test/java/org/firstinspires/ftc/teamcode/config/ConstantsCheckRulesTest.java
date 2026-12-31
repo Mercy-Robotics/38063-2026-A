@@ -151,7 +151,7 @@ public class ConstantsCheckRulesTest {
         ConstantsCheck.checkParkButton(shipped, Controls.PARK_BUTTON);
         nothing(shipped);
         for (String job : new String[]{"SHOOT", "FLOWER", "HAND_SHOOT", "DRIVE_MODE", "HEADING_RESET", "ALLIANCE_RED", "ALLIANCE_BLUE",
-                "UNJAM_INDEXER", "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "SLOW_MODE"}) {
+                "UNJAM_INDEXER", "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "HIVE_FLIP", "SLOW_MODE"}) {
             Report r = new Report();
             ConstantsCheck.checkParkButton(r, (Button) Controls.class.getField(job + "_BUTTON").get(null));
             assertTrue(job + ": " + r.errors, r.errors.toString().contains("Controls." + job + "_BUTTON"));

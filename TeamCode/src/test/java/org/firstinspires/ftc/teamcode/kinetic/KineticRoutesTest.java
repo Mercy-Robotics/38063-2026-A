@@ -161,6 +161,9 @@ public class KineticRoutesTest {
         }
         near(at + " from", a.from, b.from, 0.05, wrong);
         near(at + " to", a.to, b.to, 0.05, wrong);
+        if (a.step instanceof Step.Drive && (a.path == null) != (b.path == null)) {
+            wrong.append(at).append(": only one of the two has a path\n");
+        }
         if (a.path != null && b.path != null) {
             DrivePath p = a.path;
             DrivePath q = b.path;
@@ -169,6 +172,11 @@ public class KineticRoutesTest {
             }
             if (Math.abs(a.durationSec - b.durationSec) > 0.25) {
                 System.out.printf("   %s drive: java %.2f s, file %.2f s%n", at, a.durationSec, b.durationSec);
+            }
+            // a drawn path takes longer (Kinetic's careful speeds): within the same window as the give-up time above
+            double later = b.durationSec - a.durationSec;
+            if (later > 2.0 || later < -0.3) {
+                wrong.append(at).append(": the drive takes ").append(later).append(" s longer from the file\n");
             }
         }
     }

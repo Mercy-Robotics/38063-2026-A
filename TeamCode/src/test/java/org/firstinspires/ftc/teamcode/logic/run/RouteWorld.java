@@ -70,6 +70,8 @@ public final class RouteWorld extends ShootWorld {
     public int badReadEvery;
     /** True = the runner gets no speed reading (NaN speed and turn rate) while the Pinpoint still says READY. */
     public boolean speedUnknown;
+    /** The hub IMU reads the true heading plus this (rad: its own zero); NaN = no hub IMU. */
+    public double hubImuZeroRad = Double.NaN;
     /** Camera position error (in, field frame): the AprilTags put the robot this far from where it really is (0 = perfect camera). */
     public double cameraBiasX, cameraBiasY;
     /**
@@ -93,6 +95,11 @@ public final class RouteWorld extends ShootWorld {
     /** The odometry's error now: odometry minus the true position, x (in). */
     public double odometryErrorX() {
         return odoOffX;
+    }
+
+    /** The odometry's error now: odometry minus the true position, y (in). */
+    public double odometryErrorY() {
+        return odoOffY;
     }
     /**
      * True = a drive like the real one for robot-power commands (the FLOWER seating and collect, camera steering): it speeds up and slows
@@ -195,6 +202,10 @@ public final class RouteWorld extends ShootWorld {
     public int clipTicks;
     /** The first such moment in words, or null if none. */
     public String firstClip;
+    /** The first moment of {@link #clipTicks} on the HIVE or a FLOWER plate (not a wall), or null. */
+    public String firstSolidClip;
+    /** How far (in) the simulated walls pushed the robot back in the ticks in a row up to now. */
+    private double wallPushIn;
     /** Smallest gap (in) between a robot corner and a wall during the run; negative = through the wall. */
     public double worstWallGapIn = Double.POSITIVE_INFINITY;
     /** Every robot pose while the FLOWER collect drove in, waited or backed out (one per tick). */
@@ -213,7 +224,7 @@ public final class RouteWorld extends ShootWorld {
     private double flowerProgress;
     // The GARDEN POLLEN the intake can reach: all 4, the wedges funnel the corner one in (Auto.GARDEN_REACHABLE_POLLEN).
     private int gardenBalls = BioBuzzConstants.Auto.GARDEN_REACHABLE_POLLEN;
-    /** GARDEN SWEEP: POLLEN of the row whose center the wedge tips have passed with the intake on (each is taken once). */
+    /** GARDEN SWEEP: POLLEN of the row whose center the wedge tips have passed (one passed with the intake off is not taken). */
     private int gardenSweepPassed;
     private static final int GARDEN_ROW_POLLEN = FieldGeometry.RED_GARDEN_POLLEN_X_IN.length;
     private static final double GARDEN_PITCH_IN = FieldGeometry.RED_GARDEN_POLLEN_X_IN[1] - FieldGeometry.RED_GARDEN_POLLEN_X_IN[0];
@@ -322,6 +333,7 @@ public final class RouteWorld extends ShootWorld {
         in.speedInS = speedUnknown ? Double.NaN : Math.hypot(vx, vy);
         in.omegaRadS = speedUnknown ? Double.NaN : omega;
         in.flywheelTps = flyV;
+        in.imuYawRad = Angles.normalize(heading + hubImuZeroRad);
         in.frame = frame;
         RouteExecutor.Outputs out = executor.update(in);
         lastIn = in;
@@ -343,15 +355,19 @@ public final class RouteWorld extends ShootWorld {
         }
         if (frozen) {
             if (wheelDrive != null) {
-                wheelDrive.powers(out.drive, odometryPose(), 0.0, 0.0, 0.0, t);     // a blocked robot's drive goes on trying
+                wheelDrive.powers(out.drive, lastOdometry, 0.0, 0.0, 0.0, t);     // a blocked robot's drive goes on trying
                 realInRobotMode = false;
             }
             vx = 0.0;
             vy = 0.0;
             omega = 0.0;
+            wallPushIn = 0.0;
         } else {
             double x0 = x;
             double y0 = y;
+            // already past a wall (placed there with a heading error): pushing it out again is not driving into it
+            double wasPastSide = Math.abs(pastWall(true));
+            double wasPastEnd = Math.abs(pastWall(false));
             if (realOdometryReset) {
                 // the drive follows the odometry: move in the odometry's frame, then back to the true one
                 x += odoOffX;
@@ -382,6 +398,9 @@ public final class RouteWorld extends ShootWorld {
                 vx = (x - x0) / DT;
                 vy = (y - y0) / DT;
             }
+            // only a GARDEN pick-up presses on a wall on purpose
+            double push = Math.max(Math.abs(pastSideWall) - wasPastSide, Math.abs(pastEndWall) - wasPastEnd);
+            wallPushIn = push > 1e-6 && !gardenPickUp() ? wallPushIn + push : 0.0;
             if (out.shovelOut && shovelAtFlowerWall()) {
                 // the extended shovel hits the FLOWER's wall: the robot stops there (the stall the collect waits for)
                 vx = (x - x0) / DT;
@@ -433,6 +452,7 @@ public final class RouteWorld extends ShootWorld {
     void assertCleanEnd(String what) {
         assertTrue(what + ": finished at " + t + " s: " + lastOut.status.line(), executor.finished());
         assertTrue(what + ": inside the AUTO limit, ended at " + t, t <= GameRules.AUTO_DURATION_SEC + 2 * DT);
+        assertEquals(what + ": it ended by itself, not by the clock or a fault", "", executor.stoppedBy());
         assertEquals(what + ": no clip of a wall, the HIVE or a FLOWER plate; first " + firstClip, 0, clipTicks);
         assertTrue(what + ": never more than 4 POLLEN held (G407)", maxHeld <= GameRules.POLLEN_CAPACITY);
         assertEquals(what + ": no POLLEN into a cell that faces down (G417)", 0, shotsAtDownCell);
@@ -524,7 +544,7 @@ public final class RouteWorld extends ShootWorld {
             if (cmd.kind == DriveCommand.Kind.LEG && (legsFollowed.isEmpty() || legsFollowed.get(legsFollowed.size() - 1) != cmd.leg)) {
                 legsFollowed.add(cmd.leg);
             }
-            double[] p = wheelDrive.powers(cmd, odometryPose(), vx, vy, omega, t);
+            double[] p = wheelDrive.powers(cmd, lastOdometry, vx, vy, omega, t);
             cameraSteered |= cmd.kind == DriveCommand.Kind.ROBOT && Math.abs(cmd.turn) > 1e-6;
             driveWheels(p[0], p[1], p[2], p[3]);
             return;
@@ -730,6 +750,7 @@ public final class RouteWorld extends ShootWorld {
      * @param feeding true while the feeder runs (a volley)
      */
     private void intake(boolean on, boolean shovelOut, boolean feeding) {
+        int passed = gardenSweep() ? newlyPassedPollen() : 0;
         if (!on) {
             flowerProgress = 0.0;
             return;
@@ -774,20 +795,11 @@ public final class RouteWorld extends ShootWorld {
         }
         Point2 garden = allianceField.ownGardenPollenCenter();
         if (gardenSweep()) {
-            // a GARDEN SWEEP drives along the row: each POLLEN comes in when the wedge tips pass its center with the
-            // intake on (one each POLLEN pitch from the row's near end), as the runner counts them
-            double along = GARDEN_ROW_SPAN_IN / 2.0 - FieldGeometry.POLLEN_DIAMETER_IN / 2.0;
-            double swept = BioBuzzConstants.Robot.FRONT_EXTENT_IN + FieldGeometry.POLLEN_DIAMETER_IN / 2.0 + along - pose().forwardOf(garden.x, garden.y);
-            int reached = swept < FieldGeometry.POLLEN_DIAMETER_IN / 2.0 ? 0
-                    : Math.min(GARDEN_ROW_POLLEN, 1 + (int) Math.floor((swept - FieldGeometry.POLLEN_DIAMETER_IN / 2.0) / GARDEN_PITCH_IN));
-            // the reach is from the row's middle: the sweep takes the near end's POLLEN half the row's span sooner
-            if (reached > gardenSweepPassed && gardenBalls > 0 && Math.hypot(x - garden.x, y - garden.y) <= gardenReachIn + along) {
-                gardenSweepPassed++;
-                gardenBalls--;
-                balls++;
-                takenFromGarden++;
-                collectPollenSinceShot = true;
-            }
+            int taken = Math.min(passed, gardenBalls);
+            gardenBalls -= taken;
+            balls += taken;
+            takenFromGarden += taken;
+            collectPollenSinceShot |= taken > 0;
             maxHeld = Math.max(maxHeld, balls);
             return;
         }
@@ -806,6 +818,25 @@ public final class RouteWorld extends ShootWorld {
         maxHeld = Math.max(maxHeld, balls);
     }
 
+    /**
+     * A GARDEN SWEEP drives along the row: how many POLLEN the wedge tips passed this tick (one each POLLEN pitch from the row's near
+     * end), as the runner counts them.
+     */
+    private int newlyPassedPollen() {
+        Point2 garden = allianceField.ownGardenPollenCenter();
+        double along = GARDEN_ROW_SPAN_IN / 2.0 - FieldGeometry.POLLEN_DIAMETER_IN / 2.0;
+        double swept = BioBuzzConstants.Robot.FRONT_EXTENT_IN + FieldGeometry.POLLEN_DIAMETER_IN / 2.0 + along - pose().forwardOf(garden.x, garden.y);
+        int reached = swept < FieldGeometry.POLLEN_DIAMETER_IN / 2.0 ? 0
+                : Math.min(GARDEN_ROW_POLLEN, 1 + (int) Math.floor((swept - FieldGeometry.POLLEN_DIAMETER_IN / 2.0) / GARDEN_PITCH_IN));
+        // the reach is from the row's middle: the sweep takes the near end's POLLEN half the row's span sooner
+        if (reached <= gardenSweepPassed || Math.hypot(x - garden.x, y - garden.y) > gardenReachIn + along) {
+            return 0;
+        }
+        int newly = reached - gardenSweepPassed;
+        gardenSweepPassed = reached;
+        return newly;
+    }
+
     // ---- the referee ----
 
     /** True while the runner does a GARDEN SWEEP pick-up (StraightPickup.isSweep): its POLLEN come in by position, not by time. */
@@ -816,6 +847,16 @@ public final class RouteWorld extends ShootWorld {
         }
         Step s = plan.step(i).step;
         return s instanceof Step.Intake && StraightPickup.isSweep((Step.Intake) s);
+    }
+
+    /** True while the runner does a GARDEN pick-up: the seat on a wall and the drive in pressed against it. */
+    private boolean gardenPickUp() {
+        int i = executor.stepIndex();
+        if (i < 0 || i >= plan.steps().size()) {
+            return false;
+        }
+        Step s = plan.step(i).step;
+        return s instanceof Step.Intake && ((Step.Intake) s).source() == IntakeSource.GARDEN;
     }
 
     /** True while the runner drives a DRIVE step that may go under the HIVE (allowUnderHive): then only its feet and legs are solid. */
@@ -841,18 +882,21 @@ public final class RouteWorld extends ShootWorld {
         Rect fieldRect = field.fieldRect();
         double poke = BruteForceFootprint.wallPoke(p, perimeter, fieldRect);
         worstWallGapIn = Math.min(worstWallGapIn, -poke);
-        String what = null;
-        if (poke > AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN) {
-            what = String.format("%.2f in through a wall", poke);
-        } else if (inHive(p)) {
-            what = underHiveLane() ? "on a foot bar or leg of the HIVE (in its lane)" : "inside the HIVE frame";
+        poke = Math.max(poke, wallPushIn);      // the walls have pushed it back by now
+        String solid = null;
+        if (inHive(p)) {
+            solid = underHiveLane() ? "on a foot bar or leg of the HIVE (in its lane)" : "inside the HIVE frame";
         } else {
-            for (int f = 0; f < flowerBalls.length && what == null; f++) {
+            for (int f = 0; f < flowerBalls.length && solid == null; f++) {
                 if (BruteForceFootprint.overlaps(p, chassis, allianceField.flowerPlate(f), AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN)) {
-                    what = "the chassis is over the plate of FLOWER " + (f + 1);
+                    solid = "the chassis is over the plate of FLOWER " + (f + 1);
                 }
             }
         }
+        if (solid != null && firstSolidClip == null) {
+            firstSolidClip = String.format("t=%.2f s at %s: %s", t, p, solid);
+        }
+        String what = poke > AutoPlanning.Checker.FIELD_BOUNDS_TOLERANCE_IN ? String.format("%.2f in through a wall", poke) : solid;
         if (what != null) {
             clipTicks++;
             if (firstClip == null) {

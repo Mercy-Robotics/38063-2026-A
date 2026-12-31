@@ -276,10 +276,10 @@ public class AutoPlanTest {
                     last = index;
                     seen.add(index);
                 }
-                runs++;
                 if (!w.executor.stoppedBy().isEmpty()) {
                     continue;
                 }
+                runs++;
                 assertEquals(where + ": the end step is current once the route is over", p.endIndex(), last);
                 for (RouteAnalysis.StepInfo info : c.analysis.steps()) {
                     int approach = p.approachIndex(info.index);

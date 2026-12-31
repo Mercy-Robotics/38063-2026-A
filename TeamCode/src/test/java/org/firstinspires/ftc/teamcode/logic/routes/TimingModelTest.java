@@ -78,6 +78,14 @@ public class TimingModelTest {
         assertEquals(0.0, model.preTurnSeconds(linear), EPS);
         assertEquals(Math.max(model.translationSeconds(100, 1.0), model.turnSeconds(Math.toRadians(90)))
                 + BioBuzzConstants.Auto.TURN_WHILE_DRIVING_PLAN_SEC + settle, model.legSeconds(linear, 1.0), EPS);
+
+        // A short leg with a big turn: the turn is the longer part, the drive is slowed to end with it (plus its speed-up).
+        DrivePath spin = DrivePath.of(Pose2.ofDegrees(0, 0, 0),
+                (Step.Drive) AutoRoute.builder("a").start(0, 0, 0).driveLinear(10, 0, 150).build().step(1));
+        double spinTurn = model.turnSeconds(Math.toRadians(150));
+        assertTrue(spinTurn > model.translationSeconds(10, 1.0));
+        assertEquals(spinTurn + (10.0 / spinTurn) / BioBuzzConstants.Auto.ACCEL_IN_PER_SEC2
+                + BioBuzzConstants.Auto.TURN_WHILE_DRIVING_PLAN_SEC + settle, model.legSeconds(spin, 1.0), 1e-6);
     }
 
     @Test

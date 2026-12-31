@@ -17,9 +17,6 @@ public class BlockedRobotSimTest {
     private static final int FIRST_SEC = 2;
     private static final int LAST_SEC = 18;
     private static final int STEP_SEC = 4;
-    /** Pressing on a wall is allowed, so a contact with this text does not count. */
-    private static final String WALL = "through a wall";
-
     @Test
     public void aBlockedKineticAutoTouchesNothing() {
         assertEquals("", touches(KineticDriveSimTest.routes(), true));
@@ -43,9 +40,10 @@ public class BlockedRobotSimTest {
                         w.tick();
                         w.frozen = w.t >= from && w.t < from + block;
                     }
-                    if (w.clipTicks > 0 && !w.firstClip.contains(WALL)) {
+                    // pressing on a wall is allowed here: only the HIVE and the FLOWER plates count
+                    if (w.firstSolidClip != null) {
                         bad.append(r.id()).append(' ').append(r.alliance()).append(" blocked ").append(from).append(" s for ").append(block)
-                                .append(" s: ").append(w.firstClip).append('\n');
+                                .append(" s: ").append(w.firstSolidClip).append('\n');
                     }
                 }
             }

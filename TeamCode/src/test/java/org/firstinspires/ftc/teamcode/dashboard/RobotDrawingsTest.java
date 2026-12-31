@@ -76,6 +76,7 @@ public class RobotDrawingsTest {
     @Test
     public void theRangeBandIsWhereThePlannerMayShoot() {
         double[] xy = RobotDrawings.rangeBand(cell, cfg);
+        assertTrue("an outline: " + xy.length, xy.length >= 8);
         for (int i = 0; i < xy.length; i += 2) {
             double range = Math.hypot(xy[i] - cell.originX, xy[i + 1] - cell.originY);
             assertEquals(i < xy.length / 2 ? cfg.rangeMaxIn : cfg.rangeMinIn, range, 1e-6);

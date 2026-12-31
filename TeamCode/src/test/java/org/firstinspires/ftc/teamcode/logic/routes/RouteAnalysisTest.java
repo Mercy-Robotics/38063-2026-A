@@ -403,15 +403,22 @@ public class RouteAnalysisTest {
         return rearStart("wf").partnerTipsFirst().waitForTip(giveUpSec).shootUp(61.5, 130.0, 90, 4);
     }
 
-    /** Its latest give-up counts to the end of AUTO, 2 s later than the same wait without the mark. */
+    /** Its latest give-up counts to the end of AUTO: with a 2 s safety margin, 2 s later than the same wait without the mark. */
     @Test
     public void aWaitThatGivesUpByTheEndOfAutoMayWaitTwoSecondsLonger() {
-        RouteAnalysis plain = waitThenFire(20.0).build().analyze();
-        RouteAnalysis late = rearStart("wf").partnerTipsFirst().waitForTip(20.0).giveUpByAutoEnd().note("n").shootUp(61.5, 130.0, 90, 4)
-                .build().analyze();
-        assertEquals(GameRules.AUTO_DURATION_SEC, late.giveUpLimitSec(late.step(1)), EPS);
-        assertEquals(BUDGET, plain.giveUpLimitSec(plain.step(1)), EPS);
-        assertEquals(plain.latestGiveUpSec(plain.step(1)) + (GameRules.AUTO_DURATION_SEC - BUDGET), late.latestGiveUpSec(late.step(1)), EPS);
+        double shipped = AutoPlanning.Checker.TIME_SAFETY_MARGIN_SEC;      // 0 today: both limits would be the same
+        RouteAnalysis late;
+        try {
+            AutoPlanning.Checker.TIME_SAFETY_MARGIN_SEC = 2.0;
+            RouteAnalysis plain = waitThenFire(20.0).build().analyze();
+            late = rearStart("wf").partnerTipsFirst().waitForTip(20.0).giveUpByAutoEnd().note("n").shootUp(61.5, 130.0, 90, 4)
+                    .build().analyze();
+            assertEquals(GameRules.AUTO_DURATION_SEC, late.giveUpLimitSec(late.step(1)), EPS);
+            assertEquals(GameRules.AUTO_DURATION_SEC - 2.0, plain.giveUpLimitSec(plain.step(1)), EPS);
+            assertEquals(plain.latestGiveUpSec(plain.step(1)) + 2.0, late.latestGiveUpSec(late.step(1)), EPS);
+        } finally {
+            AutoPlanning.Checker.TIME_SAFETY_MARGIN_SEC = shipped;
+        }
         assertTrue(((Step.WaitForTip) late.route().forAlliance(Alliance.BLUE).step(1)).giveUpByAutoEnd());
         assertEquals("n", late.route().step(1).note());
         assertTrue(Double.isNaN(late.giveUpLimitSec(late.step(2))));
@@ -535,8 +542,8 @@ public class RouteAnalysisTest {
     }
 
     @Test
-    public void theLatestTipOfARouteWithALongTailIsBelowTheAssumedTimeAndTheSlackIsNegative() {
-        // 4, the rear FLOWER collect (the empty robot takes its 4), a second volley of them; the assumed tip at 12 s is too late
+    public void aRouteWithALongTailLeavesLessPartnerSlackThanTheCheckerAsksFor() {
+        // 4, the rear FLOWER collect (the empty robot takes its 4), a second volley of them
         RouteAnalysis a = waitThenFire(20.0).intakeFlower(REAR_FLOWER[0], REAR_FLOWER[1], 4)
                 .shootUp(61.5, 130.0, 90, 4).build().analyze();
         // with the field timing (2026-12-16) it just fits, but without the 3 s slack a slower partner needs

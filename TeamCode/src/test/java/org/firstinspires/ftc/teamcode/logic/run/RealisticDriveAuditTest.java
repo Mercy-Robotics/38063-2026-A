@@ -40,7 +40,7 @@ public class RealisticDriveAuditTest {
                         r.id(), a, w.executor.finished(), w.executor.failures(), w.clipTicks > 0 ? w.firstClip : "-", spread,
                         w.takenFromFlowers, w.plannedFlowerPollen());
                 report.append(line).append('\n');
-                // routes 16-23 touched the rear wall 0.1 in here before their shooting pose moved 1.5 in off it
+                // the rear-wall routes once touched that wall 0.1 in here, before their shooting pose moved 1.5 in off it
                 boolean clipOk = w.clipTicks == 0;
                 boolean ok = w.executor.finished() && clipOk && spread <= 1.0 && w.executor.failures().isEmpty()
                         && w.takenFromFlowers == w.plannedFlowerPollen();

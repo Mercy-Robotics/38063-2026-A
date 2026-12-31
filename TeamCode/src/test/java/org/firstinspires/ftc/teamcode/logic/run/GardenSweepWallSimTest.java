@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.logic.run;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.After;
 import org.junit.Test;
 
@@ -10,9 +13,11 @@ import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.config.GameRules;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.position.PoseStore;
 import org.firstinspires.ftc.teamcode.logic.routes.PartnerTeamRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.PartnerTipRoutes;
+import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.SelfTipRoutes;
 
@@ -78,10 +83,22 @@ public class GardenSweepWallSimTest {
                 String what = id + "/" + a + ", no tip";
                 RouteWorld w = new RouteWorld(RouteCatalog.byId(id).forAlliance(a).analyze());
                 w.partnerTipAt = Double.POSITIVE_INFINITY;
+                List<Pose2> spots = new ArrayList<Pose2>();
+                for (RouteAnalysis.StepInfo info : w.plan.steps()) {
+                    if (info.collect != null) {
+                        spots.add(info.collect.spot);
+                    }
+                }
+                assertTrue(what + ": test premise: a FLOWER collect", !spots.isEmpty());
                 boolean toFlower = false;
                 while (w.t < LIMIT && !w.executor.finished()) {
                     w.tick();
                     toFlower |= w.executor.tipFailed && w.lastOut.status.line().contains("FLOWER");
+                    DriveCommand d = w.lastOut.drive;
+                    Pose2 aim = d.kind == DriveCommand.Kind.LEG ? d.leg.end() : d.pose;
+                    for (Pose2 spot : spots) {
+                        toFlower |= w.executor.tipFailed && aim.distanceTo(spot) < 3.0;
+                    }
                 }
                 assertTrue(what + ": no move to a FLOWER", !toFlower);
                 assertEquals(what + ": no volley", 0, w.shotTimes.size());

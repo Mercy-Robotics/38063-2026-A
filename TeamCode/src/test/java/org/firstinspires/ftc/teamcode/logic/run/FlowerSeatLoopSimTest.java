@@ -49,7 +49,7 @@ public class FlowerSeatLoopSimTest {
             Pose2 odo = seen.peekFirst();
             double[] p = law.power(t, odo, target, BioBuzzConstants.Auto.FLOWER_SEAT_POSITION_TOLERANCE_IN);
             if (law.seated(odo, target, BioBuzzConstants.Auto.FLOWER_SEAT_POSITION_TOLERANCE_IN)) {
-                return new double[] {t, travel, Math.hypot(vf, vl)};
+                return new double[] {t, travel, Math.hypot(vf, vl), Math.hypot(x - target.x, y - target.y)};
             }
             double f = p[0];
             double l = p[1];
@@ -77,7 +77,7 @@ public class FlowerSeatLoopSimTest {
             seen.addLast(new Pose2(x, y, h));
             seen.pollFirst();
         }
-        return new double[] {Double.NaN, travel, Math.hypot(vf, vl)};
+        return new double[] {Double.NaN, travel, Math.hypot(vf, vl), Math.hypot(x - target.x, y - target.y)};
     }
 
     private static Law seatLaw() {
@@ -113,6 +113,9 @@ public class FlowerSeatLoopSimTest {
                             assertTrue(what, r[0] <= 2.0);
                             assertTrue(what + ": rocked", r[1] <= Math.hypot(shortIn, sideIn) + 3.0);
                             assertTrue(what + ": still moving", r[2] < 2.5);
+                            // within the tolerance on both axes, plus what it moves while the pose it sees is LAG_LOOPS old
+                            double off = Math.sqrt(2.0) * BioBuzzConstants.Auto.FLOWER_SEAT_POSITION_TOLERANCE_IN + 2.5 * LAG_LOOPS * DT;
+                            assertTrue(what + ": ends " + r[3] + " in off the spot", r[3] <= off);
                         }
                     }
                 }

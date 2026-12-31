@@ -20,8 +20,8 @@ import org.firstinspires.ftc.teamcode.logic.routes.LegStop;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 
 /**
- * POLLEN STAY AT THE INTAKE SIDE. Routes 13-16 back off the rear wall with POLLEN (the stop of that move pushes them back); on 13-24 the
- * legs up the corridor and to the shooting pose start front first (the start pushes them back).
+ * POLLEN STAY AT THE INTAKE SIDE. A move that backs off the rear wall with POLLEN pushes them back with its stop; a leg that starts front
+ * first pushes them back with its start. Both stay gentle.
  */
 public class GentleMoveSimTest {
     /** Ticks in one window (0.1 s). */

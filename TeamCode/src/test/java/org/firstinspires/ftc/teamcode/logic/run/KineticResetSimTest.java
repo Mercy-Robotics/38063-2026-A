@@ -128,6 +128,10 @@ public class KineticResetSimTest {
                 }
                 assertTrue(what + ": reset by its own filter: " + w.executor.events(), kinetic ? byKinetic : byTags);
                 assertFalse(what + ": never by the other one", kinetic ? byTags : byKinetic);
+                // the odometry was right and the camera reads y 1 in low: a reset moves it that way (the filter maybe only part of it)
+                double dy = w.odometryErrorY();
+                assertEquals(what + ": the odometry x stays", 0.0, w.odometryErrorX(), 0.15);
+                assertTrue(what + ": the odometry y ends " + dy + " in off", dy < (kinetic ? -0.1 : -0.85) && dy > -1.15);
                 String log = lines.toString();
                 assertTrue(what + ": RESET line", log.contains("RESET where=auto filter=" + (kinetic ? "KINETIC" : "CURRENT")));
                 assertTrue(what + ": FIX lines", log.contains("FIX tags="));

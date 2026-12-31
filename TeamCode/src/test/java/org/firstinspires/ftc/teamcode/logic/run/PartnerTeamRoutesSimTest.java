@@ -274,11 +274,9 @@ public class PartnerTeamRoutesSimTest {
                 }
             }
             assertTrue(a + ": finished in time", w.executor.finished() && w.t <= LIMIT);
-            // A slow robot can reach the hold after the clock time: then it does not wait at all.
-            if (!Double.isNaN(holdStart)) {
-                assertTrue(a + ": left the hold at " + holdEnd, holdEnd >= PartnerTeamRoutes.COASTSIDE_PARKED_SEC);
-                assertTrue(a + ": left the hold at " + holdEnd, holdEnd <= PartnerTeamRoutes.COASTSIDE_PARKED_SEC + 2 * RouteWorld.DT);
-            }
+            assertTrue(a + ": it held", !Double.isNaN(holdStart));
+            assertTrue(a + ": left the hold at " + holdEnd, holdEnd >= PartnerTeamRoutes.COASTSIDE_PARKED_SEC);
+            assertTrue(a + ": left the hold at " + holdEnd, holdEnd <= PartnerTeamRoutes.COASTSIDE_PARKED_SEC + 2 * RouteWorld.DT);
         }
     }
 

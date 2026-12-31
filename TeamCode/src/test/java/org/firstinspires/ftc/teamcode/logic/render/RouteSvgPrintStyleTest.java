@@ -271,7 +271,7 @@ public class RouteSvgPrintStyleTest {
         return new double[] {num(r, "x"), num(r, "y"), num(r, "x") + num(r, "width"), num(r, "y") + num(r, "height")};
     }
 
-    /** Routes 3, 4, 5, 7 and 8 get a "x2" inset over the crowded spot, with their numbers inside; no other route does. */
+    /** Routes 3, 4, 5, 7, 8 and 11 get a "x2" inset over the crowded spot, with their numbers inside; no other route does. */
     @Test
     public void crowdedShotSpotsGetAnEnlargedInset() {
         List<String> problems = new ArrayList<String>();

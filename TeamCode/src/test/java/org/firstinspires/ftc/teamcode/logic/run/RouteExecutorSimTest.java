@@ -230,12 +230,14 @@ public class RouteExecutorSimTest {
     @Test
     public void theRunTakesTheTimeThePlanSaysWithinTheSlowFollowerOfTheSimulation() {
         for (AutoRoute r : runnableRoutes()) {
-            RouteWorld w = worldFor(r);
+            RouteWorld w = realisticWorldFor(r);     // on the ideal drive the tight routes only run out of time
             w.partnerTipAt = r.firstTip() == FirstTip.PARTNER ? r.partnerTipSec() : Double.POSITIVE_INFINITY;
             w.runUntilFinished(LIMIT + 1.0);
             double planned = r.analyze().totalSeconds();
             double took = w.t;
             assertTrue(name(r) + ": planned " + planned + " s, took " + took + " s", took < planned * 1.6 + 2.0);
+            // the limit above passes the 30 s clock for long plans: the run must end by itself
+            assertEquals(name(r) + ": the clock did not have to stop it", "", w.executor.stoppedBy());
         }
     }
 
@@ -1092,6 +1094,8 @@ public class RouteExecutorSimTest {
         while (w.t < LIMIT && w.executor.phase() != RouteExecutor.Phase.FLOWER_BACK_OUT) {
             w.tick();
         }
+        assertTrue("it drove in: " + w.phases, w.phases.contains(RouteExecutor.Phase.FLOWER_DRIVE_IN));
+        assertFalse("poses of the collect", w.collectPoses.isEmpty());
         double worst = Double.POSITIVE_INFINITY;
         for (Pose2 at : w.collectPoses) {
             worst = Math.min(worst, FlowerCollect.gapIn(w.plan.field(), info.collect.flower, at,
@@ -1115,6 +1119,9 @@ public class RouteExecutorSimTest {
             assertTrue(what + ": inside the AUTO limit " + w.t, w.t <= LIMIT + 2 * RouteWorld.DT);
             assertEquals(what, 0, w.shotsAtDownCell);
             assertTrue(what + ": never more than 4", w.maxHeld <= 4);
+            if (r.firstTip() == FirstTip.SELF && r.steps().get(1).kind() == StepKind.SHOOT) {
+                assertFalse(what + ": it stands on its shooting pose, so it shoots", w.shotTimes.isEmpty());
+            }
             // A stuck robot never arrives; each give-up is recorded with its reason (a route that only shoots has none).
             boolean hasAMove = false;
             for (Step s : r.steps()) {
@@ -1123,6 +1130,19 @@ public class RouteExecutorSimTest {
             if (hasAMove) {
                 assertFalse(what + ": the problems are recorded", w.executor.failures().isEmpty());
             }
+        }
+    }
+
+    /** A start against the wall is legal; pushing on into that wall during the first volley would be a clip. */
+    @Test
+    public void theFirstVolleyFromAStartOnTheWallNeverPushesIntoIt() {
+        for (Alliance a : Alliance.values()) {
+            RouteWorld w = worldFor(RemovedRoutes.gardenCarryPark().forAlliance(a));
+            while (w.t < LIMIT && w.shotTimes.size() < GameRules.PRELOAD_POLLEN) {
+                w.tick();
+            }
+            assertEquals(a + ": the pre-loads left", GameRules.PRELOAD_POLLEN, w.shotTimes.size());
+            assertEquals(a + ": no clip: " + w.firstClip, 0, w.clipTicks);
         }
     }
 
@@ -1511,7 +1531,7 @@ public class RouteExecutorSimTest {
     }
 
     /**
-     * The partner tips just before the latest time the route can use; the volley is a little slow (flywheel 97 %, 0.9 s per ball), so it
+     * The partner tips just before the latest time the route can use; the volley is a little slow (flywheel 97 %, 0.65 s per ball), so it
      * runs into TIME_SAFETY_MARGIN but still fits before the 30 s clock stop.
      */
     @Test

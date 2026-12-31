@@ -6,11 +6,22 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.Test;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Localizer;
+import com.pedropathing.localization.MotionState;
+import com.pedropathing.math.Velocity;
+
+import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
+import org.firstinspires.ftc.teamcode.hardware.PedroDrive;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.field.CellSpec;
 import org.firstinspires.ftc.teamcode.logic.field.FieldModel;
@@ -215,16 +226,143 @@ public class KineticShadowTest {
         assertTrue("drained", s.drainLines().isEmpty());
     }
 
-    /** 10 s of loops nobody drains: at most 200 lines are kept (the oldest go). */
+    /** 500 lines nobody drains: 200 are kept, the newest (the oldest go). */
     @Test
     public void theLogLinesAreCapped() {
         KineticShadow s = shadow();
-        s.start(TRUTH, TRUTH, TRUTH, true, "test");
-        for (int i = 0; i <= 500; i++) {
-            double t = i * DT;
-            s.update(t, TRUTH, 0.0, 0.0, image(TRUTH, t, 0, 1, 2, 3), null);
+        for (int i = 0; i < 500; i++) {
+            s.note("n" + i);
         }
-        assertTrue(s.drainLines().size() <= 200);
+        List<String> lines = s.drainLines();
+        assertEquals(200, lines.size());
+        assertEquals("n300", lines.get(0));
+        assertEquals("n499", lines.get(199));
+    }
+
+    /**
+     * The shipped filter: one camera image just over the jump limit (POSITION_OUTLIER_IN) off does not move it; one well inside the
+     * limit does.
+     */
+    @Test
+    public void oneWildImageDoesNotMoveIt() {
+        KineticShadow s = shadow();
+        s.start(TRUTH, TRUTH, TRUTH, true, "test");
+        int i = 0;
+        for (; i <= 10; i++) {
+            s.update(i * DT, TRUTH, 0.0, 0.0, image(TRUTH, i * DT, 0, 1, 2, 3), null);
+        }
+        for (; i <= 20; i++) {
+            s.update(i * DT, TRUTH, 0.0, 0.0, none(i * DT), null);
+        }
+        s.drainLines();
+        Pose2 before = s.pose();
+        Pose2 wild = shifted(TRUTH, AutoAimSettings.Positioning.POSITION_OUTLIER_IN + 1.0, 0.0);
+        s.update(i * DT, TRUTH, 0.0, 0.0, image(wild, i * DT, 0, 1, 2, 3), null);
+        assertEquals("the wild image", 0.0, s.pose().distanceTo(before), 0.01);
+        boolean refused = false;
+        for (String line : s.drainLines()) {
+            refused |= line.startsWith("FIX") && line.contains("cam=" + String.format(Locale.ROOT, "%.2f", wild.x))
+                    && !line.contains("kin=" + KineticShadow.ACCEPTED);
+        }
+        assertTrue("the image reached the filter and was refused", refused);
+        for (i++; i <= 40; i++) {
+            s.update(i * DT, TRUTH, 0.0, 0.0, image(shifted(TRUTH, 4.0, 0.0), i * DT, 0, 1, 2, 3), null);
+        }
+        assertTrue("a near image moves it", s.pose().distanceTo(before) > 0.01);
+    }
+
+    /**
+     * BioBuzzRobot's {@code TeleOpPosition} (package-private, so reached by reflection) with the shipped KINETIC filter, started at
+     * TRUTH, on a drive that reads speed 0. The odometry counts in the field frame.
+     */
+    private final class TeleOp {
+        final Object position;
+        final FieldPoseEstimator estimator;
+        final KineticShadow filter;
+        private final PedroDrive drive = new PedroDrive(new Follower(new Localizer() {
+            @Override
+            public void setPose(com.pedropathing.math.Pose pose) {
+            }
+
+            @Override
+            public MotionState state() {
+                return null;
+            }
+
+            @Override
+            public void update() {
+            }
+
+            @Override
+            public void reset() {
+            }
+
+            @Override
+            public Velocity velocity() {
+                return Velocity.zero();
+            }
+        }, null, null));
+        private final Method update;
+
+        TeleOp() throws Exception {
+            assertEquals(AutoAimSettings.Positioning.PoseFilter.KINETIC, AutoAimSettings.Positioning.POSE_FILTER);
+            Class<?> type = Class.forName("org.firstinspires.ftc.teamcode.opmodes.teleop.TeleOpPosition");
+            Constructor<?> make = type.getDeclaredConstructor(FieldModel.class);
+            make.setAccessible(true);
+            position = make.newInstance(field);
+            Field e = type.getDeclaredField("estimator");
+            e.setAccessible(true);
+            estimator = (FieldPoseEstimator) e.get(position);
+            Field f = type.getDeclaredField("shadow");
+            f.setAccessible(true);
+            filter = (KineticShadow) f.get(position);
+            Method start = type.getDeclaredMethod("start", Pose2.class, Pose2.class);
+            start.setAccessible(true);
+            start.invoke(position, TRUTH, TRUTH);
+            update = type.getDeclaredMethod("update", double.class, Pose2.class, PedroDrive.class, double.class, VisionFrame.class);
+            update.setAccessible(true);
+        }
+
+        void loop(int i, Pose2 odom, double imuYaw, VisionFrame frame) throws Exception {
+            update.invoke(position, i * DT, odom, drive, imuYaw, frame);
+        }
+    }
+
+    /**
+     * Every loop, while driving and with a camera that says 3 in to the side, the TeleOp field pose IS the Kinetic filter's pose of
+     * that same loop.
+     */
+    @Test
+    public void theTeleOpPoseFollowsTheKineticFilterInTheSameLoop() throws Exception {
+        TeleOp teleOp = new TeleOp();
+        int i = 0;
+        for (; i < 20; i++) {
+            teleOp.loop(i, TRUTH, Double.NaN, image(TRUTH, i * DT, 0, 1, 2, 3));
+        }
+        assertTrue(teleOp.estimator.poseKnown() && teleOp.filter.started());
+        Pose2 odom = TRUTH;
+        for (; i < 70; i++) {
+            odom = shifted(TRUTH, 0.1 * (i - 19), 0.0);
+            teleOp.loop(i, odom, Double.NaN, image(shifted(odom, 0.0, 3.0), i * DT, 0, 1, 2, 3));
+            assertPose("loop " + i, teleOp.filter.pose(), teleOp.estimator.fieldPose(), EXACT);
+        }
+        assertTrue("the camera moved it", teleOp.estimator.fieldPose().y - odom.y > 0.2);
+    }
+
+    /** The Pinpoint misses a 30 deg turn that the hub IMU sees: the Kinetic filter, and so the field pose, turn with the gyro check. */
+    @Test
+    public void theTeleOpGyroCheckTurnsTheKineticPoseToo() throws Exception {
+        TeleOp teleOp = new TeleOp();
+        int i = 0;
+        for (; i < 20; i++) {
+            teleOp.loop(i, TRUTH, 0.0, image(TRUTH, i * DT, 0, 1, 2, 3));
+        }
+        for (int k = 1; k <= 30; k++, i++) {
+            teleOp.loop(i, TRUTH, Math.toRadians(k), none(i * DT));
+            assertEquals("heading, loop " + k, 0.0, Math.toDegrees(Angles.error(TRUTH.heading + teleOp.estimator.gyroTurnTotal(),
+                    teleOp.estimator.fieldPose().heading)), 0.5);
+        }
+        assertTrue("the gyro check turned it", Math.toDegrees(teleOp.estimator.gyroTurnTotal()) > 20.0);
     }
 
     /** Its field pose is the Kinetic pose, and odometry motion after that maps on from there. */

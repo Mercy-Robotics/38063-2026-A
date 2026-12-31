@@ -19,7 +19,7 @@ import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.Step;
 
 /**
- * Drives the merged partner FLOWER route (route 2) with the real {@link RouteExecutor} on the simulated robot (realistic drive), RED and
+ * Drives the merged partner FLOWER route (route 3) with the real {@link RouteExecutor} on the simulated robot (realistic drive), RED and
  * BLUE, with the partner's tip early, just before and just after the switch time, late, very late, and never.
  */
 public class LateBranchSimTest {

@@ -52,6 +52,12 @@ public class PoseGuardTest {
             assertFalse("restarted Pinpoint counting from 0 at loop " + i, guard.check(0.01 * i, 0.0, 0.001 * i, true, 0.02 * i));
         }
         assertEquals(10, guard.rejectedInARow());
+        // 127 in from (0, 0), more than the 102 in allowed at most: refused however long it lasts. A robot nearer to (0, 0) than
+        // that is taken again once it could have driven there.
+        guard.reset(90.0, -90.0, Math.toRadians(180), 1.0);
+        for (int i = 1; i <= 200; i++) {
+            assertFalse("loop " + i, guard.check(0.01 * i, 0.0, 0.001 * i, true, 1.0 + 0.02 * i));
+        }
     }
 
     @Test

@@ -171,7 +171,7 @@ public class DriveTeamBookletTest {
         assertTrue(sizes > 0);
     }
 
-    /** All 7, in menu order, each titled with its menu number and Driver Station name. */
+    /** All 12, in menu order, each titled with its menu number and Driver Station name. */
     @Test
     public void allRoutesArePrintedInMenuOrder() {
         List<AutoRoute> routes = RouteCatalog.all();

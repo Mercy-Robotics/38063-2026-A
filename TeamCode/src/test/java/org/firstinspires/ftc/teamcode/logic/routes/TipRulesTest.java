@@ -247,7 +247,7 @@ public class TipRulesTest {
     }
 
     @Test
-    public void everyShootAtTheComingUpCellNeedsAWaitNotOnlyTheFirst() {
+    public void oneWaitForTipCoversTheLaterVolleysAtTheSameCellToo() {
         // One WAIT_FOR_TIP before the first volley covers the later volleys too: the cell stays up.
         List<Issue> l = validate(partnerRear().waitForTip(18).shootUp(REAR_X, REAR_Y, 90, 4)
                 .intakeFlower(REAR_FLOWER[0], REAR_FLOWER[1], 4).shootUp(REAR_X, REAR_Y, 90, 4));

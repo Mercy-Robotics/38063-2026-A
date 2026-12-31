@@ -295,7 +295,7 @@ public class ParkAssistSimTest {
         assertEquals("Parked: release the button", s.last.message);
         assertEquals(ParkAssist.State.PARKED, s.last.state);
         assertTrue(s.seen.toString(), s.seen.contains(ParkAssist.State.DRIVING));
-        assertEquals(AutoShootController.Cue.NONE, new Sim(Alliance.RED, startFor(Alliance.RED, STARTS[1])).last.cue);
+        assertEquals("the parked buzz", AutoShootController.Cue.DONE, s.last.cue);
     }
 
     /** Button released while driving, and while parked: that same loop gives MANUAL drive and state IDLE; the robot coasts to a stop. */

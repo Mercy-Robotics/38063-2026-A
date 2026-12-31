@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
+import org.firstinspires.ftc.teamcode.config.AutoAimSettings.AutoShoot;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
@@ -270,7 +271,9 @@ public class AutoShootSequenceTest {
         ShootWorld s = redAtC1();
         s.held = true;
         s.run(25, FEED);
+        assertEquals(FEED, s.controller.state());
         s.run(1.2);
+        assertEquals("still feeding at the release", FEED, s.controller.state());
         s.held = false;
         s.step();
         assertFalse(s.last.feederOn);
@@ -440,17 +443,71 @@ public class AutoShootSequenceTest {
         s.assertAllScored();
     }
 
-    /** The robot is at the scoring pose, about to feed. */
+    /** The robot is at the scoring pose, about to feed. A sloped table (the shipped one is flat): 30 tps per inch. */
     @Test
     public void theFlywheelTargetComesFromTheShotTableForTheActualRange() {
-        ShootWorld s = redAtC1();
+        double[][] shipped = BioBuzzConstants.Shooter.SHOT_TABLE;
+        BioBuzzConstants.Shooter.SHOT_TABLE = new double[][] {{33.0, 1000.0}, {43.0, 1300.0}};
+        try {
+            ShootWorld s = redAtC1();
+            s.held = true;
+            s.run(25, FEED);
+            assertEquals(FEED, s.controller.state());
+            CellSpec cell = s.field.cell(Alliance.RED, Side.AUDIENCE);
+            double range = ShotGeometry.rangeTo(s.pose(), s.plannerCfg.launchForwardIn, s.plannerCfg.launchLeftIn,
+                    cell.originX, cell.originY);
+            // The controller uses the camera's range, this test the true pose: 25 tps is under 1 in of difference.
+            assertEquals(s.table.velocityAt(range), s.last.flywheelTargetTps, 25.0);
+        } finally {
+            BioBuzzConstants.Shooter.SHOT_TABLE = shipped;
+        }
+    }
+
+    /**
+     * Runs up to {@code seconds} or to a FAULT with the robot held where it started, as if against something. The odometry then reads
+     * {@code speedInS}: 0 = standing, more = pushing or wiggling without getting closer.
+     */
+    private static void runHeldInPlace(ShootWorld s, double speedInS, double seconds) {
+        double x = s.x;
+        double y = s.y;
         s.held = true;
-        s.run(25, FEED);
-        CellSpec cell = s.field.cell(Alliance.RED, Side.AUDIENCE);
-        double range = ShotGeometry.rangeTo(s.pose(), s.plannerCfg.launchForwardIn, s.plannerCfg.launchLeftIn,
-                cell.originX, cell.originY);
-        // 25 tps is loose: the controller uses the camera's range, this test the true pose (about 3 to 4 in of range, 6 to 8 tps per inch).
-        assertEquals(s.table.velocityAt(range), s.last.flywheelTargetTps, 25.0);
+        double end = s.t + seconds;
+        while (s.t < end && s.controller.state() != FAULT) {
+            s.step();
+            s.x = x;
+            s.y = y;
+            s.vx = speedInS;
+            s.vy = 0.0;
+        }
+    }
+
+    /** From B1 the robot has to drive; something holds it still: it gives up long before the drive time-out. */
+    @Test
+    public void aBlockedDriveStopsAsBlocked() {
+        ShootWorld s = new ShootWorld(Alliance.RED, b1Start());
+        runHeldInPlace(s, 0.0, AutoShoot.APPROACH_STALL_GRACE_SEC + AutoShoot.APPROACH_STALL_SEC + 0.2);
+        assertTrue(s.visited.contains(AutoShootController.State.APPROACH));
+        s.assertFault(AutoShootController.Fault.APPROACH_STALLED);
+    }
+
+    /** The same, but the speed reading stays above the stall line: only the drive time-out can stop it. */
+    @Test
+    public void aDriveThatNeverGetsThereStopsOnTheTimeOut() {
+        ShootWorld s = new ShootWorld(Alliance.RED, b1Start());
+        runHeldInPlace(s, 5.0, 15.0);
+        assertTrue(s.visited.contains(AutoShootController.State.APPROACH));
+        s.assertFault(AutoShootController.Fault.APPROACH_TIMEOUT);
+    }
+
+    /** The only shooting ranges are off the field: no spot to stand on, so it says so and does not move. */
+    @Test
+    public void withNoSpotToShootFromItFaultsAtOnce() {
+        ShootWorld s = new ShootWorld(Alliance.RED, b1Start());
+        s.plannerCfg.rangeMinIn = 200.0;
+        s.plannerCfg.rangeMaxIn = 200.0;
+        s.shoot(5);
+        s.assertFault(AutoShootController.Fault.NO_FEASIBLE_POSE);
+        assertEquals(b1Start().x, s.x, 1e-9);
     }
 
     /**

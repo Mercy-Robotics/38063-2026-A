@@ -443,6 +443,7 @@ public class FusedAutoAimTest {
         s.tracker.reset(old, true);
         s.held = true;
         s.run(25, ALIGN);
+        assertEquals(ALIGN, s.controller.state());
         s.run(0.3);
         s.cameraDeadFrom = s.t;
         s.run(5.0);

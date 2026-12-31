@@ -160,6 +160,7 @@ public class SelfTipRoutesTest {
         for (AutoRoute r : shootingRoutes()) {
             RouteAnalysis a = r.analyze();
             assertEquals(r.id() + " tips the HIVE once, with its own first volley", 1, a.tips());
+            assertEquals(r.id(), leave + park + tip, r.claimablePoints());
             assertEquals(r.id() + " claims no tip of the partner", 0, a.partnerTipPoints());
             assertEquals(r.id(), a.leave(), a.endWallGapIn() >= AutoPlanning.Checker.LEAVE_WALL_MARGIN_IN);
         }
