@@ -9,17 +9,23 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.teamcode.config.HardwareNames;
 import org.firstinspires.ftc.teamcode.dashboard.DashboardHooks;
+import org.firstinspires.ftc.teamcode.hardware.ActionLog;
+import org.firstinspires.ftc.teamcode.hardware.GuardedPinpointLocalizer;
+import org.firstinspires.ftc.teamcode.hardware.RouteRunnerHardware;
 import org.firstinspires.ftc.teamcode.hardware.WheelReadout;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
+import org.firstinspires.ftc.teamcode.logic.run.OdometryStop;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 /**
  * A Pedro path test: drives from (0, 0) to (x, y) and back, facing +y (+x is the robot's right) wherever it is put down.
- * Hold A to drive; letting go, X, B, Back, a blocked robot, a lost gamepad or a lost Driver Station link stops it. Not in
- * competition mode.
+ * Hold A to drive; letting go, X, B, Back, a blocked robot, lost odometry (AUTO's fault rule), a lost gamepad or a lost Driver
+ * Station link stops it. Not in competition mode.
  * If it drifts or does not return to the start, retune {@code pedro/Constants.java}.
  */
 abstract class PathTest extends OpMode {
@@ -38,6 +44,10 @@ abstract class PathTest extends OpMode {
             .timeLimit(RUN_TIMEOUT_SEC);
     private WheelReadout wheels;
     private Follower follower;
+    private GuardedPinpointLocalizer localizer;
+    private GoBildaPinpointDriver pinpoint;
+    private OdometryStop odometryStop;
+    private long playNanos;
     private Path outbound;
     private Path inbound;
     // 0 = ready, 1 = driving out, 2 = driving back, STOPPED
@@ -54,11 +64,19 @@ abstract class PathTest extends OpMode {
     public void init() {
         DashboardHooks.tab(DashboardHooks.TAB_DRIVE);
         pathState = 0;
-        follower = Constants.create(hardwareMap);
+        localizer = Constants.guardedLocalizer(hardwareMap);
+        follower = Constants.create(hardwareMap, localizer);
+        pinpoint = hardwareMap.tryGet(GoBildaPinpointDriver.class, HardwareNames.PINPOINT);
+        odometryStop = new OdometryStop();
         follower.setPose(start);
         wheels = new WheelReadout(hardwareMap, true);
         outbound = line(start, turnAround).linear(start, turnAround);
         inbound = line(turnAround, start).linear(turnAround, start);
+    }
+
+    @Override
+    public void start() {
+        playNanos = System.nanoTime();
     }
 
     @Override
@@ -72,6 +90,14 @@ abstract class PathTest extends OpMode {
             return;
         }
         follower.update();
+        String lost = odometryStop.check(RouteRunnerHardware.odometryFault(pinpoint, localizer),
+                (System.nanoTime() - playNanos) / 1.0e9, false);
+        if (lost != null) {
+            ActionLog.log("ODOMETRY LOST: " + lost);
+            stopReason = "odometry lost, check Pinpoint";
+            stopDriving();
+            return;
+        }
         Pose current = follower.pose();
         DashboardHooks.pose(new Pose2(current.x(), current.y(), current.heading()), Double.NaN, Double.NaN, Double.NaN, 0);
         wheels.send();

@@ -36,7 +36,7 @@ The other guides:
 | Manual TeleOp | 3 Backup | The backup TeleOp: drive, aim and shoot by hand (no camera, no odometry). Only when BioBuzzRobot cannot run. |
 | Gate Servo Setup, Shovel Servo Setup | 4 Setup | Check the gate arm's closed and open positions; measure the FLOWER shovel's hard stop, out angle and direction. |
 | Shooter Tuner, Limelight Diagnostic | 5 Tuning | Build the shot table; check the camera. |
-| Pedro Path Test: Forward, Pedro Path Test: Strafe | 9 Tests (Autonomous) | Pedro path tests: hold A to drive, let go to stop. They also stop if a leg takes over 6 s or the robot gets 60 in from its start. |
+| Pedro Path Test: Forward, Pedro Path Test: Strafe | 9 Tests (Autonomous) | Pedro path tests: hold A to drive, let go to stop. They also stop if a leg takes over 6 s or the robot gets 60 in from its start, or the odometry is lost. |
 | Kinetic Competition Mode | Kinetic | Turns the Kinetic laptop link off (or on) for an event: PLAY switches it. Run it before every event ([Before an event](#before-an-event)). |
 | Kinetic Device Tester, Kinetic Drive Tuning, Kinetic Mechanism Tuning | Kinetic | Run only by the Kinetic laptop app. Practice only. Never **Save** a Kinetic flywheel class ([`docs/KINETIC.md`](docs/KINETIC.md#mechanism-tuning)). |
 
@@ -121,7 +121,7 @@ When AUTO ends, the Driver Station has already picked **"BioBuzzRobot"**. Press 
 The `Start` line should say AUTO (where the auto ended): if an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen.
 RT steps through the choices (the order is NONE, AUTO, START PLACE; the `Start` line shows the choice).
 `START PLACE` = the robot in the middle of tile C1, front on the audience wall (BLUE: tile D6, front on the rear wall). If the robot was moved after the auto, choose NONE: the camera finds the position. Then PLAY.
-If the screen says `SHOVEL OUT from AUTO`, the auto ended in a FLOWER: the shovel stays out; drive straight back about 8 in and it stows.
+If the screen says `SHOVEL OUT from AUTO`, the auto ended in a FLOWER: the shovel stays out; drive straight back about 8 in and it stows. The same line shows after a STOP with `SHOVEL OUT: back out, then tap LT` on the screen.
 Both TeleOps start robot-centric (`Driving.FIELD_CENTRIC_START`). After a Menu press to field-centric, if the `Sticks` line says `hold View: set heading`, face the robot away from you and hold **View** 0.5 s (two blips).
 
 With the backup "Manual TeleOp", only for field-centric (Menu): face the robot away from you (toward the other alliance's wall) and hold **View** 0.5 s until `HEADING NOT ZEROED` is gone.
@@ -190,6 +190,7 @@ Only problems that can happen at a match. If an auto is refused or stops, see [O
 | An OpMode refuses to start at INIT (`... has errors`) | The message names the setting. Fix that number, or press **Revert** for that value on the Kinetic dashboard. |
 | The Driver Station does not list the OpModes | [Build and deploy](#build-and-deploy) again. |
 | "BioBuzzRobot" says `NO ODOMETRY`, or every auto is refused with `NO ODOMETRY` | The odometry (Pinpoint and the path follower) did not start. Check the name `pinpoint`, its I2C cable (bus 3) and the pod cables (forward = X port, sideways = Y port). Restart the robot app. Use "Manual TeleOp" meanwhile. |
+| `ODOMETRY LOST` ("BioBuzzRobot") | The Pinpoint failed or restarted: no auto-score, FLOWER collect or park. Drive and shoot by hand. After the match STOP, INIT again, check the Pinpoint cable (I2C bus 3) and tell a mentor. `SHOVEL OUT: back out, then tap LT`: back out of the FLOWER, then press and let go of LT. |
 | `NO CAMERA`, `NO LIMELIGHT`, `Camera: no link`, `NOT_CONNECTED`, `NO_RESULT`, `STALE`, `STALLED` or `WRONG_PIPELINE` | Cable in the Control Hub's **blue** USB 3 port. Wait 20 s after power-on. The name must be exactly `limelight`. Pipeline 0 must be the AprilTag pipeline. |
 | The camera sees no tags | Exposure (redo it under the field's lights), marker size 82.55 mm (the printed tags measure 82.5 mm; the code scales the Limelight's distances by `Vision.CAMERA_DISTANCE_SCALE`, 0.96: the camera reads about 4% long), ID filter `30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45`, Full 3D on. Then the [camera check](#camera-check). |
 | The robot will not shoot | Read the `Waiting:` or `Stopped:` line ([table below](#waiting-and-stopped)). |
