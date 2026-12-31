@@ -29,6 +29,14 @@ final class TeleOpRules {
         sticks[1] = -push.right;
     }
 
+    /**
+     * True = turn the sticks field-centric. Never once the odometry is lost: its heading may be wrong, and a wrong heading pushes the
+     * robot the wrong way. Robot-centric needs no sensor.
+     */
+    static boolean fieldCentricSticks(boolean fieldCentric, boolean assistDriving, boolean pinpointLost, boolean odometryLost) {
+        return fieldCentric && !assistDriving && !pinpointLost && !odometryLost;
+    }
+
     /** {@link #driveFirst} in place. Call after {@link #rotateToField}, so the wheels never get more than full power. */
     static void mixTurn(double[] sticks, double minTurn) {
         double[] mixed = driveFirst(sticks[0], sticks[1], sticks[2], minTurn);

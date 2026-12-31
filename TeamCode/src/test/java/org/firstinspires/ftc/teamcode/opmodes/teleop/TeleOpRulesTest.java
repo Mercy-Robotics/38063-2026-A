@@ -74,6 +74,16 @@ public class TeleOpRulesTest {
         return Math.abs(m[0]) + Math.abs(m[1]) + Math.abs(m[2]);
     }
 
+    /** Lost odometry means robot-centric sticks, whatever the gyros say (none of them is asked, so a missing hub gyro changes nothing). */
+    @Test
+    public void lostOdometryMeansRobotCentricSticks() {
+        assertTrue(TeleOpRules.fieldCentricSticks(true, false, false, false));
+        assertFalse(TeleOpRules.fieldCentricSticks(true, false, false, true));
+        assertFalse(TeleOpRules.fieldCentricSticks(false, false, false, false));
+        assertFalse(TeleOpRules.fieldCentricSticks(true, true, false, false));
+        assertFalse(TeleOpRules.fieldCentricSticks(true, false, true, false));
+    }
+
     /** The "Sticks" line says what the sticks really do. */
     @Test
     public void theSticksLine() {

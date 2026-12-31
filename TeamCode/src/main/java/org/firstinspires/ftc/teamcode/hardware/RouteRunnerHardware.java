@@ -45,7 +45,7 @@ public final class RouteRunnerHardware {
         RouteExecutor.Inputs in = new RouteExecutor.Inputs();
         in.nowSec = routeClockSec;
         in.pose = drive.pose();
-        in.odometryFault = odometryFault();
+        in.odometryFault = odometryFault(pinpoint, localizer);
         in.speedInS = drive.speedInPerSec();
         in.omegaRadS = drive.omegaRadPerSec();
         in.imuYawRad = imu != null ? imu.yawRad() : Double.NaN;
@@ -55,7 +55,7 @@ public final class RouteRunnerHardware {
     }
 
     /** "" if the Pinpoint is READY (from Pedro's read, no extra I2C read); otherwise what is wrong. */
-    private String odometryFault() {
+    public static String odometryFault(GoBildaPinpointDriver pinpoint, GuardedPinpointLocalizer localizer) {
         if (pinpoint == null) {
             return "no Pinpoint";
         }
