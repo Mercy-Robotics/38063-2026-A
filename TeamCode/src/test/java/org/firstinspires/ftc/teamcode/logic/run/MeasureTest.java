@@ -64,6 +64,23 @@ public class MeasureTest {
                 sim, gap(Footprint.of(w.pose()).bounds(), parked), simCrossed, w.t, w.shotTimes.size()));
     }
 
+    /** M&Ms: MERCY MECHS parked from 20 s, over the whole time after it. */
+    @Test
+    public void gapsToParkedMercyMechs() {
+        for (String id : new String[] {PartnerTeamRoutes.M_AND_MS, PartnerTeamRoutes.M_AND_MS_FIRST}) {
+            RouteAnalysis a = RouteCatalog.byId(id).analyze();
+            Rect parked = PartnerTeamRoutes.inFrame(a, PartnerTeamRoutes.T18233_PARKED);
+            double best = Double.POSITIVE_INFINITY;
+            for (RouteAnalysis.StepInfo info : a.steps()) {
+                for (Pose2 p : a.posesDuring(info, PartnerTeamRoutes.T18233_PARKED_BY_SEC, a.totalSeconds())) {
+                    best = Math.min(best, gap(Footprint.of(p).bounds(), parked));
+                }
+            }
+            System.out.println(String.format(Locale.ROOT, "GAPMM %s after 20 s: %.2f, at the end %.2f, ends %.2f s", id, best,
+                    gap(Footprint.of(a.endPose()).bounds(), parked), a.totalSeconds()));
+        }
+    }
+
     @Test
     public void gapsToParkedCoastside() {
         for (AutoRoute planned : RouteCatalog.all()) {
