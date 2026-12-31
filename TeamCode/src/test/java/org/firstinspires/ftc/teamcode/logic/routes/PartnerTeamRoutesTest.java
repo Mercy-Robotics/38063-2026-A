@@ -550,6 +550,19 @@ public class PartnerTeamRoutesTest {
         assertFalse(inPartnerSpill(m));
     }
 
+    /** M&Ms passes the parked MERCY MECHS with the full gap; M&Ms FIRST is parked before they come. */
+    @Test
+    public void mercyMechsParkedIsPassedWithTheFullGap() {
+        for (Alliance al : Alliance.values()) {
+            RouteAnalysis a = RouteCatalog.byId(PartnerTeamRoutes.M_AND_MS).forAlliance(al).analyze();
+            double passing = gapBetween(a, PartnerTeamRoutes.T18233_PARKED, PartnerTeamRoutes.T18233_PARKED_BY_SEC, a.totalSeconds());
+            assertFalse(al + ": nothing measured after they parked", Double.isInfinite(passing));
+            assertTrue(al + ": passing gap " + passing, passing >= PASSING_GAP_IN);
+            double first = RouteCatalog.byId(PartnerTeamRoutes.M_AND_MS_FIRST).forAlliance(al).analyze().totalSeconds();
+            assertTrue(al + ": M&Ms FIRST ends at " + first, first < PartnerTeamRoutes.T18233_PARKED_BY_SEC);
+        }
+    }
+
     /** PATH A breaks the HIVE lane margin (our half of the lane is too narrow) and is not 0.5 s or more faster (its G409 finding, if any, only adds to that). */
     @Test
     public void theOutsidePathIsKeptBecauseTheHivePathDoesNotFitOnOurHalf() {
