@@ -1,4 +1,4 @@
-name: Faults
+name: Measure
 
 on:
   push:
@@ -7,18 +7,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: faults-${{ github.ref }}
+  group: measure-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  faults:
-    name: Put faults back ${{ matrix.part }}
+  measure:
+    name: Measure ${{ matrix.depth }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
+        depth: ['2.1', '1.0', '0.0']
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,5 +28,17 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - name: Each fault must fail its test
-        run: python3 faults/run.py ${{ matrix.part }} 8
+      - name: Measure
+        run: |
+          sed -i 's/PARK_MIN_OVERLAP_IN + 2.1;/PARK_MIN_OVERLAP_IN + ${{ matrix.depth }};/' TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/PartnerTeamRoutes.java
+          grep -n "WATER_BEARS_PARK_OVERLAP_IN =" TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/PartnerTeamRoutes.java
+          ./gradlew --console=plain --continue :TeamCode:testDebugUnitTest --tests '*MeasureTest' --tests '*PartnerTeamRoutesTest' --tests '*PartnerTeamRoutesSimTest' ${{ matrix.depth == '2.1' && '--tests *ParkGuardSimTest' || '' }} || true
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for f in glob.glob('TeamCode/build/test-results/testDebugUnitTest/*.xml'):
+              r = ET.parse(f).getroot()
+              for l in (r.findtext('system-out') or '').splitlines():
+                  if l.startswith(('GAP', 'NOTPARKED', 'late runs', 'SIM')): print('M', '${{ matrix.depth }}', l)
+              for c in r.iter('testcase'):
+                  for x in c.findall('failure'): print('M', '${{ matrix.depth }}', 'FAILED', c.get('name'), ' '.join((x.get('message') or '').split())[:300])
+          PY
