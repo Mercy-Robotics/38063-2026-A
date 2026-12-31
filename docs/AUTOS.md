@@ -103,7 +103,7 @@ Start tiles are RED / BLUE. Times are for the planned park side. **Tip by** = th
 | 4 `partner_b6_red_flower_tip_park` | PARTNER TIP | Wait, shoot 4, side-wall FLOWER, shoot its 4 (our tip), park. | B6 / E1 | The partner takes the rear FLOWER and tips very early. | 8.2 s (8.5) | 27 s, 28 |
 | 5 `partner_b6_garden_tip_park` | PARTNER TIP | Wait, shoot 4, GARDEN, shoot them (our tip), park. | B6 / E1 | The partner takes both FLOWERs and tips very early. | 7.1 s (7.4) | 27 s, 28 |
 | 6 `red_leave_park` | NO TIP | Drive into the LOADING ZONE. Never shoots. | A4 / F3 | The shooter is broken. | none | 1 s, 8 |
-| 7 `team_water_bears` | TEAM ROUTES | [WATER BEARS](#route-7-water-bears-with-coastside-circuits) | A3 / F4 | With COASTSIDE CIRCUITS. | 11.3 s | 26 s, 28 |
+| 7 `team_water_bears` | TEAM ROUTES | [WATER BEARS](#route-7-water-bears-with-coastside-circuits) | A3 / F4 | With COASTSIDE CIRCUITS. They park only after box D27 passed and they agreed. | 11.3 s | 26 s, 28 |
 | 8 `team_m_and_ms` | TEAM ROUTES | [M&Ms](#route-8-mms-with-mercy-mechs): they tip first. | B6 / E1 | With MERCY MECHS. | 9.8 s | 27 s, 28 |
 | 9 `team_m2` | TEAM ROUTES | [M^2](#route-9-m2-with-team-m): wait, shoot 2, park. | C6 / D1 | With TEAM M. | 8.8 s | 17 s, 8 |
 | 10 `self_garden_side_bank_park` | SELF TIP | Route 2, sweeping the GARDEN row from the side. **Unproven.** | C1 / D6 | Practice field only, to compare with route 2. | none | 22 s, 28 |
@@ -132,7 +132,7 @@ Place (RED): front on the red wall, right edge on the A4/A3 seam. BLUE: front on
 | 19.8 to 24.7 | parked | drives back and shoots 4 (our tip) |
 | 24.7 to 26.4 | parked | parks at the corner end |
 
-**Coastside may park there only after box D27 in [`ROBOT-DAY.md`](ROBOT-DAY.md) passed.** Until then use route 7 only if they stay out of our LOADING ZONE.
+**Coastside may park there only after box D27 in [`ROBOT-DAY.md`](ROBOT-DAY.md) passed and Coastside agreed.** Until then use route 7 only if they stay out of our LOADING ZONE.
 
 Coastside must:
 
