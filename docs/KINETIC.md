@@ -184,7 +184,7 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 First run on the robot, wheels off the ground, then on the field at an empty spot:
 
 - [ ] **B1** INIT "Kinetic Auto Routes". You should see `KINETIC DRIVES` and no `FILE` line. The log says how long reading took: ____ ms.
-- [ ] **B2** On blocks, route 6, PLAY: all four wheels turn the way the robot should go. **STOP** at once if not.
+- [ ] **B2** On blocks, route 6, PLAY: the robot wants to slide to its right. Tops of the front left and back right wheels move toward the front, front right and back left toward the back. **STOP** once you have seen all four, or at once if one is wrong. `PROBLEM` lines are normal: the robot does not move.
 - [ ] **B3** On the field, route 6. It parks in the zone. Off by ____ in.
 - [ ] **B4** Tune `Auto/Controller` on the dashboard: shaking = lower **kP**; stops short = raise **kStatic**; slides past = lower the paths' slowing-down limit. Copy the values into `kinetic.project.json`.
 - [ ] **B5** Route 1, then the others. Compare each with its Java route: time, poses, HIVE and FLOWER clearance.
