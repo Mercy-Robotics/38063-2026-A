@@ -11,43 +11,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  measure:
-    name: Measure ${{ matrix.name }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {name: now, depth: '2.1', from: '95.0', to: '111.0'}
-          - {name: coastside, depth: '2.1', from: '92.9', to: '108.9'}
-          - {name: both, depth: '1.0', from: '92.9', to: '108.9'}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-      - name: Measure
-        run: |
-          F=TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/PartnerTeamRoutes.java
-          sed -i 's/PARK_MIN_OVERLAP_IN + 2.1;/PARK_MIN_OVERLAP_IN + ${{ matrix.depth }};/; s/COASTSIDE_PARKED = new Rect(0.0, 18.0, 95.0, 111.0)/COASTSIDE_PARKED = new Rect(0.0, 18.0, ${{ matrix.from }}, ${{ matrix.to }})/' $F
-          grep -n "WATER_BEARS_PARK_OVERLAP_IN =\|COASTSIDE_PARKED =" $F
-          ./gradlew --console=plain :TeamCode:compileDebugUnitTestJavaWithJavac
-          ./gradlew --console=plain --continue :TeamCode:testDebugUnitTest --tests '*MeasureTest' --tests '*PartnerTeamRoutes*' --tests '*ParkGuardSimTest' || true
-          python3 - <<'PY'
-          import glob, xml.etree.ElementTree as ET
-          for f in glob.glob('TeamCode/build/test-results/testDebugUnitTest/*.xml'):
-              r = ET.parse(f).getroot()
-              for l in (r.findtext('system-out') or '').splitlines():
-                  if l.startswith(('GAPMM', 'GAP  7')): print('M', '${{ matrix.name }}', l)
-              for c in r.iter('testcase'):
-                  for x in c.findall('failure'): print('M', '${{ matrix.name }}', 'FAILED', c.get('name'), ' '.join((x.get('message') or '').split())[:300])
-          PY
-
   draw:
     name: Draw
     runs-on: windows-latest
@@ -62,7 +25,8 @@ jobs:
           java-version: '17'
       - shell: bash
         run: |
-          tools/render-autos.sh & tools/render-booklet.sh & wait
+          tools/render-booklet.sh 2> err.txt || true
+          cat err.txt; rm err.txt
           git status -s
       - uses: actions/upload-artifact@v7
         with:
