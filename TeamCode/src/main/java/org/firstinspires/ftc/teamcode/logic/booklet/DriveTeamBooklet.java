@@ -192,7 +192,7 @@ public final class DriveTeamBooklet {
 
     /** The time printed after a step: "3.9\u20136.1 s"; "only if early" for a hold that is already over on plan. */
     static String stepTime(RouteStepList.Line l) {
-        return Double.isNaN(RouteStepList.ifEarlyHoldSec(l.text)) ? l.timeText().replace("-", "\u2013") : "only if early";
+        return l.timeText().replace("-", "\u2013");
     }
 
     /** A step number in a fixed-width column, filled in its step's color (the same as on the route picture). */

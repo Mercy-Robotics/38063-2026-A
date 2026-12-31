@@ -100,7 +100,7 @@ final class WaterBearsRoute {
         double bendY = FlowerRoutes.REAR_SHOT_BEND_Y;
         return AutoRoute.builder(WATER_BEARS)
                 .partnerTipsFirst(WATER_BEARS_TIP_SEC)
-                .title("WATER BEARS: up the side outside the HIVE early, Coastside tip complete by "
+                .title("WATER BEARS: up the side outside the HIVE early, Coastside tip planned at "
                         + PartnerTipRoutes.seconds(WATER_BEARS_TIP_SEC) + ", shoot 4, collect the end-wall FLOWER, shoot its 4 (our tip), park at the corner end")
                 .description(description)
                 .startTile(TileGrid.nameAt(s.x, s.y))

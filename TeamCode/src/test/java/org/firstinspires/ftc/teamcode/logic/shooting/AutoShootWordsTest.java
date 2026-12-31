@@ -58,6 +58,8 @@ public class AutoShootWordsTest {
                 assertTrue("README.md Waiting and Stopped must list " + line, firstColumn.contains(line));
             }
         }
+        String otherGoal = "`Stopped: " + AutoShootController.OTHER_GOAL_WORDS + "`";
+        assertTrue("README.md Waiting and Stopped must list " + otherGoal, firstColumn.contains(otherGoal));
         assertTrue("the shot-limit note", firstColumn.contains("`4 counted: let go when empty`"));
         for (Enum<?> e : allReasons()) {
             assertFalse("the words column shows the code name " + e.name(), firstColumn.contains(e.name()));
@@ -65,7 +67,7 @@ public class AutoShootWordsTest {
         // and no old words: each `Waiting: ...` / `Stopped: ...` in the table is words the code can still show
         Matcher m = Pattern.compile("`(Waiting|Stopped): ([^`]*)`").matcher(firstColumn);
         while (m.find()) {
-            boolean known = false;
+            boolean known = m.group().equals(otherGoal);
             for (AutoShootController.Refusal r : AutoShootController.Refusal.values()) {
                 known |= m.group(1).equals("Waiting") && r != AutoShootController.Refusal.NONE && r.words.equals(m.group(2));
             }

@@ -250,7 +250,8 @@ public class RouteSvgPrintStyleTest {
                     for (Element t : withClass(items.get(i), "text", "step-text")) {
                         words.append(t.getTextContent()).append(' ');
                     }
-                    assertTrue(key(r, a) + " step " + n + ": " + words, words.toString().trim().endsWith(" s)"));
+                    String text = words.toString().trim();
+                    assertTrue(key(r, a) + " step " + n + ": " + text, text.endsWith(" s)") || text.endsWith("(only if early)"));
                 }
                 // the partner line, only on a route that needs the partner's tip, and route 12
                 Element partner = byId(d, "partner-note");

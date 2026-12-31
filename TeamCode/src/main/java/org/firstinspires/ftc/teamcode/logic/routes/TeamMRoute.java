@@ -215,7 +215,7 @@ final class TeamMRoute {
         Pose2 hold = M2_HOLD;
         AutoRoute.Builder b = AutoRoute.builder(M2)
                 .partnerTipsFirst(M2_TIP_SEC)
-                .title("M^2: Team M tip complete by " + PartnerTipRoutes.seconds(M2_TIP_SEC) + ", shoot " + volley + " by the end wall, "
+                .title("M^2: Team M tip planned at " + PartnerTipRoutes.seconds(M2_TIP_SEC) + ", shoot " + volley + " by the end wall, "
                         + "round the HIVE on our half, park at the HIVE end of the LOADING ZONE")
                 .description(description)
                 .startTile(TileGrid.nameAt(s.x, s.y))

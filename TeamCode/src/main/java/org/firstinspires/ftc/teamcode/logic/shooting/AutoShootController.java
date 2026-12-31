@@ -1341,13 +1341,16 @@ public final class AutoShootController {
         return String.valueOf(fault);
     }
 
+    /** Shown for HIVE_NOT_VISIBLE while the camera sees only the other alliance's tags. */
+    static final String OTHER_GOAL_WORDS = "camera sees the OTHER goal";
+
     /** The last fault in plain words, for the Driver Hub. */
     private String faultWords() {
         if (fault == Fault.SPINUP_TIMEOUT && lastRefusal != Refusal.NONE) {
             return fault.words + " (" + lastRefusal.words + ")";
         }
         if (fault == Fault.HIVE_NOT_VISIBLE && tags.onlyOtherGoal()) {
-            return "camera sees the OTHER goal";
+            return OTHER_GOAL_WORDS;
         }
         return fault.words;
     }
