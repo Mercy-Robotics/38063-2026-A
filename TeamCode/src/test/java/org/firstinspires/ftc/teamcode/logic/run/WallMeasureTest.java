@@ -75,16 +75,29 @@ public class WallMeasureTest {
     }
 
     @Test
-    public void pushesIntoTheWalls() {
+    public void whereEachRouteEnds() {
         for (AutoRoute planned : RouteCatalog.all()) {
-            for (boolean realistic : new boolean[] {false, true}) {
-                if (RouteCatalog.hasFixedPark(planned)) {
-                    one(planned, "fixed", realistic);
-                } else {
-                    one(RouteCatalog.withParkSide(planned, ParkSide.RIGHT), "RIGHT", realistic);
-                    one(RouteCatalog.withParkSide(planned, ParkSide.RIGHT).forAlliance(Alliance.BLUE), "RIGHT", realistic);
-                }
+            if (RouteCatalog.hasFixedPark(planned)) {
+                end(planned, "fixed");
+            } else {
+                end(RouteCatalog.withParkSide(planned, ParkSide.RIGHT), "RIGHT");
+                end(RouteCatalog.withParkSide(planned, ParkSide.LEFT), "LEFT");
             }
         }
+    }
+
+    private static void end(AutoRoute r, String side) {
+        RouteAnalysis a = r.analyze();
+        Rect b = Footprint.of(a.endPose()).bounds();
+        Rect f = a.field().fieldRect();
+        RouteWorld w = new RouteWorld(a);
+        w.realisticDrive = true;
+        w.partnerTipAt = r.firstTip() == FirstTip.PARTNER ? r.partnerTipSec() : Double.POSITIVE_INFINITY;
+        while (w.t < 31.0 && !w.executor.finished()) {
+            w.tick();
+        }
+        Rect s = Footprint.of(w.pose()).bounds();
+        System.out.println(String.format(Locale.ROOT, "WALL end %d %s: red wall %.1f in, rear wall %.1f in, heading %.0f | sim %.1f, %.1f",
+                RouteCatalog.menuNumber(r.id()), side, b.minX - f.minX, f.maxY - b.maxY, Math.toDegrees(a.endPose().heading), s.minX - f.minX, f.maxY - s.maxY));
     }
 }
