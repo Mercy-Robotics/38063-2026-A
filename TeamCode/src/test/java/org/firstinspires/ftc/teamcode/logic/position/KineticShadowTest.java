@@ -305,7 +305,12 @@ public class KineticShadowTest {
         private final Method update;
 
         TeleOp() throws Exception {
+            this(TRUTH);
             assertEquals(AutoAimSettings.Positioning.PoseFilter.KINETIC, AutoAimSettings.Positioning.POSE_FILTER);
+        }
+
+        /** {@code startPose} null = no start pose: the camera finds the field pose. */
+        TeleOp(Pose2 startPose) throws Exception {
             Class<?> type = Class.forName("org.firstinspires.ftc.teamcode.opmodes.teleop.TeleOpPosition");
             Constructor<?> make = type.getDeclaredConstructor(FieldModel.class);
             make.setAccessible(true);
@@ -318,7 +323,9 @@ public class KineticShadowTest {
             filter = (KineticShadow) f.get(position);
             Method start = type.getDeclaredMethod("start", Pose2.class, Pose2.class);
             start.setAccessible(true);
-            start.invoke(position, TRUTH, TRUTH);
+            if (startPose != null) {
+                start.invoke(position, startPose, startPose);
+            }
             update = type.getDeclaredMethod("update", double.class, Pose2.class, PedroDrive.class, double.class, VisionFrame.class);
             update.setAccessible(true);
         }
@@ -363,6 +370,64 @@ public class KineticShadowTest {
                     teleOp.estimator.fieldPose().heading)), 0.5);
         }
         assertTrue("the gyro check turned it", Math.toDegrees(teleOp.estimator.gyroTurnTotal()) > 20.0);
+    }
+
+    /**
+     * Without a start pose BioBuzzRobot starts the odometry at x = NO_START_ODOM_X_IN, not at (0, 0). The same drive with camera fixes,
+     * a Pinpoint heading that drifts 8 deg (the gyro check and the camera correct it) and both filter settings must give the same field
+     * pose from both origins.
+     */
+    @Test
+    public void theOdometryOriginDoesNotMoveTheFieldPose() throws Exception {
+        Field offset = Class.forName("org.firstinspires.ftc.teamcode.opmodes.teleop.BioBuzzRobot").getDeclaredField("NO_START_ODOM_X_IN");
+        offset.setAccessible(true);
+        double farX = offset.getDouble(null);
+        assertTrue(farX > 100.0);
+        AutoAimSettings.Positioning.PoseFilter shipped = AutoAimSettings.Positioning.POSE_FILTER;
+        try {
+            for (AutoAimSettings.Positioning.PoseFilter filter : AutoAimSettings.Positioning.PoseFilter.values()) {
+                AutoAimSettings.Positioning.POSE_FILTER = filter;
+                driveFromBothOrigins(filter.toString(), farX);
+            }
+        } finally {
+            AutoAimSettings.Positioning.POSE_FILTER = shipped;
+        }
+    }
+
+    private void driveFromBothOrigins(String filter, double farX) throws Exception {
+        TeleOp near = new TeleOp(null);
+        TeleOp far = new TeleOp(null);
+        double startHeading = 0.0;               // RED: odometry faces "away from the driver" at PLAY
+        double ox = 0.0;
+        double oy = 0.0;
+        Pose2 truth = TRUTH;
+        for (int i = 0; i < 300; i++) {
+            Pose2 was = truth;
+            double k = Math.min(1.0, Math.max(0, i - 50) / 200.0);
+            truth = Pose2.ofDegrees(58.0 - 8.0 * k, 22.0 + 6.0 * k, -90.0 + 10.0 * Math.sin(Math.PI * k));
+            // The Pinpoint: the true motion turned into its own frame, plus its heading drift.
+            double turn = startHeading - TRUTH.heading + Math.toRadians(8.0) * k;
+            double dx = truth.x - was.x;
+            double dy = truth.y - was.y;
+            ox += Math.cos(turn) * dx - Math.sin(turn) * dy;
+            oy += Math.sin(turn) * dx + Math.cos(turn) * dy;
+            double heading = Angles.normalize(truth.heading + turn);
+            VisionFrame frame = image(truth, i * DT, 0, 1, 2, 3);
+            near.loop(i, new Pose2(ox, oy, heading), truth.heading, frame);
+            far.loop(i, new Pose2(farX + ox, oy, heading), truth.heading, frame);
+            assertEquals(filter + " loop " + i, near.estimator.poseKnown(), far.estimator.poseKnown());
+            if (near.estimator.poseKnown()) {
+                Pose2 a = near.estimator.fieldPose();
+                Pose2 b = far.estimator.fieldPose();
+                assertEquals(filter + " x, loop " + i, a.x, b.x, 0.1);
+                assertEquals(filter + " y, loop " + i, a.y, b.y, 0.1);
+                assertEquals(filter + " heading, loop " + i, 0.0, Math.toDegrees(Angles.error(a.heading, b.heading)), 0.1);
+            }
+        }
+        assertTrue(filter + ": the camera found the pose", far.estimator.poseKnown() && far.estimator.cameraConfirmed());
+        assertTrue(filter + ": " + far.estimator.fieldPose(), far.estimator.fieldPose().distanceTo(truth) < 2.0);
+        assertTrue(filter + ": the drift was corrected", Math.abs(Math.toDegrees(Angles.error(truth.heading,
+                far.estimator.fieldPose().heading))) < 4.0);
     }
 
     /** Its field pose is the Kinetic pose, and odometry motion after that maps on from there. */

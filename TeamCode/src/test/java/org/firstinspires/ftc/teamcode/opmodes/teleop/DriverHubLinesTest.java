@@ -49,6 +49,9 @@ public class DriverHubLinesTest {
     @Test
     public void theAlertLinesFit() {
         fits(BioBuzzRobot.SHOVEL_FROM_AUTO_LINE);
+        fits(BioBuzzRobot.ODOMETRY_LOST_LINE);
+        fits(BioBuzzRobot.SHOVEL_STUCK_LINE);
+        fits(BioBuzzRobot.STICKS_LOST_LINE);
         fits(ManualTeleOp.shovelFromAutoLine());
         fits(DiagnosticsSettings.KINETIC_LINK_ON_LINE);
         for (String line : ScreenText.wrap(HeadingStatus.warning(true, true, false, Controls.HEADING_RESET_BUTTON, 0.5))) {
