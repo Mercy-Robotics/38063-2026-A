@@ -75,7 +75,7 @@ final class AutoPages {
         StringBuilder b = new StringBuilder("<div class=\"cols2 wide-left\">\n<div>\n<h2>Pick the First Row That Is True</h2>\n<ol class=\"pick\">\n");
         // shooter and camera first: every TEAM ROUTE shoots, and a route that waits for a tip needs the camera
         pick(b, "Our shooter is broken", esc(RouteSet.NO_TIP.title), shortRange(noShot));
-        pick(b, "Our camera does not work", esc(RouteSet.SELF_TIP.title), shortRange(tip1) + " (or " + RouteSet.NO_TIP.title + " " + shortRange(noShot) + ")");
+        pick(b, "Our camera does not work", esc(RouteSet.SELF_TIP.title), shortRange(tip1) + " or " + shortRange(noShot));
         pick(b, "Partner is <b>COASTSIDE CIRCUITS</b>", "Route " + wb + " WATER BEARS", "for now only if they do not park");
         pick(b, "Partner is <b>MERCY MECHS</b>", "Route " + mm + " M&amp;Ms", "or " + RouteCatalog.menuNumber(PartnerTeamRoutes.M_AND_MS_FIRST) + ": we tip first");
         pick(b, "Partner is <b>TEAM M</b>", "Route " + m2 + " M\u00b2", "");
