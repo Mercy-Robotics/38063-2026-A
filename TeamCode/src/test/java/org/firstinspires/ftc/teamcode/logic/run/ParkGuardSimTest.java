@@ -264,7 +264,7 @@ public class ParkGuardSimTest {
         System.out.println("park guard forced in " + runs + " runs, " + cuts + " DRIVE legs replaced by a clear straight move, "
                 + notParked + " not PARKED");
         assertTrue("runs that were forced", runs > 0);
-        assertTrue(notParked + " of " + runs + " forced runs not PARKED (at most 1 in 10)", notParked * 10 <= runs);
+        assertEquals("of " + runs + " forced runs, not PARKED", 0, notParked);
         assertTrue("forced park guard runs with trouble:\n" + String.join("\n", bad), bad.isEmpty());
     }
 
@@ -324,7 +324,7 @@ public class ParkGuardSimTest {
         }
         System.out.println("park guard forced inside pick-ups and collects: " + runs + " runs, " + notParked + " not PARKED");
         assertTrue("runs that were forced", runs > 0);
-        assertTrue(notParked + " of " + runs + " forced runs not PARKED (at most 1 in 10)", notParked * 10 <= runs);
+        assertEquals("of " + runs + " forced runs, not PARKED", 0, notParked);
         assertTrue("forced park guard runs in pick-ups with trouble:\n" + String.join("\n", bad), bad.isEmpty());
     }
 

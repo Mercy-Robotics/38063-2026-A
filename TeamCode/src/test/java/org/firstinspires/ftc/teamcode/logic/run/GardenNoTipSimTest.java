@@ -136,7 +136,11 @@ public class GardenNoTipSimTest {
                         assertEquals(what + ": the volley started", lostAfter, w.shotTimes.size());
                         w.dropoutRate = 1.0;      // every camera frame from now on has no tags
                         w.runUntilFinished(LIMIT + 1.0);
-                        checkEnd(w, what);
+                        if (guess) {
+                            checkEnd(w, what);
+                        } else {
+                            w.assertCleanEndOrClock(what);     // not the shipped setting: it waits for the tags until the clock, parked
+                        }
                         assertEquals(what + ": no shot while the tags are lost", lostAfter, w.shotTimes.size());
                         assertEquals(what + ": no GARDEN POLLEN taken", 0, w.takenFromGarden);
                     }
