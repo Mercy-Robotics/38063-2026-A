@@ -105,7 +105,7 @@ To make a value live, take `final` off it and give it a `@KineticTunable` line w
 | `AutoShoot`, `Positioning` | shooting cone, settle time, pre-spin, arc |
 
 * Kinetic refuses a value outside its range, so a single live value can never stop an OpMode at INIT. A rule **between two** settings still can: the INIT message names both.
-* Values with a lock are read only at INIT. Change them between OpModes. "BioBuzzRobot" also reads the aim and shooting values (`CameraServo`, `AutoShoot`) once, at PLAY: a change works from the next PLAY.
+* Values with a lock are read only at INIT. Change them between OpModes. "BioBuzzRobot" also reads the aim and shooting values (`CameraServo`, `AutoShoot`, `Shooter.SHOT_DIP_FRAC`) once, at PLAY: a change works from the next PLAY.
 * Values under `Auto`, `Checker`, `Gate.OPEN_SEC` and the `Shovel.COLLECT_*` numbers change the planned auto times: redraw the routes (`tools/render-autos.sh`).
 * `Shovel.VERSION` must match the shovel on the robot (`CURRENT` or `V2`). With `V2` the fixed `V2_*` numbers in the code are used.
 

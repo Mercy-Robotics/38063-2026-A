@@ -501,7 +501,7 @@ public class DriveTeamBookletTest {
         return new File("../" + relativeToRepoRoot).exists() || new File(relativeToRepoRoot).exists();
     }
 
-    /** A partner parked before us (18 in robot, on our alliance wall) at the reach the booklet and AUTOS.md allow: our whole route passes it 3 in away. */
+    /** A partner parked before us (18 in robot, on our alliance wall) at the reach the booklet and AUTOS.md allow: our whole route, also after a late or missing tip, passes it 3 in away. */
     @Test
     public void aPartnerParkedAsTheBookletSaysIsPassed() {
         assertPartnerPassed(SelfTipRoutes.GARDEN_BANK_PARK, ParkSide.RIGHT, PartnerPages.REACH_ROUTE_2_IN);
@@ -511,14 +511,19 @@ public class DriveTeamBookletTest {
     }
 
     private static void assertPartnerPassed(String id, ParkSide ours, double reachIn) {
-        RouteAnalysis a = RouteCatalog.withParkSide(RouteCatalog.byId(id), ours).analyze();
+        RouteAnalysis full = RouteCatalog.withParkSide(RouteCatalog.byId(id), ours).analyze();
         Rect partner = ours == ParkSide.LEFT
                 ? new Rect(0.0, 18.0, FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN + reachIn - 18.0, FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN + reachIn)
                 : new Rect(0.0, 18.0, FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - reachIn, FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - reachIn + 18.0);
         double least = Double.POSITIVE_INFINITY;
-        for (RouteAnalysis.StepInfo info : a.steps()) {
-            for (Pose2 p : a.posesDuring(info, 0.0, Double.POSITIVE_INFINITY)) {
-                least = Math.min(least, Footprint.of(p).signedGap(partner));
+        for (RouteAnalysis a : new RouteAnalysis[] {full, full.latePlan(), full.giveUpPlan()}) {
+            if (a == null) {
+                continue;
+            }
+            for (RouteAnalysis.StepInfo info : a.steps()) {
+                for (Pose2 p : a.posesDuring(info, 0.0, Double.POSITIVE_INFINITY)) {
+                    least = Math.min(least, Footprint.of(p).signedGap(partner));
+                }
             }
         }
         assertTrue(id + " passes the parked partner " + least + " in away", least >= 3.0);

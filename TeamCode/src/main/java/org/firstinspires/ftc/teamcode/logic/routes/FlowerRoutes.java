@@ -169,7 +169,7 @@ public final class FlowerRoutes {
         ParkSide side = ParkSide.of(park);
         return "Parks at the " + side.zoneEnd + " of the LOADING ZONE (" + side.label + " for the drive team), front toward the red wall, "
                 + PartnerTipRoutes.oneDecimal(park.x - FRONT) + " in off it so the LEAVE is kept (QA21). The " + side.other().zoneEnd
-                + " of the zone stays free for the partner.";
+                + " of the zone is free for the partner once we have parked.";
     }
 
     // ---- 2. PARTNER TIP: shoot 4 at the rear cell, rear FLOWER, shoot it, park ----

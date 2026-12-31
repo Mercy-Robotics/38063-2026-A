@@ -339,7 +339,7 @@ public class PartnerTipRoutesTest {
             assertTrue(r.id() + ": " + note, note.contains(String.format(Locale.ROOT, "overlapping it by %.1f in (PARK needs", a.parkOverlapIn())));
             Rect parked = Footprint.of(((Step.Park) park.step).pose()).bounds();
             double gap = parked.minX;
-            assertTrue(r.id() + ": " + note, note.contains(String.format(Locale.ROOT, "%.1f in of the zone's length stays free",
+            assertTrue(r.id() + ": " + note, note.contains(String.format(Locale.ROOT, "%.1f in of the zone's length is free",
                     FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - parked.maxY)));
             assertTrue(r.id() + ": " + note, note.contains(String.format(Locale.ROOT, "standing %.1f in off the wall", gap)));
             assertTrue(r.id() + " keeps LEAVE", gap >= AutoPlanning.Checker.LEAVE_WALL_MARGIN_IN);

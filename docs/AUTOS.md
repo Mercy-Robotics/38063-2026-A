@@ -23,7 +23,7 @@ The set name says **who tips the HIVE first**. In the picker, **LB / RB** change
 Ask these in order:
 
 1. **What does the partner's auto do?** Does it shoot into our HIVE, and when is the tip COMPLETE? That picks the set.
-2. **Does the Limelight work?** If not, use route 1, 2, 10, 6 or 12.
+2. **Does the Limelight work?** If not, use route 1, 2, 6 or 12.
 3. **Is the partner's tip early enough?** It must be COMPLETE by the route's **tip by** time (table below). A later tip can mean fewer points.
 4. **Where and when does the partner park?** On most routes it must stay out of our LOADING ZONE until we have parked ([Park side](#park-side)).
 5. **Has the route passed its test box?** Prefer one that has.
