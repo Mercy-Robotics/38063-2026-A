@@ -60,6 +60,9 @@ final class WaterBearsRoute {
                         + "drives down and over in front of that FLOWER and " + FlowerRoutes.collectText() + " (empty, G407), goes back to the shooting pose "
                         + "beside it and fires those 4 too (%.1f s to %.1f s): the cell holds 8 and TIPS (our tip, +20). Then one curve west above the spill "
                         + "of that cell (G409) and on sideways into the zone's corner end: it parks %.1f in into the zone, %.1f in above the parked Coastside. "
+                        + "OPEN QUESTION: on the way there it passes the parked Coastside only %.2f in away. A move may end %.1f in off and still count "
+                        + "as arrived, and the real path error is not measured yet, so CONTACT IS POSSIBLE. Until that is decided, run this route only if "
+                        + "Coastside stays out of the LOADING ZONE; no other route of ours keeps clear of a robot parked there. "
                         + "It is back in Coastside's crossing only from %.1f s, after Coastside is parked. The route ends at %.1f s. POINTS: LEAVE 3 + PARK 5 "
                         + "+ our tip 20 = %d (the partner's tip is 20 more for the alliance, not counted). If the tip is not seen by %.1f s the robot skips "
                         + "the volley (it still holds 4), so it skips the FLOWER collect and the second volley too and parks (%d points, ending at %.1f s). "
@@ -69,7 +72,7 @@ final class WaterBearsRoute {
                         + "%.1f in wide where the legs lean in (leg to center line), and our %.1f in robot needs %.1f in from the leg and %.1f in from the "
                         + "line. This way has no drive under the HIVE at all. The POLLEN of the cell Coastside tips fall beside the HIVE until about "
                         + "%.1f s (G409): our robot is far from there. "
-                        + "TELL COASTSIDE: tip, COMPLETE by %.1f s, and be PARKED by %.1f s (2:19), as in your video. That time is firm: our robot drives past "
+                        + "TELL COASTSIDE: for now, do not park in our LOADING ZONE (the open question above). The plan with parking: tip, COMPLETE by %.1f s, and be PARKED by %.1f s (2:19), as in your video. That time is firm: our robot drives past "
                         + "your parking spot after it. Park at the zone's HIVE end, against our alliance wall, with your robot's HIVE-side edge on the "
                         + "zone's HIVE-end line, reaching no more than %.1f in into the zone: our robot parks just above you. The latest tip that still "
                         + "gets our volleys is %.1f s (tell them %.1f s), but only if Coastside is still parked by %.1f s: it only says how long our camera "
@@ -77,7 +80,7 @@ final class WaterBearsRoute {
                         + "the corner end, how many of the 8 land.",
                 a.partnerTipSec(), COASTSIDE_PARKED_SEC, giveUp, early[0], early[1], COASTSIDE_CROSSING_FROM_SEC, waitStart(a),
                 first.startSec, first.endSec(), RouteAnalysis.timeBudgetSec(), COASTSIDE_PARKED_SEC, tip.startSec, tip.endSec(),
-                parkOverlap(WATER_BEARS_PARK), parkGapToCoastside(), backIn, a.totalSeconds(), a.points(), giveUp, g.points(), g.totalSeconds(),
+                parkOverlap(WATER_BEARS_PARK), parkGapToCoastside(), passingGapToCoastside(a), AutoPlanning.Run.ARRIVE_POS_TOL_IN, backIn, a.totalSeconds(), a.points(), giveUp, g.points(), g.totalSeconds(),
                 pathA.totalSeconds(), Math.abs(a.totalSeconds() - pathA.totalSeconds()), pathA.totalSeconds() < a.totalSeconds() ? "faster" : "slower",
                 ownLaneWidth(a), robotWidth(), AutoPlanning.Checker.HIVE_LANE_MARGIN_IN, AutoPlanning.Checker.SIDE_LINE_MARGIN_IN,
                 fallEnd, a.partnerTipSec(), COASTSIDE_PARKED_SEC, coastsideZoneDepth(), a.latestPartnerTipSec(), quotedLatestTip(a),
