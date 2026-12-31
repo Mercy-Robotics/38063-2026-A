@@ -189,6 +189,7 @@ final class PartnerPages {
                 mustNot.add("Tip late: after " + sec(f.latestTipToTellSec) + " s, wait until <b>" + sec(f.noLateTipUntilSec) + " s</b>.");
             }
         } else {
+            must.add("<b>Park only after we tell you that our box D27 passed</b> (robot day list). Until then stay out of our LOADING ZONE.");
             must.add("Be <b>parked by " + sec(f.partnerParkedBySec) + " s</b>: HIVE end of the zone, on our alliance wall, at most <b>"
                     + oneDecimal(f.partnerZoneDepthIn) + " in</b> along the wall from the zone's HIVE end.");
             // after an early tip our robot only holds until the parked-by time, so it may drive through from then

@@ -87,7 +87,7 @@ Parked before us works only like this (an 18 in robot against our alliance wall,
 | 2 (10 on the practice field) | RIGHT | corner end | at most 5.5 in |
 | 3 | LEFT (press X) | HIVE end | at most 10 in |
 | 6 | RIGHT | corner end | at most 13 in |
-| 7, only with COASTSIDE CIRCUITS and only if they agreed | corner end (fixed) | HIVE end, by 11 s | at most 14.3 in |
+| 7, only with COASTSIDE CIRCUITS, only if they agreed and only after box [D27](ROBOT-DAY.md) passed | corner end (fixed) | HIVE end, by 11 s | at most 14.3 in |
 
 COASTSIDE CIRCUITS' park reaches up to 14.3 in, so it fits only route 7. The other TEAM ROUTES have their own plan.
 
@@ -131,6 +131,8 @@ Place (RED): front on the red wall, right edge on the A4/A3 seam. BLUE: front on
 | 12.3 to 19.8 | parked | collects the rear FLOWER |
 | 19.8 to 24.7 | parked | drives back and shoots 4 (our tip) |
 | 24.7 to 26.4 | parked | parks at the corner end |
+
+**Coastside may park there only after box D27 in [`ROBOT-DAY.md`](ROBOT-DAY.md) passed.** Until then use route 7 only if they stay out of our LOADING ZONE.
 
 Coastside must:
 
@@ -257,8 +259,8 @@ Press **X** in the picker. Watch: ends at the corner end of the zone, off the wa
 
 ### TEAM ROUTES
 
-- [ ] **A12** Route **7**. Front on the red wall, right edge on the A4/A3 seam. Tip COMPLETE at **8.0 s**. A second robot playing Coastside (if you have one) parks by 11.0 s, no more than 14.3 in into the zone.
-  Watch: never under the HIVE; turns onto the rear cell, then shoots 4; rear FLOWER; shoots 4 (it tips); parks at the corner end above Coastside. Front gap to the rear wall ____ in, gap to Coastside ____ in, POLLEN in ____ . Time: ____ s (plan 26).
+- [ ] **A12** Route **7**. Front on the red wall, right edge on the A4/A3 seam. Tip COMPLETE at **8.0 s**. A cardboard box stands in for the parked Coastside robot: against the red wall at the HIVE end, reaching **18 in** out from the wall and **14.3 in** into the zone. Planned gap **3 in**. A real robot there only after box **D27** in [`ROBOT-DAY.md`](ROBOT-DAY.md) passed.
+  Watch: never under the HIVE; turns onto the rear cell, then shoots 4; rear FLOWER; shoots 4 (it tips); parks at the corner end above the box. Front gap to the rear wall ____ in, gap to the box ____ in, POLLEN in ____ . Time: ____ s (plan 26).
   Once with no tip: gives up at 12.1 s, no volley, straight to the zone, parks (about 15 s).
 - [ ] **A13** Route **8**, placed as A4. Tip at about **6 s** (at the latest 9.8 s). MERCY MECHS player parked at the corner end by 20.0 s.
   Watch: waits until the tip is seen; 4, rear FLOWER, 4 (it tips), down the side corridor, parks at the HIVE end. Gap to the parked partner ____ in (plan 3.5 or more). Time: ____ s (plan 27).
