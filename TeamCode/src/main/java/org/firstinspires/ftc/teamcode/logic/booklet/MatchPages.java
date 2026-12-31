@@ -133,6 +133,8 @@ final class MatchPages {
         }
         if (!notes.isEmpty()) {
             b.append("<ul class=\"notes\">\n");
+            b.append("<li>").append(MarkdownText.inline("`ODOMETRY LOST` " + buttonName(Controls.SHOOT_BUTTON) + ", " + buttonName(Controls.FLOWER_BUTTON) + ", "
+                    + buttonName(Controls.PARK_BUTTON) + " no longer drive. Drive and shoot by hand.")).append("</li>\n");
             for (int i = 0; i < notes.size(); i++) {
                 // a note may name screen words in `backticks`
                 b.append("<li><b>").append(esc(names.get(i))).append("</b> ").append(MarkdownText.inline(notes.get(i))).append("</li>\n");

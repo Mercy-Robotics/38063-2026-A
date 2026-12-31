@@ -48,6 +48,8 @@ Nobody behind the robot. These boxes test the new Kinetic flywheel control for t
 
 Clear the floor. Only the robot inside the space the box names.
 
+**If "BioBuzzRobot" says `ODOMETRY LOST: no assists until next INIT`** (one long rumble): the robot does not know where it is any more. **RT**, **LT** and **D-pad down** no longer drive it; the sticks still do, robot-centric. Stop in a clear place, press STOP, check the Pinpoint cable (I2C bus 3), restart the robot app, INIT again. Box D20b tests this. The robot can miss a small jump of its position, so keep watching where it goes.
+
 - [ ] **D17** Camera: do the [camera check](../README.md#camera-check) at the C1 start. dx ____ in, dy ____ in. **Must happen:** both within about 1 in, and the range matches the tape within about 1 in. **If not:** do not use RT, LT, park assist or an auto that waits for a tip. Tell the programmer the two numbers.
 - [ ] **D18** "BioBuzzRobot", D-pad left (RED) in INIT, PLAY. Hold **LB** (slow) and drive forward, right, and turn. **Must happen:** the robot goes where the stick points. **If not:** STOP, then D4 again.
 - [ ] **D19** Still slow, stop at 3 places in view of the HIVE tags. Compare the robot on Kinetic's **Field** card with the floor. Largest error ____ in. **Must happen:** `Position` shows numbers, the picture is where the robot is, and it does not jump. **If not:** `Positioning.POSE_FILTER` to CURRENT, **Save on robot**, INIT again, repeat. Look at the value again after each battery change.
