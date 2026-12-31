@@ -134,7 +134,7 @@
 <rect x="122.9" y="62" width="654.2" height="654.2"/>
 </clipPath>
 <g id="route" data-ink="#c62828" data-alliance="RED" data-route="team_water_bears" clip-path="url(#field-clip)">
-<rect class="partner-spot" x="124.9" y="203.6" width="82.8" height="73.6" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
+<rect class="partner-spot" x="124.9" y="213.26" width="82.8" height="73.6" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
 <g class="drive-leg" data-step="2" data-mode="LINEAR">
 <title>step 2: Drive up our side of HIVE (0-2 s)</title>
 <path class="leg" d="M 164.64 430.48 L 253.7 254.2" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -433,7 +433,7 @@
 <g>
 <rect x="1235.05" y="915.4" width="106.47" height="208.75" fill="#1565c0" fill-opacity="0.08" stroke="#1565c0" stroke-width="1.5" rx="2"/>
 </g>
-<rect x="41.12" y="324.43" width="165.6" height="147.2" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
+<rect x="41.12" y="343.75" width="165.6" height="147.2" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
 <g>
 <path d="M 120.6 778.19 L 298.72 425.63" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 120.6 778.19 L 124.74 769.99" fill="none" stroke="#ae624d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>

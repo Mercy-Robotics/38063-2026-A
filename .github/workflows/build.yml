@@ -1,20 +1,21 @@
-name: Measure
+name: Build
 
 on:
   push:
+  pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: measure-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  draw:
-    name: Draw
-    runs-on: windows-latest
-    timeout-minutes: 20
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,14 +24,44 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - shell: bash
+          cache: gradle
+      - name: Run the full test suite
+        run: ./gradlew --no-daemon --console=plain :TeamCode:testDebugUnitTest
+      - name: Show the commit and the test counts
+        if: always()
         run: |
-          tools/render-autos.sh > /dev/null; tools/render-booklet.sh 2> err.txt || true
-          cat err.txt; rm err.txt
-          git status -s
-      - uses: actions/upload-artifact@v7
+          python3 - "$(git rev-parse HEAD)" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, sys, xml.etree.ElementTree as ET
+          suites = [ET.parse(f).getroot() for f in glob.glob('TeamCode/build/test-results/testDebugUnitTest/*.xml')]
+          n = {k: sum(int(s.get(k)) for s in suites) for k in ('tests', 'failures', 'errors', 'skipped')}
+          print('Commit', sys.argv[1], *('%s %d' % i for i in n.items()))
+          for s in suites:
+              for c in s.iter('testcase'):
+                  if c.find('failure') is not None or c.find('error') is not None:
+                      print('- FAILED', c.get('classname') + '.' + c.get('name'))
+                  elif c.find('skipped') is not None:
+                      print('- skipped', c.get('classname') + '.' + c.get('name'))
+          PY
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
         with:
-          name: drawings
-          path: |
-            docs/autos
-            docs/booklet
+          name: unit-test-report
+          path: TeamCode/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+
+  assemble:
+    name: Robot app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Build the robot app
+        run: ./gradlew --no-daemon --console=plain :TeamCode:assembleDebug
