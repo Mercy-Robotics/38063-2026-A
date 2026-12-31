@@ -158,7 +158,7 @@ Team M must:
 
 * Tip, COMPLETE by 8.0 s (8.8 s at the latest).
 * Be fully in its spot in front of the rear FLOWER by 14.0 s, coming from the side wall's side.
-* Not put an 8th POLLEN into the rear cell before about **15.4 s**.
+* Not put an 8th POLLEN into the rear cell before about **15.5 s**.
 
 The hold is near the opponent's spill zone: a late opponent tip could drop POLLEN on us.
 
@@ -194,7 +194,7 @@ Kinetic's **Test Day** page opens this file as a checklist ([`KINETIC.md`](KINET
 - [ ] **A0.4** Place the robot as the `Start` line says. One person on **STOP**, everyone else off the field (except the partner player). Film the run.
 - [ ] **A0.5** After the run read each volley's **`shooter:`** lines in the match log (`ActionLog`). `gate open` = the feeder may run; any other word says why not. `CHECK camera mount` = do the [camera check](../README.md#camera-check) afterwards.
 - [ ] **A0.6** Write down: the last step line, every `PROBLEM` line, the stop time, and the tape distance from the end spot.
-- [ ] **A0.7** Once: when AUTO ends the Driver Station has picked "BioBuzzRobot". Do not move the robot; press INIT. You should see `Start: AUTO end pose; RT: next`. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen (the order is NONE, AUTO, START PLACE). After PLAY, `Position` is `KNOWN` near where the route ended.
+- [ ] **A0.7** Once: when AUTO ends the Driver Station has picked "BioBuzzRobot". Do not move the robot; press INIT. You should see `Start: AUTO end pose; RT: next`. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen (the order is NONE, AUTO, START PLACE). After PLAY, the `Position` line shows numbers (not `UNKNOWN`) near where the route ended.
 
 **Playing the partner:** a person drops POLLEN by hand into the cell that is UP at the start (RED: audience side) so the tip is COMPLETE at the box's time, then steps off. Stay out of the robot's path.
 
@@ -266,7 +266,7 @@ Code is under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`: routes i
 **Add a route:**
 
 1. Build it with `AutoRoute.builder("my_route")` in `logic/routes/` (copy a similar route). Write it for **RED** only: BLUE is turned half a turn. Poses are the robot's center of rotation, in inches from the audience / red-wall corner (+x toward blue, +y away from the audience), heading in degrees.
-2. Add the id to `RouteCatalog.MENU_ORDER` (keep each set together) and a menu name (at most 40 characters) to `RouteMenuNames`.
+2. Add the id to `RouteCatalog.MENU_ORDER` (keep each set together). `RouteMenuNames` makes the menu name from the steps (at most 50 characters); add only a team prefix there.
 3. Plan the park for the HIVE end with `ParkPoses`; `RouteCatalog.withParkSide` builds the other end.
 4. Run `tools/render-autos.sh --debug` to see validator findings. Every route must pass with 0 ERROR.
 

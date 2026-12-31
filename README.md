@@ -81,7 +81,7 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
 4. TeleOp, group "0 Competition", **"BioBuzzRobot"**. INIT. Check each line:
    - [ ] No error.
    - [ ] No `NO ODOMETRY` line and no `NO CAMERA` or `Camera: no link` line.
-   - [ ] No `SETTINGS: ... warnings (match log)` line, or only warnings a programmer already knows (numbers still to measure, such as auto times nobody has measured yet, are normal). The match log names each one.
+   - [ ] No `SETTINGS: ... warnings (match log)` line. If it shows, read each warning in the match log and have a programmer check it: no warning is just a number still to measure.
    - [ ] No `Kinetic link ON` line on either TeleOp (else run "Kinetic Competition Mode").
    - [ ] No `NO GATE SERVO` line, and the gate arm is closed (20 deg up from straight left).
    - [ ] No `NO SHOVEL SERVO` line, and the shovel is stowed (just off its hard stop).
@@ -217,7 +217,7 @@ The hub log also writes the code name behind each line (`auto-score code`), for 
 | `Waiting: flywheel speeding up` | The flywheel is not at speed yet (`FLYWHEEL_NOT_AT_SPEED`). | Wait. If it never feeds, fresh battery. |
 | `Waiting: gate opening` | The gate arm opens only once the robot stands still, then swings open; the feeder starts once it is fully open (`GATE_OPENING`). | Stand still (about a quarter second). |
 | `4 counted: let go when empty` | 4 shots counted (one buzz pattern). The feeder keeps running while you hold RT. | All shot: let go. |
-| `Stopped: position unknown`, `Stopped: camera sees no tags` | The camera sees no HIVE tags, so the position or the UP cell is not known (`NO_POSE`, `HIVE_NOT_VISIBLE`). | Let go of RT. HIVE tipped? Press X. Back of the robot toward the HIVE, press again. |
+| `Stopped: position unknown`, `Stopped: camera sees no tags`, `Stopped: camera sees the OTHER goal` | The camera sees no tags of our HIVE, so the position or the UP cell is not known (`NO_POSE`, `HIVE_NOT_VISIBLE`). | Let go of RT. HIVE tipped? Press X. Back of the robot toward the HIVE, press again. |
 | `Stopped: no safe spot, open floor` | No safe spot to shoot from (`NO_FEASIBLE_POSE`). | Let go of RT. Open floor, press again. |
 | `Stopped: drive took too long`, `Stopped: robot blocked`, `Stopped: could not aim in time` | Blocked, or could not settle on the aim in time (`APPROACH_TIMEOUT`, `APPROACH_STALLED`, `ALIGN_TIMEOUT`). | Let go of RT. Clear the way. Camera check after the match. |
 | `Stopped: you pushed the left stick` | You pushed the left stick hard (`DRIVER_OVERRIDE`). | Let go of RT and press it again. |
@@ -284,7 +284,7 @@ A copy of the working configuration is `robot-config/Competition.xml`. The names
 
 ## Where the numbers live
 
-All files are in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/`. In Android Studio press `Shift` twice and type the file name.
+All files but `pedro/Constants.java` are in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/`. In Android Studio press `Shift` twice and type the file name.
 
 | To change | File |
 |---|---|
@@ -309,14 +309,18 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
   subsystems/   the robot parts: Launcher, Intake, MecanumDrive
   hardware/     wrappers for the Limelight, Pedro, the hub gyro and the gamepad buttons
   logic/        plain Java, tested on a laptop: geometry, field, vision, position, shooting,
-                driving, input, robotcheck, routes (autos as data), run (route runner), render (route pictures)
+                driving, input, robotcheck, routes (autos as data), run (route runner), render (route pictures),
+                booklet (drive team booklet), light (indicator light), text (screen lines)
+  kinetic/      runs the autos with Kinetic's follower and writes its auto files
   dashboard/    hooks for the Kinetic laptop app (docs/KINETIC.md)
   pedro/        Pedro Pathing settings and tuners
 TeamCode/src/main/java/com/kinetic/   Kinetic dashboard library (copied in: do not edit)
 TeamCode/src/test/                    unit tests
 docs/           guides; docs/autos/ = route pictures (generated: do not edit); docs/limelight/ = camera pipeline backup
 robot-config/   the robot configuration that worked on the robot (names: README "Robot configuration")
-tools/          scripts that draw the route pictures and search start poses
+limelight/      camera SnapScript (no robot code reads it yet)
+tools/          scripts that draw the route pictures, make the booklet, write the Kinetic auto files,
+                search start poses and compare pose logs
 doc/legal/      FTC SDK licence notices
 ```
 

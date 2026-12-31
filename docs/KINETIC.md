@@ -140,7 +140,7 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 1. "Shooter Tuner", PLAY, press **A**. Set the range to the tape number (D-pad left / right, or the **Range (in)** slider).
 2. Find the lowest speed that scores (D-pad up / down, or the **Speed (tps)** slider).
 3. **Shot table** tab: **Record row** (flywheel on). Same as **Y** on the gamepad.
-4. **Send live**, then INIT again. At the end of the day **Save on robot** and **Write to code**.
+4. STOP (the table is locked while an OpMode runs), **Send live**, then INIT again. At the end of the day **Save on robot** and **Write to code**.
 
 ## Mechanism Tuning
 
@@ -203,7 +203,7 @@ First run on the robot, wheels off the ground, then on the field at an empty spo
 2. **Controllers** page, **Source**: **Robot**, **Labels**: **The running OpMode**.
 3. **Export PNG** (Theme **Print**, **Both side by side**, **Binding table** on).
 
-Change the words in `ControlLabels.java` and [`CONTROLS.md`](CONTROLS.md) together.
+The words of this sheet ("BioBuzzRobot") are in `logic/booklet/ControllerBindings.java`; `ControlLabels.java` sends them. Change them and [`CONTROLS.md`](CONTROLS.md) together.
 
 ## Logs
 

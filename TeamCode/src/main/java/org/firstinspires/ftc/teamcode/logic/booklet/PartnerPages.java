@@ -78,9 +78,10 @@ final class PartnerPages {
                     .append("</td><td class=\"n\">").append(sec(PartnerTeamRoutes.waitStart(a)))
                     .append(" s</td><td class=\"n\"><b>").append(esc(AutoPages.tipBy(a))).append("</b></td></tr>\n");
         }
-        b.append("</table>\n<p class=\"caption\">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, route ")
-                .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_TIP_PARK))
-                .append(" shoots its 4 into our start UP cell first, if its camera sees that cell still UP.</p>\n");
+        b.append("</table>\n<p class=\"caption\">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, routes ")
+                .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_TIP_PARK)).append(" and ")
+                .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_SIDE_TIP_PARK))
+                .append(" first shoot 4 into our start UP cell, if the camera sees that cell still UP.</p>\n");
         // parkLength and zoneFree run along the alliance wall: the zone is only about 11.6 in deep
         b.append("<h2>Where We End</h2>\n<ul class=\"plain\">\n");
         List<Integer> general = new ArrayList<Integer>(tip1);

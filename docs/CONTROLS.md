@@ -61,7 +61,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 | Left stick | 1 | Drive. Robot-centric by default: stick up drives the robot's front forward. Menu switches to field-centric: stick up drives away from your alliance wall. While the robot drives itself, a small push does nothing and a hard push takes over until you let go of RT, LT or D-pad down. Field-centric needs the Pinpoint: while it is not READY the sticks drive robot-centric (one long rumble). | `Driving.BIOBUZZROBOT_FORWARD_REVERSED`, `BIOBUZZROBOT_STRAFE_REVERSED`, `BIOBUZZROBOT_DRIVE_SCALE`, `BIOBUZZROBOT_STICK_DEADBAND` |
 | Right stick, left / right | 1 | Turn (right = clockwise). Driving and turning at once: the drive keeps most of the power (full drive + full turn = drive 0.7, turn 0.3). | `Driving.BIOBUZZROBOT_TURN_REVERSED`, `BIOBUZZROBOT_TURN_SCALE`, `BIOBUZZROBOT_TURN_WHILE_DRIVING` |
 | **RT** (hold) | 1 | **Auto-score:** the robot drives to the closest spot in front of the UP cell, aims and shoots until you let go: no time limit. It feeds only when it stands still, the gate is open and the flywheel is at speed. One buzz pattern when 4 shots are counted. Does not start while the shovel is out: let go and press again once it is stowed. | `Controls.SHOOT_BUTTON` |
-| **LT** (hold) | 1 | **FLOWER collect** (come EMPTY, next to a FLOWER). The robot centers on the FLOWER, puts the shovel out, drives in slowly, takes the POLLEN with the intake (the shovel jogs and the robot wiggles), backs out and stows the shovel. One rumble = done. **Let go early:** the robot stops, but the shovel STAYS OUT until you have backed 8 in clear (or 3 s passed). No position, or no FLOWER near: LT puts the shovel out by hand with the intake on, and you drive. | `Controls.FLOWER_BUTTON`, `Shovel.*` |
+| **LT** (hold) | 1 | **FLOWER collect** (come EMPTY, next to a FLOWER). The robot centers on the FLOWER, puts the shovel out, drives in slowly, takes the POLLEN with the intake (the shovel jogs and the robot wiggles), backs out and stows the shovel. Two blips = done. **Let go early:** the robot stops, but the shovel STAYS OUT until you have backed 8 in clear (or 3 s passed). No position, or no FLOWER near: LT puts the shovel out by hand with the intake on, and you drive. | `Controls.FLOWER_BUTTON`, `Shovel.*` |
 | **D-pad down** (hold) | 1 | **Park assist:** the robot drives into its own LOADING ZONE and holds there. Let go to stop. Does not start while the shovel is out: let go and press again once it is stowed. | `Controls.PARK_BUTTON` |
 | **X** (press) | Either | **The other HIVE cell is UP.** Press it when the HIVE tipped and the `HIVE up` line still names the old side (one buzz). RT then drives to the new side; it shoots only once the camera sees that cell UP. If the camera sees otherwise, the camera wins. | `Controls.HIVE_FLIP_BUTTON` |
 | **D-pad up** (hold) | Either | **SHOOT by hand.** The flywheel spins up to 1125 ticks/s. The gate opens once the robot stands still, and the feeder runs once the flywheel is fast enough (822 ticks/s). Let go: the flywheel brakes and the gate closes. | `Controls.HAND_SHOOT_BUTTON`, `Shooter.MANUAL_TARGET_TPS`, `Shooter.MANUAL_MIN_TPS` |
@@ -77,7 +77,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 - While the robot auto-scores, D-pad up, RB and A do nothing. The intake runs only while the feeder feeds, so do not auto-score on top of loose POLLEN.
 - **Rule G407:** the robot may control at most 4 balls, POLLEN and NECTAR together. The robot does not count them: come to a FLOWER EMPTY, and with 4 inside do not pick up or push a NECTAR.
 - If you hold several: Y or B (clear a jam) beats shooting, and shooting beats intake. A works at any time when you shoot by hand (not during auto-score).
-- **Pre-spin:** when the camera sees our UP cell 72 in away or closer, the flywheel spins up by itself so RT shoots sooner. Gate closed, feeder off: nothing is shot. It brakes 1 s after the camera lost the cell. The `Auto-shoot` line says `PRE-SPIN`. (`AutoAimSettings.AutoShoot.PRESPIN_ENABLED`)
+- **Pre-spin:** when the camera sees our UP cell 72 in away or closer, the flywheel spins up by itself so RT shoots sooner. Gate closed, feeder off: nothing is shot. It brakes 1 s after the camera lost the cell. The `Shoot:` line says `PRE-SPIN`. (`AutoAimSettings.AutoShoot.PRESPIN_ENABLED`)
 - **Wall guard:** once clear of a FLOWER, a shovel still out is stowed at once if its swing could hit a wall, the HIVE or another FLOWER.
 - A hard push of the left stick (pushed more than 60% of the way for 0.15 s) cancels automatic driving. RT pressed while you are still driving: let the stick go once first, then a push cancels. (`AutoAimSettings.AutoShoot.DRIVER_OVERRIDE_STICK`, `DRIVER_OVERRIDE_SEC`)
 - `NO ODOMETRY: legacy drive, no auto-shoot`: the sticks drive robot-centric only. No View, auto-score, FLOWER collect or park; LT puts the shovel out by hand. The other buttons still work.
@@ -92,7 +92,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 
 **Park cue (END GAME).** From 100 s after PLAY the screen shows `PARK: leave in X s (drive Y s)`. Y = the drive time to the LOADING ZONE, X = when to leave, with 2 s for you to react. At 0 the line says `PARK: leave NOW` and the gamepad rumbles once. It only informs: it never drives the robot. It needs the `Position` line.
 
-**HIVE fill.** The `HIVE up` line says how many more of OUR POLLEN tip the UP cell, e.g. `HIVE up: AUDIENCE ~1 more to tip`. It counts AUTO and RT shots, not the partner's POLLEN or D-pad up shots, so it is the most still needed. `? more to tip` = not known until the camera sees a tip. `~0 more: tip not seen` = our count says it should have tipped.
+**HIVE fill.** The `HIVE up` line says how many more of OUR POLLEN tip the UP cell, e.g. `HIVE up: AUDIENCE ~1 more to tip`. It counts AUTO and RT shots, not the partner's POLLEN or D-pad up shots, so it is the most still needed. `? more to tip` = not known until the camera sees a tip. `~0: tip not seen` = our count says it should have tipped.
 
 ## "Manual TeleOp" (the backup TeleOp)
 
@@ -113,7 +113,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows. RB, LB, Y, B a
 
 - If you hold several: Y or B (clear a jam) beats shooting, and shooting beats intake. A works at any time.
 - You may control at most 4 balls, POLLEN and NECTAR together (rule G407). Nothing stops the intake here: with 4 inside, do not hold RB or push a NECTAR (for example one spilled from a tipped cell).
-- Until you hold View, the screen says `HEADING NOT ZEROED`. Before you drive, hold View with the robot facing away from you: toward the other alliance's wall, away from your own alliance wall (red or blue). Not toward the audience or the rear wall.
+- In field-centric drive, the screen says `HEADING NOT ZEROED` until you hold View. Before you drive field-centric, hold View with the robot facing away from you: toward the other alliance's wall, away from your own alliance wall (red or blue). Not toward the audience or the rear wall.
 - Not used: X, D-pad right, left stick press, right stick press.
 
 ## "00 Robot Check"
@@ -202,10 +202,13 @@ full extension, press B. Type the lines on the screen into `BioBuzzConstants.Sho
 TeleOp, group "5 Tuning". During INIT: D-pad left = RED, D-pad right = BLUE (`Controls.ALLIANCE_*_BUTTON`).
 No other buttons. The robot does not drive.
 
+## Path tests
+
+- "Pedro Path Test: Forward" and "Pedro Path Test: Strafe" (Autonomous, group "9 Tests"): path tests. PLAY, then **hold A** to drive. Letting go, X, B or Back stops the robot, and so does a robot that is blocked for 0.75 s, a lost gamepad, 0.5 s without the Driver Station, or 12 s. **Full power is allowed:** the robot drives at full path speed. When the Driver Station link drops it can still drive about 3 ft plus its stopping distance, so keep the whole 48 in path and 5 ft around it clear. First run: let go of A after about 1 ft. Not in competition mode.
+
 ## No buttons
 
 - "Pinpoint Live" and "Pedro Pose Live" (group "1 Start here"): the motors stay off; you push the robot by hand.
-- "Pedro Path Test: Forward" and "Pedro Path Test: Strafe" (Autonomous, group "9 Tests"): path tests. PLAY, then **hold A** to drive. Letting go, X, B or Back stops the robot, and so does a robot that is blocked for 0.75 s, a lost gamepad, 0.5 s without the Driver Station, or 12 s. **Full power is allowed:** the robot drives at full path speed. When the Driver Station link drops it can still drive about 3 ft plus its stopping distance, so keep the whole 48 in path and 5 ft around it clear. First run: let go of A after about 1 ft. Not in competition mode.
 - "Kinetic Device Tester" (group "Kinetic"): the Kinetic laptop app's **Hardware** page runs it.
 - "Kinetic Drive Tuning" (group "Kinetic"): the Kinetic laptop app's **Drive Tuning** page runs it ([`KINETIC.md`](KINETIC.md#kinetic-drive-tuning)).
 - "Kinetic Mechanism Tuning" (group "Kinetic"): the Kinetic laptop app's **Mechanisms** page runs it ([`KINETIC.md`](KINETIC.md#mechanism-tuning)).

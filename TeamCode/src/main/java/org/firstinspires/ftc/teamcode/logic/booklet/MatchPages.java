@@ -34,15 +34,15 @@ final class MatchPages {
                         + buttonName(Controls.FLOWER_BUTTON) + "** (shovel out), hold **" + buttonName(Controls.HAND_SHOOT_BUTTON)
                         + "**, robot still: gate opens; let go: flywheel stops, gate closes",
                 "Fresh battery",
-                "INIT **\"BioBuzzRobot\"**: no error, no `WARN`, `NO GATE SERVO` or `NO SHOVEL SERVO` line",
-                "`Drive: Pedro + Pinpoint` is shown",
+                "INIT **\"BioBuzzRobot\"**: no error, no `SETTINGS: ... warnings`, `NO GATE SERVO` or `NO SHOVEL SERVO` line",
+                "No `NO ODOMETRY` line",
                 "Exactly **" + GameRules.PRELOAD_POLLEN + " POLLEN** loaded",
                 "Gamepad 1: **Menu + A**. Optional gamepad 2: **Menu + B** (" + padTwoButtons() + " only)",
                 "STOP, then pick the auto (the Choosing the Auto page)");
         b.append("<div class=\"card\"><h2>Auto</h2>\n<ul class=\"ticks\">\n");
         tick(b, "INIT **\"Auto Route Picker\"** (30 s timer ON)");
-        // the picker starts RED every time: the BioBuzzRobot alliance does not carry over
-        tick(b, "Alliance: **" + red + "** RED, **" + blue + "** BLUE (starts RED)");
+        // the picker reopens on its last alliance (MenuMemory), RED after an app restart; the BioBuzzRobot alliance does not carry over
+        tick(b, "Alliance: **" + red + "** RED, **" + blue + "** BLUE (opens on the last one)");
         tick(b, "Pick the route");
         tick(b, "`Park` line: the end of the zone your partner leaves free (**" + buttonName(Controls.MENU_PARK_SIDE_BUTTON) + "** = other end)");
         tick(b, "Place the robot as the `Start` line says, then **hands off**");
