@@ -328,7 +328,7 @@ public final class PartnerTipRoutes {
         // zone length past our robot at the other end
         double free = side == ParkSide.RIGHT ? FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - bounds.maxY : bounds.minY - FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN;
         return String.format(Locale.ROOT, "Parks at the %s of the LOADING ZONE (%s for the drive team), overlapping it by %.1f in (PARK needs %.0f), standing %.1f in "
-                        + "off the wall so the LEAVE is kept too (QA21). %.1f in of the zone's length stays free at the %s for the partner.",
+                        + "off the wall so the LEAVE is kept too (QA21). %.1f in of the zone's length is free at the %s for the partner once we have parked.",
                 side.zoneEnd, side.label, RouteCatalog.parkDepth(park.x, park.y, park.headingDegrees()), AutoPlanning.Checker.PARK_MIN_OVERLAP_IN, bounds.minX,
                 free, side.other().zoneEnd);
     }

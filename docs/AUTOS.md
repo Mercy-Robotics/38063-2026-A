@@ -23,7 +23,7 @@ The set name says **who tips the HIVE first**. In the picker, **LB / RB** change
 Ask these in order:
 
 1. **What does the partner's auto do?** Does it shoot into our HIVE, and when is the tip COMPLETE? That picks the set.
-2. **Does the Limelight work?** If not, use route 1, 2, 10, 6 or 12.
+2. **Does the Limelight work?** If not, use route 1, 2, 6 or 12.
 3. **Is the partner's tip early enough?** It must be COMPLETE by the route's **tip by** time (table below). A later tip can mean fewer points.
 4. **Where and when does the partner park?** On most routes it must stay out of our LOADING ZONE until we have parked ([Park side](#park-side)).
 5. **Has the route passed its test box?** Prefer one that has.
@@ -87,8 +87,9 @@ Parked before us works only like this (an 18 in robot against our alliance wall,
 | 2 (10 on the practice field) | RIGHT | corner end | at most 5.5 in |
 | 3 | LEFT (press X) | HIVE end | at most 10 in |
 | 6 | RIGHT | corner end | at most 13 in |
+| 7, only with COASTSIDE CIRCUITS and only if they agreed | corner end (fixed) | HIVE end, by 11 s | at most 14.3 in |
 
-COASTSIDE CIRCUITS' park reaches up to 14.3 in, so it fits none of these. The TEAM ROUTES have their own plan.
+COASTSIDE CIRCUITS' park reaches up to 14.3 in, so it fits only route 7. The other TEAM ROUTES have their own plan.
 
 ## The 12 routes
 

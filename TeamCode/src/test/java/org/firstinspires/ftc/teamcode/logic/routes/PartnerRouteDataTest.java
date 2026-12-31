@@ -83,7 +83,7 @@ public class PartnerRouteDataTest {
         RouteAnalysis.StepInfo park = a.step(r.size() - 1);
         String note = park.step.note();
         assertTrue(note, note.contains(String.format(Locale.ROOT, "overlapping it by %.1f in (PARK needs", a.parkOverlapIn())));
-        assertTrue(note, note.contains(String.format(Locale.ROOT, "%.1f in of the zone's length stays free",
+        assertTrue(note, note.contains(String.format(Locale.ROOT, "%.1f in of the zone's length is free",
                 FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - Footprint.of(((Step.Park) park.step).pose()).bounds().maxY)));
         double wallGap = Footprint.of(((Step.Park) park.step).pose()).bounds().minX;
         assertTrue(note, note.contains(String.format(Locale.ROOT, "standing %.1f in off the wall", wallGap)));
