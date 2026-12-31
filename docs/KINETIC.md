@@ -248,7 +248,7 @@ Not yet checked on our robot with 1.9.39. Robot on blocks, one person at **STOP*
 - [ ] **K3** "Manual TeleOp", PLAY, move the left stick: **Wheels** (Drive tab) follows the stick. Loop time ____ ms.
 - [ ] **K4** "Shooter Tuner", PLAY, press **A**: the **Flywheel tuner** shows target, speed and 4 gains.
 - [ ] **K5** **Shot table** tab, **Record row**: the row shows on the laptop and the Driver Station. Then **Revert**.
-- [ ] **K6** Feed 3 POLLEN one at a time (nobody in front): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
+- [ ] **K6** Feed 3 POLLEN one at a time (nobody behind the robot): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
 - [ ] **K7** "Auto Route Picker", INIT: change the route and the alliance on the laptop, then on the gamepad. Both follow; the Field card draws the route.
 - [ ] **K8** PLAY a short route: marks `Auto step 1`, `Auto step 2` ... `Auto done` on the recording, in order.
 - [ ] **K9** "BioBuzzRobot", PLAY: press Menu, then the **Drive mode** card. The card follows Menu, the robot follows the card. The next run starts robot-centric. In field-centric click **Reset heading**: two blips, and stick up is the robot's front now.
