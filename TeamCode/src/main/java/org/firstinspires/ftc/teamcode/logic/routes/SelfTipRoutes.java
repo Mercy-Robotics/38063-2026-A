@@ -289,7 +289,7 @@ public final class SelfTipRoutes {
             rearBankVolley(b, shots, held);
         }
         return parkAfterTheRearBank(b, park, "Parks at the " + side.zoneEnd + " of the LOADING ZONE (" + side.label + " for the drive team), front toward the red wall, "
-                + oneDecimal(park.x - FRONT) + " in off it so the LEAVE is kept (QA21). The " + side.other().zoneEnd + " of the zone stays free for the partner.").build();
+                + oneDecimal(park.x - FRONT) + " in off it so the LEAVE is kept (QA21). The " + side.other().zoneEnd + " of the zone is free for the partner once we have parked.").build();
     }
 
     private static String oneDecimal(double v) {
