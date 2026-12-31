@@ -8,6 +8,7 @@ The other guides:
 
 * [`docs/CONTROLS.md`](docs/CONTROLS.md): every button of every OpMode.
 * [`docs/AUTOS.md`](docs/AUTOS.md): the 12 autonomous routes, how to pick one, the partner-team routes, and the test checklist for the new autos. Pictures: [`docs/autos/index.html`](docs/autos/index.html).
+* [`docs/ROBOT-DAY.md`](docs/ROBOT-DAY.md): the first day back at the robot: what to test, in order, after code that only ran in simulation.
 * [`docs/KINETIC.md`](docs/KINETIC.md): the Kinetic laptop app (what the robot sends, tuning, competition mode, updates).
 * [`docs/booklet/BIOBUZZ-drive-team-booklet.pdf`](docs/booklet/BIOBUZZ-drive-team-booklet.pdf): the drive team booklet to print ([Print the drive team booklet](#print-the-drive-team-booklet)).
 

@@ -215,6 +215,7 @@ Change the words in `ControlLabels.java` and [`CONTROLS.md`](CONTROLS.md) togeth
 **Test Day** turns a Markdown file with `- [ ]` boxes into a checklist. Click **Open…** and pick:
 
 * [`docs/AUTOS.md`](AUTOS.md#new-auto-test-checklist): the new-auto test checklist;
+* [`docs/ROBOT-DAY.md`](ROBOT-DAY.md): the first day back at the robot;
 * this file: [Kinetic checks to do later](#kinetic-checks-to-do-later);
 * [`README.md`](../README.md#before-an-event): the steps before an event.
 
