@@ -81,7 +81,7 @@ public class WallMeasureTest {
         return Math.hypot(dx, dy);
     }
 
-    /** Exact outline: every time window in which our robot is closer than 1 in to a partner (18 x 18 in, on the wall) parked at the other end. */
+    /** The farthest a partner parked at the other end may reach into the zone so that our whole route passes it 3 in away. */
     @Test
     public void partnerAtTheOtherEnd() {
         for (AutoRoute planned : RouteCatalog.all()) {
@@ -90,32 +90,27 @@ public class WallMeasureTest {
             }
             for (ParkSide side : ParkSide.values()) {
                 RouteAnalysis a = RouteCatalog.withParkSide(planned, side).analyze();
-                boolean partnerAtHiveEnd = side == ParkSide.LEFT;
-                for (double reach : new double[] {4.0, 8.0, 13.2}) {
-                    double edge = partnerAtHiveEnd ? 94.584 + reach : 117.274 - reach;
-                    Rect box = partnerAtHiveEnd ? new Rect(0.0, 18.0, edge - 18.0, edge) : new Rect(0.0, 18.0, edge, edge + 18.0);
-                    StringBuilder w = new StringBuilder();
-                    for (RouteAnalysis.StepInfo info : a.steps()) {
-                        double from = Double.NaN;
-                        double to = Double.NaN;
+                StringBuilder w = new StringBuilder();
+                for (double depth : new double[] {18.0, 14.0}) {
+                    double most = Double.NaN;
+                    double lastBad = 0.0;
+                    for (double reach = 0.0; reach <= 16.0; reach += 0.1) {
+                        double edge = side == ParkSide.LEFT ? 94.584 + reach : 117.274 - reach;
+                        Rect box = side == ParkSide.LEFT ? new Rect(0.0, depth, edge - 18.0, edge) : new Rect(0.0, depth, edge, edge + 18.0);
                         double least = Double.POSITIVE_INFINITY;
-                        for (double t = info.startSec; t <= info.endSec(); t += 0.05) {
-                            for (Pose2 q : a.posesDuring(info, t, Math.min(t + 0.05, info.endSec()))) {
-                                double g = Footprint.of(q).signedGap(box);
-                                if (g < 1.0) {
-                                    from = Double.isNaN(from) ? t : from;
-                                    to = t;
-                                    least = Math.min(least, g);
-                                }
+                        for (RouteAnalysis.StepInfo info : a.steps()) {
+                            for (Pose2 q : a.posesDuring(info, 0.0, Double.POSITIVE_INFINITY)) {
+                                least = Math.min(least, Footprint.of(q).signedGap(box));
                             }
                         }
-                        if (!Double.isNaN(from)) {
-                            w.append(String.format(Locale.ROOT, " [%s %.1f-%.1f s: %.1f]", info.step.kind(), from, to, least));
+                        if (least < 3.0) {
+                            break;
                         }
+                        most = reach;
                     }
-                    System.out.println(String.format(Locale.ROOT, "WALL exact %d %s reach %.1f end %.1f s:%s", RouteCatalog.menuNumber(planned.id()), side, reach,
-                            a.totalSeconds(), w.length() == 0 ? " clear" : w));
+                    w.append(String.format(Locale.ROOT, "  %.0f in deep: %.1f", depth, most));
                 }
+                System.out.println(String.format(Locale.ROOT, "WALL reach %d %s:%s", RouteCatalog.menuNumber(planned.id()), side, w));
             }
         }
     }
