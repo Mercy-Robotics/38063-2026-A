@@ -860,12 +860,12 @@ public final class RouteWorld extends ShootWorld {
     }
 
     /**
-     * True where a GARDEN pick-up starts, in the step before it (planned to end with the side on that wall) or right after it (cut short
-     * while it slid onto the wall): as near to that spot as the slide corrects.
+     * True where a GARDEN pick-up starts, in the step before it (planned to end with the side on that wall) or after it (cut short while
+     * it slid onto the wall; the park guard then skips steps): as near to that spot as the slide corrects.
      */
     private boolean atGardenLineUp() {
         int i = executor.stepIndex();
-        for (int g : new int[] {i - 1, i + 1}) {
+        for (int g = 0; g <= i + 1; g++) {
             if (isGarden(g) && pose().distanceTo(plan.step(g).from) <= BioBuzzConstants.Auto.GARDEN_SEAT_MAX_CORRECTION_IN) {
                 return true;
             }
