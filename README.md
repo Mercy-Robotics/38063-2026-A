@@ -104,7 +104,7 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
    **LB / RB** = previous / next set. **D-pad down / up** = next / previous route in that set (it wraps inside the set).
    It opens on `Set 1/4: SELF TIP` and route 1 (`Route 1/12: SHOOT 4, SIDE FLOWER, SHOOT 4,` then `FLOWER, PARK` on the next line). **D-pad left** = RED, **D-pad right** = BLUE.
    After an earlier INIT (until the robot app restarts) it opens on that INIT's route, alliance and park side: check them.
-   **X** = park at the other end of the LOADING ZONE (LEFT / RIGHT as you see it). The `Park` line shows the side. Ask the partner where it parks and take the other end ([Park side](docs/AUTOS.md#park-side)).
+   **X** = park at the other end of the LOADING ZONE (LEFT / RIGHT as you see it). The `Park` line shows the side. Ask the partner where and when it parks: on most routes it must stay out of the zone until our robot has parked ([Park side](docs/AUTOS.md#park-side)).
 3. **Place the robot** in the tile the `Start` line names, for example `Start C1: Front on audience wall,` (it goes on below: `centered on C1`).
    Put the side it names against that wall, square to the floor tiles ([Place the robot](docs/AUTOS.md#place-the-robot)).
    The robot believes it stands where the screen says. Then **hands off**: about 1 s after the robot is still, the Pinpoint gyro is
@@ -130,7 +130,7 @@ With the backup "Manual TeleOp", only for field-centric (Menu): face the robot a
 
 * Hold **RT**: auto-score (drive to the UP cell, aim, shoot). The flywheel and feeder keep going until you let go: no time limit. Hold **D-pad down**: park in our LOADING ZONE. Let go to stop either one.
 * Pre-spin: when the camera sees our UP cell 72 in away or closer, the flywheel spins up by itself before RT (gate closed, feeder off: nothing is shot). A spinning flywheel with RT up is normal.
-* Come EMPTY to a FLOWER (rule G407: at most 4 balls). Next to it, hold **LT** until one rumble: the robot collects the POLLEN with the shovel, backs out and stows it ([how it works](docs/CONTROLS.md#biobuzzrobot-the-competition-teleop)). Let go early: the shovel stays out until you have backed clear. RT and D-pad down wait while the shovel is out: let go and press again.
+* Come EMPTY to a FLOWER (rule G407: at most 4 balls). Next to it, hold **LT** until two blips: the robot collects the POLLEN with the shovel, backs out and stows it ([how it works](docs/CONTROLS.md#biobuzzrobot-the-competition-teleop)). Let go early: the shovel stays out until you have backed clear. RT and D-pad down wait while the shovel is out: let go and press again.
 * Driving and turning at once: the drive keeps most of the power, the turn gets the rest.
 * **Y** or **B** cancels auto-score. A hard push of the left stick cancels any automatic driving. If you press RT while still driving, let the stick go once first.
 * **X**: the HIVE tipped and the `HIVE up` line still names the old side. The robot then uses the other cell, once the camera sees it.
