@@ -90,9 +90,9 @@ public class FlowerCollectPlanTest {
         assertEquals("nothing left", 0, second.pollenAfter);
     }
 
-    /** With the shipped 0.55 s the shovel is in long before the end (no FLOWER_COLLECT error on that drive, no stow first). */
+    /** The shipped shovel swings in on the way; a 2 s one stows first. Neither gets a FLOWER_COLLECT error on the next drive. */
     @Test
-    public void theNextDriveIsCheckedWhileTheShovelSwingsIn() {
+    public void theShovelStowsFirstOnlyIfItIsTooSlowToSwingInOnTheWay() {
         Pose2 clear = FlowerCollectPlan.plan(RED, 0).clear;
         AutoRoute r = emptyThenCollect().driveLinear(clear.x, 12.5, -90).build();
         assertEquals(0, collectErrorsAt(RouteValidator.check(r), 4));

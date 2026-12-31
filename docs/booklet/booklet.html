@@ -35,7 +35,7 @@ li { margin: 0 0 3pt; }
 li::marker { color: #6B7280; }
 .caption { font-size: 9pt; color: #6B7280; margin-top: 4pt; }
 .lbl { font-weight: bold; color: #15181D; }
-.ds { font-style: normal; font-size: 0.92em; background: #F4F5F7; border: 0.75pt solid #E5E7EB; padding: 0 3pt; border-radius: 3pt; white-space: nowrap; margin: 0 1pt; }
+.ds { font-style: normal; font-size: 0.92em; background: #F4F5F7; border: 0.75pt solid #E5E7EB; padding: 0 2pt; border-radius: 3pt; white-space: nowrap; }
 .cap { display: inline-block; min-width: 18pt; text-align: center; font-weight: bold; font-size: 9.5pt; background: #15181D; color: #FFFFFF; border-radius: 3pt; padding: 0.5pt 4pt; margin-right: 6pt; white-space: nowrap; }
 ul.plain { list-style: none; padding-left: 0; }
 ul.plain > li { padding-left: 10pt; position: relative; margin-bottom: 5pt; }
@@ -109,6 +109,7 @@ table.index td { padding: 8pt 0.08in 8pt 0; border-bottom: 0.75pt solid #E5E7EB;
 table.index tr.first td { border-top: 1.2pt solid #15181D; }
 table.index.dense { font-size: 11pt; }
 table.index.dense td { padding: 3pt 0.08in 3pt 0; }
+table.index.dense td.n { padding-right: 0.18in; }
 .stats { display: flex; gap: 0.2in; margin-bottom: 12pt; }
 .stats .stat { flex: 1 1 0; background: #F4F5F7; border-radius: 5pt; padding: 7pt 9pt; }
 .stats .stat b { display: block; font-size: 14pt; line-height: 1.1; }
@@ -182,7 +183,7 @@ ul.plain.big > li::before { top: 6pt; width: 5pt; height: 5pt; }
 #choose-guide ul.tips { font-size: 10.5pt; margin-top: 14pt; }
 #choose-guide .cap { font-size: 11pt; }
 #partner table.md { font-size: 11pt; }
-#partner table.md th, #partner table.md td { padding: 5pt 0.08in 5pt 0; }
+#partner table.md th, #partner table.md td { padding: 5pt 0.12in 5pt 0; }
 #partner h2 { font-size: 10pt; margin: 16pt 0 8pt; }
 #partner ul.plain, #partner ul.ticks { font-size: 12pt; }
 #partner ul.plain > li, #partner .ticks > li { margin-bottom: 10pt; }
@@ -235,8 +236,8 @@ table.timeline .bcol { width: 19pt; }
 <ul class="ticks">
 <li><span class="box"></span>Pit test in <b>&quot;BioBuzzRobot&quot;</b>, POLLEN out: drive, <b>RB</b>, <b>Y B A</b>, <b>LT</b> (shovel out), hold <b>D-pad up</b>, robot still: gate opens; let go: flywheel stops, gate closes</li>
 <li><span class="box"></span>Fresh battery</li>
-<li><span class="box"></span>INIT <b>&quot;BioBuzzRobot&quot;</b>: no error, no <span class="ds">WARN</span>, <span class="ds">NO GATE SERVO</span> or <span class="ds">NO SHOVEL SERVO</span> line</li>
-<li><span class="box"></span><span class="ds">Drive: Pedro + Pinpoint</span> is shown</li>
+<li><span class="box"></span>INIT <b>&quot;BioBuzzRobot&quot;</b>: no error, no <span class="ds">SETTINGS: ... warnings</span>, <span class="ds">NO GATE SERVO</span> or <span class="ds">NO SHOVEL SERVO</span> line</li>
+<li><span class="box"></span>No <span class="ds">NO ODOMETRY</span> line</li>
 <li><span class="box"></span>Exactly <b>4 POLLEN</b> loaded</li>
 <li><span class="box"></span>Gamepad 1: <b>Menu + A</b>. Optional gamepad 2: <b>Menu + B</b> (X, D-pad up, RB, Y, B, A only)</li>
 <li><span class="box"></span>STOP, then pick the auto (page 4)</li>
@@ -245,9 +246,9 @@ table.timeline .bcol { width: 19pt; }
 <div class="card"><h2>Auto</h2>
 <ul class="ticks">
 <li><span class="box"></span>INIT <b>&quot;Auto Route Picker&quot;</b> (30 s timer ON)</li>
-<li><span class="box"></span>Alliance: <b>D-pad left</b> RED, <b>D-pad right</b> BLUE (starts RED)</li>
+<li><span class="box"></span>Alliance: <b>D-pad left</b> RED, <b>D-pad right</b> BLUE (opens on the last one)</li>
 <li><span class="box"></span>Pick the route</li>
-<li><span class="box"></span><span class="ds">Park</span> line: the end of the zone your partner leaves free (<b>X</b> = other end)</li>
+<li><span class="box"></span><span class="ds">Park</span> line: the agreed end (<b>X</b> = other end). Partner parks after us (TEAM ROUTES: as agreed)</li>
 <li><span class="box"></span>Place the robot as the <span class="ds">Start</span> line says, then <b>hands off</b></li>
 <li><span class="box"></span>Wait for <span class="ds">Gyro: OK</span> and <span class="ds">&gt;&gt;&gt; READY</span>, stand back, PLAY</li>
 </ul>
@@ -426,15 +427,14 @@ table.timeline .bcol { width: 19pt; }
 <h2>Pick the First Row That Is True</h2>
 <ol class="pick">
 <li><span class="when">Our shooter is broken</span><span class="arrow">→</span><span class="what">NO TIP <span class="det">6</span></span></li>
-<li><span class="when">Our camera does not work</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2, 10 (or NO TIP 6)</span></span></li>
-<li><span class="when">Partner is <b>COASTSIDE CIRCUITS</b></span><span class="arrow">→</span><span class="what">Route 7 WATER BEARS</span></li>
-<li><span class="when">Partner is <b>MERCY MECHS</b></span><span class="arrow">→</span><span class="what">Route 8 M&amp;Ms</span></li>
+<li><span class="when">Our camera does not work</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2 or 6</span></span></li>
+<li><span class="when">Partner is <b>COASTSIDE CIRCUITS</b></span><span class="arrow">→</span><span class="what">Route 7 WATER BEARS <span class="det">for now only if they do not park</span></span></li>
+<li><span class="when">Partner is <b>MERCY MECHS</b></span><span class="arrow">→</span><span class="what">Route 8 M&amp;Ms <span class="det">or 12: we tip first</span></span></li>
 <li><span class="when">Partner is <b>TEAM M</b></span><span class="arrow">→</span><span class="what">Route 9 M²</span></li>
-<li><span class="when">Partner tips our HIVE first, COMPLETE by 6.2–10.1 s</span><span class="arrow">→</span><span class="what">PARTNER TIP <span class="det">3–5, 11</span></span></li>
-<li><span class="when">Anything else</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2, 10</span></span></li>
+<li><span class="when">Partner tips our HIVE first, COMPLETE by 7.1–10.1 s</span><span class="arrow">→</span><span class="what">PARTNER TIP <span class="det">3–5</span></span></li>
+<li><span class="when">Anything else</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2</span></span></li>
 </ol>
 <ul class="tips">
-<li><b>Partner parks at our HIVE end?</b> Press <b>X</b>: we park LEFT, at the corner end (not on TEAM ROUTES: their park is agreed).</li>
 <li><b>A TEAM ROUTE?</b> Read the partner's page together (COASTSIDE CIRCUITS: page 7, MERCY MECHS: page 8, TEAM M: page 9).</li>
 <li><b>Running late?</b> AUTO drops extra shots, pick-ups and the tip wait to still park. Never the volley that tips the HIVE, never a partner hold.</li>
 </ul>
@@ -454,6 +454,7 @@ table.timeline .bcol { width: 19pt; }
 <ul class="tips">
 <li><b>SELF TIP:</b> both our FLOWERS free → 1 (ends about 29 s). Partner wants a FLOWER → 2 (GARDEN, ends about 21 s).</li>
 <li><b>PARTNER TIP:</b> rear FLOWER free (BLUE: audience) → 3, tip by 10.1 s; SIDE FLOWER free → 4, by 8.2 s; no FLOWER free → 5 (GARDEN), by 7.1 s. Tip later? SELF TIP, and they do not shoot our HIVE first.</li>
+<li><b>Partner parks too?</b> We drive through most of the LOADING ZONE: they come in after we park. Parked before us only with route 2 (corner end, 5.5 in at most), 3 with <b>X</b> (HIVE end, 10 in) or 6 (corner end, 13 in). TEAM ROUTES: as agreed.</li>
 </ul>
 </div>
 </div>
@@ -475,18 +476,20 @@ table.timeline .bcol { width: 19pt; }
 <tr class="first"><td class="n">7</td><td>WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</td><td>A3 / F4</td><td>26 s</td><td class="n">28</td><td>11.3 s (page 7)</td><td>Parks, 8 points</td><td class="n">17</td></tr>
 <tr><td class="n">8</td><td>M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</td><td>B6 / E1</td><td>27 s</td><td class="n">28</td><td>9.8 s (page 8)</td><td>Parks, 8 points</td><td class="n">18</td></tr>
 <tr><td class="n">9</td><td>M²: WAIT, SHOOT 2, PARK</td><td>C6 / D1</td><td>17 s</td><td class="n">8</td><td>8.8 s (page 9)</td><td>Parks, 8 points</td><td class="n">19</td></tr>
-<tr class="first"><td class="n">10</td><td>SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK</td><td>C1 / D6</td><td>22 s</td><td class="n">28</td><td>–</td><td>–</td><td class="n">20</td></tr>
-<tr class="first"><td class="n">11</td><td>WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK</td><td>B6 / E1</td><td>27 s</td><td class="n">28</td><td>6.2 s</td><td>Shoots 4 if UP, parks, 28 points</td><td class="n">21</td></tr>
+<tr class="first"><td class="n">10</td><td>SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK <b>(practice only)</b></td><td>C1 / D6</td><td>22 s</td><td class="n">28</td><td>–</td><td>–</td><td class="n">20</td></tr>
+<tr class="first"><td class="n">11</td><td>WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK <b>(practice only)</b></td><td>B6 / E1</td><td>27 s</td><td class="n">28</td><td>6.2 s</td><td>Shoots 4 if UP, parks, 28 points</td><td class="n">21</td></tr>
 <tr class="first"><td class="n">12</td><td>M&amp;Ms FIRST: SHOOT 4, SIDE FLOWER, PARK</td><td>C1 / D6</td><td>15 s</td><td class="n">28</td><td>–</td><td>–</td><td class="n">22</td></tr>
 </tbody>
 </table>
 <p class="caption">Points are ours only: LEAVE 3, PARK 5, our tip 20.</p>
+<p class="caption"><b>"Kinetic Auto Routes" is not for matches yet.</b> Its route 1 is planned to park at 30.3 s, after AUTO ends: do not count on its PARK points until it was timed on the real robot. The table is for "Auto Route Picker".</p>
 </div>
 <footer><span class="ft">Mercy Bears 38063  ·  Drive Team Booklet</span><span class="pg">5</span></footer>
 </section>
 <section class="page" id="partner" data-page="6" data-title="For Our Alliance Partner">
 <header><span class="kicker">ALLIANCE PARTNER</span><h1>For Our Alliance Partner</h1></header>
 <div class="content">
+<p class="if" style="margin-top:0"><b>Do not park in our LOADING ZONE before we have parked, except as in the table below. TEAM ROUTES: do what your page says.</b></p>
 <div class="cols2">
 <div>
 <div class="stats">
@@ -497,8 +500,8 @@ table.timeline .bcol { width: 19pt; }
 <h2>What We Can Do in AUTO</h2>
 <table class="md autos">
 <tr><th>Set</th><th>Our Robot</th><th>From You</th></tr>
-<tr><td><b>SELF TIP</b> 1–2, 10</td><td>Tips our HIVE with its 4 pre-loads from tile C1 (BLUE: D6)</td><td>Do not shoot our HIVE first</td></tr>
-<tr><td><b>PARTNER TIP</b> 3–5, 11</td><td>Waits for its camera to see YOUR tip, then shoots</td><td>Tip, COMPLETE by the time on the right</td></tr>
+<tr><td><b>SELF TIP</b> 1–2</td><td>Tips our HIVE with its 4 pre-loads from tile C1 (BLUE: D6)</td><td>Do not shoot our HIVE first</td></tr>
+<tr><td><b>PARTNER TIP</b> 3–5</td><td>Waits for its camera to see YOUR tip, then shoots</td><td>Tip, COMPLETE by the time on the right</td></tr>
 <tr><td><b>NO TIP</b> 6</td><td>Leaves the wall and parks</td><td>Nothing</td></tr>
 <tr><td><b>TEAM ROUTES</b> 7–9, 12</td><td>For COASTSIDE CIRCUITS, MERCY MECHS and TEAM M</td><td>COASTSIDE CIRCUITS: page 7, MERCY MECHS: page 8, TEAM M: page 9</td></tr>
 </table>
@@ -516,15 +519,19 @@ table.timeline .bcol { width: 19pt; }
 <tr><td class="n">3</td><td>WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">2.4 s</td><td class="n"><b>10.1 s</b></td></tr>
 <tr><td class="n">4</td><td>WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">1.2 s</td><td class="n"><b>8.2 s</b></td></tr>
 <tr><td class="n">5</td><td>WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">1.2 s</td><td class="n"><b>7.1 s</b></td></tr>
-<tr><td class="n">11</td><td>WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">1.2 s</td><td class="n"><b>6.2 s</b></td></tr>
 </table>
-<p class="caption">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, route 5 shoots its 4 into our start UP cell first, if its camera sees that cell still UP.</p>
+<p class="caption">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, route 5 first shoots 4 into our start UP cell, if the camera sees that cell still UP.</p>
 <h2>Where We End</h2>
 <ul class="plain">
-<li><b>PARK, routes 1–6, 10–11</b>: we fill the HIVE end of our LOADING ZONE, 6.5 in along the wall (the rest of our robot sits outside the zone). The other 16.2 in (corner end) stay free for you.</li>
-<li><b>Need the HIVE end?</b> Tell us: we park at the corner end instead.</li>
-<li><b>TEAM ROUTES 7–9, 12</b>: the park is on your page.</li>
+<li><b>Routes 1–6</b> fill the HIVE end of our LOADING ZONE, 6.5 in along the wall. After that you can use the corner end, 13 in at most.</li>
+<li><b>We park at</b> about 29 s (route 1), 21 s (route 2), 27 s (routes 3–5), 1 s (route 6). After 27 s is often too late for your PARK points.</li>
 </ul>
+<h2>Parked Before Us: How Far Into the Zone</h2>
+<table class="md tight">
+<tr><td>Route 2</td><td>corner end, on our wall</td><td>5.5 in at most</td></tr>
+<tr><td>Route 3, park LEFT</td><td>HIVE end, on our wall</td><td>10 in at most</td></tr>
+<tr><td>Route 6</td><td>corner end, on our wall</td><td>13 in at most</td></tr>
+</table>
 </div>
 </div>
 </div>
@@ -538,7 +545,8 @@ table.timeline .bcol { width: 19pt; }
 <div class="box-must"><h3>COASTSIDE CIRCUITS Must</h3>
 <ul>
 <li>Tip our HIVE, COMPLETE by <b>11.3 s</b> (usually 8 s). We wait until 12.1 s.</li>
-<li>Be <b>parked by 11 s</b>: HIVE end of the zone, on our alliance wall, at most <b>16.4 in</b> along the wall from the zone's HIVE end.</li>
+<li>For now, <b>stay out of our LOADING ZONE</b> in AUTO. If you park there, our robot passes only <b>0.96 in</b> from you and can be 1.5 in or more off: <b>contact is possible</b>.</li>
+<li>Only if both teams agree to that gap: be <b>parked by 11 s</b>: HIVE end of the zone, on our alliance wall, at most <b>16.4 in</b> along the wall from the zone's HIVE end.</li>
 </ul>
 </div>
 <div class="box-must never"><h3>COASTSIDE CIRCUITS Must Not</h3>
@@ -558,8 +566,8 @@ table.timeline .bcol { width: 19pt; }
 <tr><td>2:26–2:21.5</td><td>4–8.5</td><td></td><td><div class="st"><span class="bcol"><span class="badge" style="background: #5d4037; border-color: #5d4037; color: #FFFFFF">5</span></span><span class="stx">Wait for tip (until 12.1 s)</span></div></td></tr>
 <tr><td>2:22</td><td>8</td><td>HIVE tipped: the rear cell is UP</td><td></td></tr>
 <tr><td>2:21.5–2:17.7</td><td>8.5–12.3</td><td></td><td><div class="st"><span class="bcol"><span class="badge" style="background: #1565c0; border-color: #1565c0; color: #FFFFFF">6</span></span><span class="stx">Shoot 4 into new UP cell</span></div></td></tr>
-<tr><td>2:21–2:19</td><td>9–11</td><td>Crossing: drives past the rear-wall end of the HIVE into our LOADING ZONE</td><td></td></tr>
-<tr class="deadline"><td>2:19</td><td>11</td><td><b>Parked</b> at the zone's HIVE end</td><td><span class="ev">Earliest our robot may drive into your way (only if early)</span></td></tr>
+<tr><td>2:21–2:19</td><td>9–11</td><td>Only if agreed: crosses past the rear-wall end of the HIVE into our LOADING ZONE</td><td></td></tr>
+<tr class="deadline"><td>2:19</td><td>11</td><td><b>Parked</b> at the zone's HIVE end (only if agreed)</td><td><span class="ev">Earliest our robot may drive into your way (only if early)</span></td></tr>
 <tr class="deadline"><td>2:18.7</td><td>11.3</td><td><b>Tip COMPLETE by now</b> (the latest)</td><td></td></tr>
 <tr class="deadline"><td>2:17.9</td><td>12.1</td><td></td><td><span class="ev">No tip seen by now: we skip the shot and park</span></td></tr>
 <tr><td>–</td><td>only if early</td><td></td><td><div class="st"><span class="bcol"><span class="badge" style="background: #5d4037; border-color: #5d4037; color: #FFFFFF">7</span></span><span class="stx">If early, hold until 11 s</span></div></td></tr>
@@ -2163,7 +2171,7 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;B6, BLUE tile&nbsp;E1; front on the rear wall (BLUE: audience wall), robot's left edge on the line between A6 and B6 (BLUE:&nbsp;F1 and E1)</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile B6)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r3r-svg-title r3r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r3r-svg-title">Route 3: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 10.4 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - RED alliance</title>
+<title id="r3r-svg-title">Route 3: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 10.1 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - RED alliance</title>
 <desc id="r3r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 3 &#183; WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the RED alliance: Start tile B6  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start B6, front on wall (at 0 s); 2 Drive off wall (0-1.1 s); 3 Drive past FLOWER (HIVE side) (1.1-2.4 s); 4 Wait for tip (until 16.3 s) (planned 2.4-7.9 s); 5 Shoot 4 into new UP cell (7.9-11.5 s); 6 Drive to FLOWER (11.5-12.5 s); 7 Collect FLOWER (skip if no tip) (12.5-19.1 s); 8 Back to shot spot (19.1-20.3 s); 9 Shoot 4, tips the HIVE (+20 points) (20.3-24 s); 10 Drive clear of fallen POLLEN (24-25.2 s); 11 Drive to LOADING ZONE (25.2-26.9 s); 12 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 10.1 s (usually at 7.4 s; LEFT park: 10.3 s). A tip our camera sees after 10.9 s (LEFT park: 11.1 s): decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 16.3 s (LEFT park: 16.5 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks.</desc>
 <rect id="r3r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r3r-field">
@@ -2837,7 +2845,7 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile E1)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r3b-svg-title r3b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r3b-svg-title">Route 3: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 10.4 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - BLUE alliance</title>
+<title id="r3b-svg-title">Route 3: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 10.1 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - BLUE alliance</title>
 <desc id="r3b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 3 &#183; WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile E1  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start E1, front on wall (at 0 s); 2 Drive off wall (0-1.1 s); 3 Drive past FLOWER (HIVE side) (1.1-2.4 s); 4 Wait for tip (until 16.3 s) (planned 2.4-7.9 s); 5 Shoot 4 into new UP cell (7.9-11.5 s); 6 Drive to FLOWER (11.5-12.5 s); 7 Collect FLOWER (skip if no tip) (12.5-19.1 s); 8 Back to shot spot (19.1-20.3 s); 9 Shoot 4, tips the HIVE (+20 points) (20.3-24 s); 10 Drive clear of fallen POLLEN (24-25.2 s); 11 Drive to LOADING ZONE (25.2-26.9 s); 12 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 10.1 s (usually at 7.4 s; LEFT park: 10.3 s). A tip our camera sees after 10.9 s (LEFT park: 11.1 s): decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 16.3 s (LEFT park: 16.5 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks.</desc>
 <rect id="r3b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r3b-field">
@@ -3536,7 +3544,7 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;B6, BLUE tile&nbsp;E1; front on the rear wall (BLUE: audience wall), robot's left edge on the line between A6 and B6 (BLUE:&nbsp;F1 and E1)</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile B6)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r4r-svg-title r4r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r4r-svg-title">Route 4: WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 8.5 s, partner takes the FLOWER behind the cell, turn, shoot 4, collect our side-wall FLOWER, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - RED alliance</title>
+<title id="r4r-svg-title">Route 4: WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 8.2 s, partner takes the FLOWER behind the cell, turn, shoot 4, collect our side-wall FLOWER, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - RED alliance</title>
 <desc id="r4r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 4 &#183; WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK for the RED alliance: Start tile B6  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start B6, front on wall (at 0 s); 2 Short step, back facing cell (0-1.2 s); 3 Wait for tip (until 15.7 s) (planned 1.2-6 s); 4 Shoot 4 into new UP cell (6-9.8 s); 5 Drive the side corridor (skip if no tip) (9.8-12.3 s); 6 Collect SIDE FLOWER (skip if no tip) (12.3-18.8 s); 7 Corridor back to shot spot (18.8-21.3 s); 8 Shoot 4, tips the HIVE (+20 points) (21.3-25 s); 9 Drive to LOADING ZONE (25-26.9 s); 10 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 8.2 s (usually at 5.5 s; LEFT park: 8.5 s). That is faster than our own anchor tip (complete at 8.7 s). A tip our camera sees after 9.0 s (LEFT park: 9.3 s): decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 15.7 s (LEFT park: 15.3 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks.</desc>
 <rect id="r4r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r4r-field">
@@ -4152,7 +4160,7 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile E1)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r4b-svg-title r4b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r4b-svg-title">Route 4: WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 8.5 s, partner takes the FLOWER behind the cell, turn, shoot 4, collect our side-wall FLOWER, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - BLUE alliance</title>
+<title id="r4b-svg-title">Route 4: WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 8.2 s, partner takes the FLOWER behind the cell, turn, shoot 4, collect our side-wall FLOWER, shoot its 4 (our tip), park; a later tip: collect and park holding 4 - BLUE alliance</title>
 <desc id="r4b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 4 &#183; WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile E1  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start E1, front on wall (at 0 s); 2 Short step, back facing cell (0-1.2 s); 3 Wait for tip (until 15.7 s) (planned 1.2-6 s); 4 Shoot 4 into new UP cell (6-9.8 s); 5 Drive the side corridor (skip if no tip) (9.8-12.3 s); 6 Collect SIDE FLOWER (skip if no tip) (12.3-18.8 s); 7 Corridor back to shot spot (18.8-21.3 s); 8 Shoot 4, tips the HIVE (+20 points) (21.3-25 s); 9 Drive to LOADING ZONE (25-26.9 s); 10 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 8.2 s (usually at 5.5 s; LEFT park: 8.5 s). That is faster than our own anchor tip (complete at 8.7 s). A tip our camera sees after 9.0 s (LEFT park: 9.3 s): decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 15.7 s (LEFT park: 15.3 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks.</desc>
 <rect id="r4b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r4b-field">
@@ -4793,7 +4801,7 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;B6, BLUE tile&nbsp;E1; front on the rear wall (BLUE: audience wall), robot's left edge on the line between A6 and B6 (BLUE:&nbsp;F1 and E1)</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile B6)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r5r-svg-title r5r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r5r-svg-title">Route 5: WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 7.4 s, partner takes the FLOWERs, turn, shoot 4, take the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - RED alliance</title>
+<title id="r5r-svg-title">Route 5: WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 7.1 s, partner takes the FLOWERs, turn, shoot 4, take the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - RED alliance</title>
 <desc id="r5r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 5 &#183; WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK for the RED alliance: Start tile B6  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start B6, front on wall (at 0 s); 2 Short step, back facing cell (0-1.2 s); 3 Wait for tip (until 13.8 s) (planned 1.2-4.9 s); 4 Shoot 4 into new UP cell (4.9-8.7 s); 5 Side corridor (only if no tip) (no tip: 13.8-16.8 s); 6 Corridor to GARDEN (skip if no tip) (8.7-11.8 s); 7 Get GARDEN 4 (wiggle; skip if no tip) (11.8-17.2 s); 8 To anchor spot (only if no tip) (no tip: 16.8-18 s); 9 Tip HIVE with 4 (only if no tip) (no tip: 18-22.1 s); 10 Drive off the GARDEN (17.2-18.2 s); 11 Corridor back to shot spot (18.2-21.3 s); 12 Shoot 4, tips the HIVE (+20 points) (21.3-25.1 s); 13 Drive to LOADING ZONE (25.1-26.9 s); 14 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 7.1 s (usually at 4.4 s; LEFT park: 7.4 s). That is faster than our own anchor tip (complete at 8.7 s). A tip our camera sees after 7.9 s (LEFT park: 8.2 s): no 2nd shot, we park holding 4. Our robot waits until 13.8 s (LEFT park: 13.4 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and the GARDEN, shoots 4 into the cell UP from the start (only if its camera sees it still UP) and still parks.</desc>
 <rect id="r5r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r5r-field">
@@ -5493,7 +5501,7 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile E1)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r5b-svg-title r5b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r5b-svg-title">Route 5: WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 7.4 s, partner takes the FLOWERs, turn, shoot 4, take the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - BLUE alliance</title>
+<title id="r5b-svg-title">Route 5: WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 7.1 s, partner takes the FLOWERs, turn, shoot 4, take the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - BLUE alliance</title>
 <desc id="r5b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 5 &#183; WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK for the BLUE alliance: Start tile E1  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start E1, front on wall (at 0 s); 2 Short step, back facing cell (0-1.2 s); 3 Wait for tip (until 13.8 s) (planned 1.2-4.9 s); 4 Shoot 4 into new UP cell (4.9-8.7 s); 5 Side corridor (only if no tip) (no tip: 13.8-16.8 s); 6 Corridor to GARDEN (skip if no tip) (8.7-11.8 s); 7 Get GARDEN 4 (wiggle; skip if no tip) (11.8-17.2 s); 8 To anchor spot (only if no tip) (no tip: 16.8-18 s); 9 Tip HIVE with 4 (only if no tip) (no tip: 18-22.1 s); 10 Drive off the GARDEN (17.2-18.2 s); 11 Corridor back to shot spot (18.2-21.3 s); 12 Shoot 4, tips the HIVE (+20 points) (21.3-25.1 s); 13 Drive to LOADING ZONE (25.1-26.9 s); 14 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 7.1 s (usually at 4.4 s; LEFT park: 7.4 s). That is faster than our own anchor tip (complete at 8.7 s). A tip our camera sees after 7.9 s (LEFT park: 8.2 s): no 2nd shot, we park holding 4. Our robot waits until 13.8 s (LEFT park: 13.4 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and the GARDEN, shoots 4 into the cell UP from the start (only if its camera sees it still UP) and still parks.</desc>
 <rect id="r5b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r5b-field">
@@ -6631,8 +6639,8 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;A3, BLUE tile&nbsp;F4; front on our alliance wall, robot's right edge on the line between A4 and A3 (BLUE:&nbsp;F3 and F4)</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile A3)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r7r-svg-title r7r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r7r-svg-title">Route 7: WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | WATER BEARS: up the side outside the HIVE early, Coastside tip complete by 8.0 s, shoot 4, collect the end-wall FLOWER, shoot its 4 (our tip), park at the corner end - RED alliance</title>
-<desc id="r7r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the RED alliance: Start tile A3  |  Ends: PARK  |  about 26 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start A3, front on wall (at 0 s); 2 Drive up our side of HIVE (0-2 s); 3 Drive past FLOWER (HIVE side) (2-3.2 s); 4 Drive to shot spot (3.2-4 s); 5 Wait for tip (until 12.1 s) (planned 4-8.5 s); 6 Shoot 4 into new UP cell (8.5-12.3 s); 7 If early, hold until 11 s (at 12.3 s); 8 Drive to FLOWER (skip if no tip) (12.3-13.2 s); 9 Collect FLOWER (skip if no tip) (13.2-19.8 s); 10 Back to shot spot (skip if no tip) (19.8-21 s); 11 Shoot 4, tips the HIVE (+20 points) (21-24.7 s); 12 Drive into LOADING ZONE (24.7-26.4 s); 13 Park (at 26.4 s). Partner&apos;s tip must be COMPLETE by 11.3 s (usually at 8.0 s). Our robot waits until 12.1 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: COASTSIDE CIRCUITS parked.</desc>
+<title id="r7r-svg-title">Route 7: WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | WATER BEARS: up the side outside the HIVE early, Coastside tip planned at 8.0 s, shoot 4, collect the end-wall FLOWER, shoot its 4 (our tip), park at the corner end - RED alliance</title>
+<desc id="r7r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the RED alliance: Start tile A3  |  Ends: PARK  |  about 26 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start A3, front on wall (at 0 s); 2 Drive up our side of HIVE (0-2 s); 3 Drive past FLOWER (HIVE side) (2-3.2 s); 4 Drive to shot spot (3.2-4 s); 5 Wait for tip (until 12.1 s) (planned 4-8.5 s); 6 Shoot 4 into new UP cell (8.5-12.3 s); 7 If early, hold until 11 s (only if early); 8 Drive to FLOWER (skip if no tip) (12.3-13.2 s); 9 Collect FLOWER (skip if no tip) (13.2-19.8 s); 10 Back to shot spot (skip if no tip) (19.8-21 s); 11 Shoot 4, tips the HIVE (+20 points) (21-24.7 s); 12 Drive into LOADING ZONE (24.7-26.4 s); 13 Park (at 26.4 s). Partner&apos;s tip must be COMPLETE by 11.3 s (usually at 8.0 s). Our robot waits until 12.1 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: COASTSIDE CIRCUITS parked. We would pass it less than 1 in away: use this route only if they do not park there.</desc>
 <rect id="r7r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r7r-field">
 <rect class="alliance-area" data-alliance="RED" x="97.3" y="166.43" width="27.6" height="445.37" fill="#c62828" fill-opacity="0.07"/>
@@ -7299,8 +7307,8 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile F4)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r7b-svg-title r7b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r7b-svg-title">Route 7: WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | WATER BEARS: up the side outside the HIVE early, Coastside tip complete by 8.0 s, shoot 4, collect the end-wall FLOWER, shoot its 4 (our tip), park at the corner end - BLUE alliance</title>
-<desc id="r7b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile F4  |  Ends: PARK  |  about 26 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start F4, front on wall (at 0 s); 2 Drive up our side of HIVE (0-2 s); 3 Drive past FLOWER (HIVE side) (2-3.2 s); 4 Drive to shot spot (3.2-4 s); 5 Wait for tip (until 12.1 s) (planned 4-8.5 s); 6 Shoot 4 into new UP cell (8.5-12.3 s); 7 If early, hold until 11 s (at 12.3 s); 8 Drive to FLOWER (skip if no tip) (12.3-13.2 s); 9 Collect FLOWER (skip if no tip) (13.2-19.8 s); 10 Back to shot spot (skip if no tip) (19.8-21 s); 11 Shoot 4, tips the HIVE (+20 points) (21-24.7 s); 12 Drive into LOADING ZONE (24.7-26.4 s); 13 Park (at 26.4 s). Partner&apos;s tip must be COMPLETE by 11.3 s (usually at 8.0 s). Our robot waits until 12.1 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: COASTSIDE CIRCUITS parked.</desc>
+<title id="r7b-svg-title">Route 7: WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | WATER BEARS: up the side outside the HIVE early, Coastside tip planned at 8.0 s, shoot 4, collect the end-wall FLOWER, shoot its 4 (our tip), park at the corner end - BLUE alliance</title>
+<desc id="r7b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile F4  |  Ends: PARK  |  about 26 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start F4, front on wall (at 0 s); 2 Drive up our side of HIVE (0-2 s); 3 Drive past FLOWER (HIVE side) (2-3.2 s); 4 Drive to shot spot (3.2-4 s); 5 Wait for tip (until 12.1 s) (planned 4-8.5 s); 6 Shoot 4 into new UP cell (8.5-12.3 s); 7 If early, hold until 11 s (only if early); 8 Drive to FLOWER (skip if no tip) (12.3-13.2 s); 9 Collect FLOWER (skip if no tip) (13.2-19.8 s); 10 Back to shot spot (skip if no tip) (19.8-21 s); 11 Shoot 4, tips the HIVE (+20 points) (21-24.7 s); 12 Drive into LOADING ZONE (24.7-26.4 s); 13 Park (at 26.4 s). Partner&apos;s tip must be COMPLETE by 11.3 s (usually at 8.0 s). Our robot waits until 12.1 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: COASTSIDE CIRCUITS parked. We would pass it less than 1 in away: use this route only if they do not park there.</desc>
 <rect id="r7b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r7b-field">
 <rect class="alliance-area" data-alliance="RED" x="97.3" y="166.43" width="27.6" height="445.37" fill="#c62828" fill-opacity="0.07"/>
@@ -7969,7 +7977,7 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 </div>
-<p class="partner-note"><span class="lbl">Partner:</span> Tip COMPLETE by 11.3 s. No tip seen by 12.1 s: no shot, we still park. Gray dotted box: COASTSIDE CIRCUITS, parked by 11 s (page 7).</p>
+<p class="partner-note"><span class="lbl">Partner:</span> Tip COMPLETE by 11.3 s. No tip seen by 12.1 s: no shot, we still park. Gray dotted box: COASTSIDE CIRCUITS, if parked, by 11 s. For now they must not park there (page 7).</p>
 <p class="steps-head"><b>Steps</b> <i>RED words · BLUE: swap rear/audience, up/down</i></p>
 <ol class="steps" style="--rows: 5">
 <li><span class="bcol"><span class="badge" style="background: #2e7d32; border-color: #2e7d32; color: #FFFFFF">1</span></span><span class="stx">Start A3 (BLUE:&nbsp;F4), front on wall</span><span class="t">at 0 s</span></li>
@@ -7997,8 +8005,8 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;B6, BLUE tile&nbsp;E1; front on the rear wall (BLUE: audience wall), robot's left edge on the line between A6 and B6 (BLUE:&nbsp;F1 and E1)</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile B6)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r8r-svg-title r8r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r8r-svg-title">Route 8: M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | M&amp;Ms: MERCY MECHS tip complete by 10.1 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park at the HIVE end of the zone - RED alliance</title>
-<desc id="r8r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 8 &#183; M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the RED alliance: Start tile B6  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start B6, front on wall (at 0 s); 2 Drive off wall (0-1.1 s); 3 Drive past FLOWER (HIVE side) (1.1-2.4 s); 4 Wait for tip (until 15.0 s) (planned 2.4-7.6 s); 5 Shoot 4 into new UP cell (7.6-11.2 s); 6 Drive to FLOWER (11.2-12.2 s); 7 Collect FLOWER (skip if no tip) (12.2-18.8 s); 8 Back to shot spot (18.8-20 s); 9 Shoot 4, tips the HIVE (+20 points) (20-23.7 s); 10 Drive above HIVE (23.7-24.8 s); 11 Drive the side corridor (24.8-26 s); 12 If early, hold until 21 s (at 26 s); 13 Drive into LOADING ZONE (26-27 s); 14 Park (at 27 s). Partner&apos;s tip must be COMPLETE by 9.8 s (usually at 7.1 s). A tip our camera sees after 10.6 s: decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 15.0 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: MERCY MECHS parked.</desc>
+<title id="r8r-svg-title">Route 8: M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | M&amp;Ms: MERCY MECHS tip complete by 9.8 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park at the HIVE end of the zone - RED alliance</title>
+<desc id="r8r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 8 &#183; M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the RED alliance: Start tile B6  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start B6, front on wall (at 0 s); 2 Drive off wall (0-1.1 s); 3 Drive past FLOWER (HIVE side) (1.1-2.4 s); 4 Wait for tip (until 15.0 s) (planned 2.4-7.6 s); 5 Shoot 4 into new UP cell (7.6-11.2 s); 6 Drive to FLOWER (11.2-12.2 s); 7 Collect FLOWER (skip if no tip) (12.2-18.8 s); 8 Back to shot spot (18.8-20 s); 9 Shoot 4, tips the HIVE (+20 points) (20-23.7 s); 10 Drive above HIVE (23.7-24.8 s); 11 Drive the side corridor (24.8-26 s); 12 If early, hold until 21 s (only if early); 13 Drive into LOADING ZONE (26-27 s); 14 Park (at 27 s). Partner&apos;s tip must be COMPLETE by 9.8 s (usually at 7.1 s). A tip our camera sees after 10.6 s: decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 15.0 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: MERCY MECHS parked.</desc>
 <rect id="r8r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r8r-field">
 <rect class="alliance-area" data-alliance="RED" x="97.3" y="166.43" width="27.6" height="445.37" fill="#c62828" fill-opacity="0.07"/>
@@ -8693,8 +8701,8 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile E1)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r8b-svg-title r8b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r8b-svg-title">Route 8: M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | M&amp;Ms: MERCY MECHS tip complete by 10.1 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park at the HIVE end of the zone - BLUE alliance</title>
-<desc id="r8b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 8 &#183; M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile E1  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start E1, front on wall (at 0 s); 2 Drive off wall (0-1.1 s); 3 Drive past FLOWER (HIVE side) (1.1-2.4 s); 4 Wait for tip (until 15.0 s) (planned 2.4-7.6 s); 5 Shoot 4 into new UP cell (7.6-11.2 s); 6 Drive to FLOWER (11.2-12.2 s); 7 Collect FLOWER (skip if no tip) (12.2-18.8 s); 8 Back to shot spot (18.8-20 s); 9 Shoot 4, tips the HIVE (+20 points) (20-23.7 s); 10 Drive above HIVE (23.7-24.8 s); 11 Drive the side corridor (24.8-26 s); 12 If early, hold until 21 s (at 26 s); 13 Drive into LOADING ZONE (26-27 s); 14 Park (at 27 s). Partner&apos;s tip must be COMPLETE by 9.8 s (usually at 7.1 s). A tip our camera sees after 10.6 s: decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 15.0 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: MERCY MECHS parked.</desc>
+<title id="r8b-svg-title">Route 8: M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | M&amp;Ms: MERCY MECHS tip complete by 9.8 s, shoot 4, collect the FLOWER behind the cell, shoot its 4 (our tip), park at the HIVE end of the zone - BLUE alliance</title>
+<desc id="r8b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 8 &#183; M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile E1  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start E1, front on wall (at 0 s); 2 Drive off wall (0-1.1 s); 3 Drive past FLOWER (HIVE side) (1.1-2.4 s); 4 Wait for tip (until 15.0 s) (planned 2.4-7.6 s); 5 Shoot 4 into new UP cell (7.6-11.2 s); 6 Drive to FLOWER (11.2-12.2 s); 7 Collect FLOWER (skip if no tip) (12.2-18.8 s); 8 Back to shot spot (18.8-20 s); 9 Shoot 4, tips the HIVE (+20 points) (20-23.7 s); 10 Drive above HIVE (23.7-24.8 s); 11 Drive the side corridor (24.8-26 s); 12 If early, hold until 21 s (only if early); 13 Drive into LOADING ZONE (26-27 s); 14 Park (at 27 s). Partner&apos;s tip must be COMPLETE by 9.8 s (usually at 7.1 s). A tip our camera sees after 10.6 s: decided at the FLOWER collect: the 2nd shot if it still fits, else we park holding 4. Our robot waits until 15.0 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: MERCY MECHS parked.</desc>
 <rect id="r8b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r8b-field">
 <rect class="alliance-area" data-alliance="RED" x="97.3" y="166.43" width="27.6" height="445.37" fill="#c62828" fill-opacity="0.07"/>
@@ -9418,7 +9426,7 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;C6, BLUE tile&nbsp;D1; front on the rear wall (BLUE: audience wall), robot's right edge on the center line, never over it</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile C6)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r9r-svg-title r9r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r9r-svg-title">Route 9: M^2: WAIT, SHOOT 2, PARK | M^2: Team M tip complete by 8.0 s, shoot 2 by the end wall, round the HIVE on our half, park at the HIVE end of the LOADING ZONE - RED alliance</title>
+<title id="r9r-svg-title">Route 9: M^2: WAIT, SHOOT 2, PARK | M^2: Team M tip planned at 8.0 s, shoot 2 by the end wall, round the HIVE on our half, park at the HIVE end of the LOADING ZONE - RED alliance</title>
 <desc id="r9r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 9 &#183; M&#178;: WAIT, SHOOT 2, PARK for the RED alliance: Start tile C6  |  Ends: PARK  |  about 17 s of 30 s  |  8 AUTO points for LEAVE and PARK + scored POLLEN. Steps: 1 Start C6, edge on center line (at 0 s); 2 Drive to shot (0-0.5 s); 3 Wait for tip (until 9.6 s) (planned 0.5-8.5 s); 4 Shoot 2 (+ TEAM M&apos;s 4 = 6, no tip) (8.5-10.7 s); 5 Drive above HIVE (10.7-12.7 s); 6 Hold until 14.5 s (12.7-14.5 s); 7 Cross past TEAM M, slow into zone (14.5-17 s); 8 Park, holding 2 POLLEN (at 17 s). Partner&apos;s tip must be COMPLETE by 8.8 s (usually at 8.0 s). Our robot waits until 9.6 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: TEAM M&apos;s spot.</desc>
 <rect id="r9r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r9r-field">
@@ -9578,12 +9586,12 @@ table.timeline .bcol { width: 19pt; }
 <path class="speed" data-speed="0.63" d="M 387.33 242.68 L 382.79 242.56 L 378.24 242.44" fill="none" stroke="#c19e0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="speed" data-speed="0.75" d="M 378.24 242.44 L 373.7 242.33 L 369.16 242.22 L 364.62 242.12" fill="none" stroke="#909319" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="speed" data-speed="0.88" d="M 364.62 242.12 L 360.08 242.02 L 355.53 241.92 L 350.99 241.83" fill="none" stroke="#5f8826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="1" d="M 350.99 241.83 L 346.45 241.75 L 341.9 241.67 L 337.36 241.61 L 332.82 241.55 L 328.27 241.5 L 323.73 241.47 L 319.19 241.44 L 314.64 241.44 L 310.1 241.45 L 305.55 241.48 L 301.01 241.53 L 296.47 241.6 L 291.93 241.71 L 287.38 241.84 L 282.84 242 L 278.3 242.2 L 273.77 242.45 L 269.23 242.74 L 264.7 243.09 L 260.18 243.5 L 255.66 243.98 L 251.15 244.53 L 246.65 245.18 L 242.17 245.93 L 237.71 246.79 L 233.28 247.79 L 228.88 248.94 L 224.53 250.26 L 220.25 251.77 L 216.05 253.5 L 211.95 255.46 L 207.98 257.66 L 204.16 260.13" fill="none" stroke="#2e7d32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.88" d="M 204.16 260.13 L 200.53 262.86 L 197.1 265.84 L 193.9 269.06" fill="none" stroke="#5f8826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.75" d="M 193.9 269.06 L 190.91 272.49 L 188.16 276.1 L 185.61 279.86" fill="none" stroke="#909319" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.63" d="M 185.61 279.86 L 183.27 283.75 L 181.1 287.75" fill="none" stroke="#c19e0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.5" d="M 181.1 287.75 L 179.09 291.82" fill="none" stroke="#f2a900" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.38" d="M 179.09 291.82 L 177.23 295.96 L 175.48 300.16" fill="none" stroke="#d08627" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="1" d="M 350.99 241.83 L 346.45 241.75 L 341.9 241.67 L 337.36 241.61 L 332.82 241.55 L 328.27 241.5 L 323.73 241.47 L 319.19 241.44 L 314.64 241.44 L 310.1 241.45 L 305.55 241.48 L 301.01 241.53 L 296.47 241.6 L 291.93 241.71 L 287.38 241.84 L 282.84 242 L 278.3 242.2 L 273.77 242.45 L 269.23 242.74 L 264.7 243.09 L 260.18 243.5 L 255.66 243.98 L 251.15 244.53 L 246.65 245.18 L 242.17 245.93" fill="none" stroke="#2e7d32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.88" d="M 242.17 245.93 L 237.71 246.79 L 233.28 247.79 L 228.88 248.94" fill="none" stroke="#5f8826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.75" d="M 228.88 248.94 L 224.53 250.26 L 220.25 251.77 L 216.05 253.5" fill="none" stroke="#909319" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.63" d="M 216.05 253.5 L 211.95 255.46 L 207.98 257.66" fill="none" stroke="#c19e0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.5" d="M 207.98 257.66 L 204.16 260.13" fill="none" stroke="#f2a900" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.38" d="M 204.16 260.13 L 200.53 262.86 L 197.1 265.84 L 193.9 269.06 L 190.91 272.49 L 188.16 276.1 L 185.61 279.86 L 183.27 283.75 L 181.1 287.75 L 179.09 291.82 L 177.23 295.96 L 175.48 300.16" fill="none" stroke="#d08627" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="speed" data-speed="0.25" d="M 175.48 300.16 L 173.84 304.4" fill="none" stroke="#ae624d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon class="arrowhead" points="276.04,242.32 284.78,237.34 285.27,246.33" fill="#37474f"/>
 <polygon class="arrowhead" points="173.84,304.4 172.84,294.38 181.25,297.59" fill="#37474f"/>
@@ -9687,7 +9695,7 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile D1)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r9b-svg-title r9b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r9b-svg-title">Route 9: M^2: WAIT, SHOOT 2, PARK | M^2: Team M tip complete by 8.0 s, shoot 2 by the end wall, round the HIVE on our half, park at the HIVE end of the LOADING ZONE - BLUE alliance</title>
+<title id="r9b-svg-title">Route 9: M^2: WAIT, SHOOT 2, PARK | M^2: Team M tip planned at 8.0 s, shoot 2 by the end wall, round the HIVE on our half, park at the HIVE end of the LOADING ZONE - BLUE alliance</title>
 <desc id="r9b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 9 &#183; M&#178;: WAIT, SHOOT 2, PARK for the BLUE alliance: Start tile D1  |  Ends: PARK  |  about 17 s of 30 s  |  8 AUTO points for LEAVE and PARK + scored POLLEN. Steps: 1 Start D1, edge on center line (at 0 s); 2 Drive to shot (0-0.5 s); 3 Wait for tip (until 9.6 s) (planned 0.5-8.5 s); 4 Shoot 2 (+ TEAM M&apos;s 4 = 6, no tip) (8.5-10.7 s); 5 Drive above HIVE (10.7-12.7 s); 6 Hold until 14.5 s (12.7-14.5 s); 7 Cross past TEAM M, slow into zone (14.5-17 s); 8 Park, holding 2 POLLEN (at 17 s). Partner&apos;s tip must be COMPLETE by 8.8 s (usually at 8.0 s). Our robot waits until 9.6 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: TEAM M&apos;s spot.</desc>
 <rect id="r9b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r9b-field">
@@ -9847,12 +9855,12 @@ table.timeline .bcol { width: 19pt; }
 <path class="speed" data-speed="0.63" d="M 512.67 535.52 L 517.21 535.64 L 521.76 535.76" fill="none" stroke="#c19e0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="speed" data-speed="0.75" d="M 521.76 535.76 L 526.3 535.87 L 530.84 535.98 L 535.38 536.08" fill="none" stroke="#909319" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="speed" data-speed="0.88" d="M 535.38 536.08 L 539.92 536.18 L 544.47 536.28 L 549.01 536.37" fill="none" stroke="#5f8826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="1" d="M 549.01 536.37 L 553.55 536.45 L 558.1 536.53 L 562.64 536.59 L 567.18 536.65 L 571.73 536.7 L 576.27 536.73 L 580.81 536.76 L 585.36 536.76 L 589.9 536.75 L 594.45 536.72 L 598.99 536.67 L 603.53 536.6 L 608.07 536.5 L 612.62 536.36 L 617.16 536.2 L 621.7 536 L 626.23 535.75 L 630.77 535.46 L 635.3 535.11 L 639.82 534.7 L 644.34 534.23 L 648.85 533.67 L 653.35 533.02 L 657.83 532.27 L 662.29 531.41 L 666.72 530.41 L 671.12 529.26 L 675.47 527.94 L 679.75 526.43 L 683.95 524.7 L 688.05 522.74 L 692.02 520.54 L 695.84 518.07" fill="none" stroke="#2e7d32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.88" d="M 695.84 518.07 L 699.47 515.34 L 702.9 512.36 L 706.1 509.14" fill="none" stroke="#5f8826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.75" d="M 706.1 509.14 L 709.09 505.71 L 711.84 502.1 L 714.39 498.34" fill="none" stroke="#909319" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.63" d="M 714.39 498.34 L 716.73 494.45 L 718.9 490.46" fill="none" stroke="#c19e0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.5" d="M 718.9 490.46 L 720.91 486.38" fill="none" stroke="#f2a900" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path class="speed" data-speed="0.38" d="M 720.91 486.38 L 722.77 482.24 L 724.52 478.04" fill="none" stroke="#d08627" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="1" d="M 549.01 536.37 L 553.55 536.45 L 558.1 536.53 L 562.64 536.59 L 567.18 536.65 L 571.73 536.7 L 576.27 536.73 L 580.81 536.76 L 585.36 536.76 L 589.9 536.75 L 594.45 536.72 L 598.99 536.67 L 603.53 536.6 L 608.07 536.5 L 612.62 536.36 L 617.16 536.2 L 621.7 536 L 626.23 535.75 L 630.77 535.46 L 635.3 535.11 L 639.82 534.7 L 644.34 534.23 L 648.85 533.67 L 653.35 533.02 L 657.83 532.27" fill="none" stroke="#2e7d32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.88" d="M 657.83 532.27 L 662.29 531.41 L 666.72 530.41 L 671.12 529.26" fill="none" stroke="#5f8826" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.75" d="M 671.12 529.26 L 675.47 527.94 L 679.75 526.43 L 683.95 524.7" fill="none" stroke="#909319" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.63" d="M 683.95 524.7 L 688.05 522.74 L 692.02 520.54" fill="none" stroke="#c19e0d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.5" d="M 692.02 520.54 L 695.84 518.07" fill="none" stroke="#f2a900" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="speed" data-speed="0.38" d="M 695.84 518.07 L 699.47 515.34 L 702.9 512.36 L 706.1 509.14 L 709.09 505.71 L 711.84 502.1 L 714.39 498.34 L 716.73 494.45 L 718.9 490.46 L 720.91 486.38 L 722.77 482.24 L 724.52 478.04" fill="none" stroke="#d08627" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="speed" data-speed="0.25" d="M 724.52 478.04 L 726.16 473.8" fill="none" stroke="#ae624d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
 <polygon class="arrowhead" points="623.96,535.88 615.22,540.86 614.73,531.87" fill="#37474f"/>
 <polygon class="arrowhead" points="726.16,473.8 727.16,483.82 718.75,480.61" fill="#37474f"/>
@@ -10659,7 +10667,7 @@ table.timeline .bcol { width: 19pt; }
 <p class="place"><span class="lbl">Place:</span> RED tile&nbsp;B6, BLUE tile&nbsp;E1; front on the rear wall (BLUE: audience wall), robot's left edge on the line between A6 and B6 (BLUE:&nbsp;F1 and E1)</p>
 <div class="pair">
 <figure class="red"><figcaption>RED alliance <span>(start tile B6)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r11r-svg-title r11r-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r11r-svg-title">Route 11: WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 6.5 s, partner takes the FLOWERs, turn, shoot 4, sweep the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - RED alliance</title>
+<title id="r11r-svg-title">Route 11: WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 6.2 s, partner takes the FLOWERs, turn, shoot 4, sweep the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - RED alliance</title>
 <desc id="r11r-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 11 &#183; WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK for the RED alliance: Start tile B6  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start B6, front on wall (at 0 s); 2 Short step, back facing cell (0-1.2 s); 3 Wait for tip (until 13.7 s) (planned 1.2-4 s); 4 Shoot 4 into new UP cell (4-7.8 s); 5 Side corridor (only if no tip) (no tip: 13.7-16.7 s); 6 Corridor to GARDEN (skip if no tip) (7.8-10.9 s); 7 Get GARDEN 4 (wiggle; skip if no tip) (10.9-18.1 s); 8 To anchor spot (only if no tip) (no tip: 16.7-17.9 s); 9 Tip HIVE with 4 (only if no tip) (no tip: 17.9-22 s); 10 To the corridor (only if no tip) (no tip: 22-23.3 s); 11 Corridor back to shot spot (18.1-21.3 s); 12 Shoot 4, tips the HIVE (+20 points) (21.3-25.1 s); 13 Drive to LOADING ZONE (25.1-26.9 s); 14 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 6.2 s (usually at 3.5 s; LEFT park: 6.5 s). That is faster than our own anchor tip (complete at 8.7 s). A tip our camera sees after 7.0 s (LEFT park: 7.3 s): no 2nd shot, we park holding 4. Our robot waits until 13.7 s (LEFT park: 13.2 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and the GARDEN, shoots 4 into the cell UP from the start (only if its camera sees it still UP) and still parks.</desc>
 <rect id="r11r-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r11r-field">
@@ -11329,7 +11337,7 @@ table.timeline .bcol { width: 19pt; }
 </g>
 </svg></figure>
 <figure class="blue"><figcaption>BLUE alliance <span>(start tile E1)</span></figcaption><svg xmlns="http://www.w3.org/2000/svg" viewBox="67.3 32 765.4 742.2" role="img" aria-labelledby="r11b-svg-title r11b-svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="field">
-<title id="r11b-svg-title">Route 11: WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 6.5 s, partner takes the FLOWERs, turn, shoot 4, sweep the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - BLUE alliance</title>
+<title id="r11b-svg-title">Route 11: WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK | PARTNER TIP: partner tip complete by 6.2 s, partner takes the FLOWERs, turn, shoot 4, sweep the GARDEN POLLEN, shoot them (our tip), park; a later tip: GARDEN and park holding them; no tip: shoot 4 into the cell UP from the start, park - BLUE alliance</title>
 <desc id="r11b-svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 11 &#183; WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK for the BLUE alliance: Start tile E1  |  Ends: PARK  |  about 27 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start E1, front on wall (at 0 s); 2 Short step, back facing cell (0-1.2 s); 3 Wait for tip (until 13.7 s) (planned 1.2-4 s); 4 Shoot 4 into new UP cell (4-7.8 s); 5 Side corridor (only if no tip) (no tip: 13.7-16.7 s); 6 Corridor to GARDEN (skip if no tip) (7.8-10.9 s); 7 Get GARDEN 4 (wiggle; skip if no tip) (10.9-18.1 s); 8 To anchor spot (only if no tip) (no tip: 16.7-17.9 s); 9 Tip HIVE with 4 (only if no tip) (no tip: 17.9-22 s); 10 To the corridor (only if no tip) (no tip: 22-23.3 s); 11 Corridor back to shot spot (18.1-21.3 s); 12 Shoot 4, tips the HIVE (+20 points) (21.3-25.1 s); 13 Drive to LOADING ZONE (25.1-26.9 s); 14 Park (at 26.9 s). Partner&apos;s tip must be COMPLETE by 6.2 s (usually at 3.5 s; LEFT park: 6.5 s). That is faster than our own anchor tip (complete at 8.7 s). A tip our camera sees after 7.0 s (LEFT park: 7.3 s): no 2nd shot, we park holding 4. Our robot waits until 13.7 s (LEFT park: 13.2 s; its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and the GARDEN, shoots 4 into the cell UP from the start (only if its camera sees it still UP) and still parks.</desc>
 <rect id="r11b-background" x="67.3" y="32" width="765.4" height="742.2" fill="#ffffff"/>
 <g id="r11b-field">
@@ -12598,7 +12606,7 @@ table.timeline .bcol { width: 19pt; }
 <tr><td><span class="ds">Waiting: flywheel speeding up</span></td><td>Wait. If it never feeds, fresh battery.</td></tr>
 <tr><td><span class="ds">Waiting: gate opening</span></td><td>Stand still (about a quarter second).</td></tr>
 <tr><td><span class="ds">4 counted: let go when empty</span></td><td>All shot: let go.</td></tr>
-<tr><td><span class="ds">Stopped: position unknown</span>, <span class="ds">Stopped: camera sees no tags</span></td><td>Let go of RT. HIVE tipped? Press X. Back of the robot toward the HIVE, press again.</td></tr>
+<tr><td><span class="ds">Stopped: position unknown</span>, <span class="ds">Stopped: camera sees no tags</span>, <span class="ds">Stopped: camera sees the OTHER goal</span></td><td>Let go of RT. HIVE tipped? Press X. Back of the robot toward the HIVE, press again.</td></tr>
 <tr><td><span class="ds">Stopped: no safe spot, open floor</span></td><td>Let go of RT. Open floor, press again.</td></tr>
 <tr><td><span class="ds">Stopped: drive took too long</span>, <span class="ds">Stopped: robot blocked</span>, <span class="ds">Stopped: could not aim in time</span></td><td>Let go of RT. Clear the way. Camera check (page 24) after the match.</td></tr>
 <tr><td><span class="ds">Stopped: you pushed the left stick</span></td><td>Let go of RT and press it again.</td></tr>
@@ -12638,6 +12646,7 @@ table.timeline .bcol { width: 19pt; }
 <table class="md msg">
 <tr><td>Camera sees no tags</td><td>A mentor redoes the Limelight exposure under the field lights. Then the camera check.</td></tr>
 <tr><td><span class="ds">Position</span> stays <span class="ds">UNKNOWN</span></td><td>Back of the robot toward the HIVE (2+ tags).</td></tr>
+<tr><td>Robot drives to a wrong place</td><td>Let go of <b>RT</b>, <b>LT</b> or <b>D-pad down</b> at once. Drive by hand, robot-centric (<span class="ds">Sticks</span> says <span class="ds">FIELD</span>: press <b>Menu</b>). STOP and INIT after the match.</td></tr>
 <tr><td><span class="ds">Park refused</span></td><td>Position not known: show HIVE tags. <span class="ds">no safe route</span>: move to open floor. Then hold <b>D-pad down</b> again.</td></tr>
 <tr><td>Wrong side after a tip</td><td>Let go of <b>RT</b>, press <b>X</b>, hold <b>RT</b> again.</td></tr>
 </table>

@@ -85,7 +85,7 @@ public class PartnerTeamRoutesTest {
 
     /** Team routes 7-9 and 12, each named for its route. */
     @Test
-    public void bothRoutesAreTheLastTwoOfTheMenuAndNamedForTheirTeam() {
+    public void teamRoutesAreNumbers7To9And12AndNamedForTheirTeam() {
         assertEquals(7, RouteCatalog.menuNumber(PartnerTeamRoutes.WATER_BEARS));
         assertEquals(8, RouteCatalog.menuNumber(PartnerTeamRoutes.M_AND_MS));
         assertEquals(9, RouteCatalog.menuNumber(PartnerTeamRoutes.M2));
@@ -252,13 +252,19 @@ public class PartnerTeamRoutesTest {
         Rect b = Footprint.of(a.endPose()).bounds();
         assertTrue("hangs out of the audience end", b.minY < FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN);
         assertTrue("most of the zone stays free: " + PartnerTeamRoutes.zoneFreeAbove(PartnerTeamRoutes.M2_PARK), PartnerTeamRoutes.zoneFreeAbove(PartnerTeamRoutes.M2_PARK) > 18.0);
-        assertEquals("only a slide along the wall after the FLOWER: still facing it", 180.0, Math.abs(a.endPose().headingDegrees()), EPS);
+        assertEquals("only a slide along the wall into the park: still facing it", 180.0, Math.abs(a.endPose().headingDegrees()), EPS);
     }
 
     /** The end of the one curve into the zone drives at Auto.M2_SLIDE_SPEED_FRACTION (0.4) of full speed, so the curve takes longer than with no zone. */
     @Test
     public void m2SlidesSlowlyIntoTheZone() {
-        AutoRoute r = m2();
+        assertTrue(m2().description(), m2().description().contains("The end of that curve is slow (40% of full speed)"));
+        for (Alliance al : Alliance.values()) {
+            assertSlowSlide(m2().forAlliance(al));
+        }
+    }
+
+    private static void assertSlowSlide(AutoRoute r) {
         Step.Drive leg = (Step.Drive) r.step(6);
         assertEquals("across, down the side and into the zone", leg.label());
         assertEquals(0.4, BioBuzzConstants.Auto.M2_SLIDE_SPEED_FRACTION, EPS);
@@ -276,7 +282,6 @@ public class PartnerTeamRoutesTest {
         // the same length with no zone (a straight leg, nothing held): the slow end costs time
         double plainSec = a.timing().motion(DrivePath.straight(new Pose2(0.0, 0.0, 0.0), new Pose2(len, 0.0, 0.0)), 1.0, false).seconds(len);
         assertTrue(motion.seconds(len) + " s vs " + plainSec + " s with no slow end", motion.seconds(len) > plainSec + 0.3);
-        assertTrue(r.description(), r.description().contains("The end of that curve is slow (40% of full speed)"));
         assertTrue(leg.note(), leg.note().contains("is slow (40% of full speed): it slides slowly into the zone"));
         assertTrue("needed " + a.totalSeconds(), a.totalSeconds() <= RouteAnalysis.timeBudgetSec());
         assertTrue("total " + a.totalSeconds(), a.totalSeconds() <= GameRules.AUTO_DURATION_SEC);
@@ -516,6 +521,14 @@ public class PartnerTeamRoutesTest {
         assertTrue(m2().description().contains("their next 2 tip it (about 20 s)"));
     }
 
+    /**
+     * Route 7 only: smallest gap (in) to the parked Coastside. A KNOWN OPEN QUESTION for Eric, not an accepted limit: it only stops the
+     * gap from getting smaller until that is decided. Any other gap to a parked partner stays at {@link #PASSING_GAP_IN}.
+     */
+    private static final double ROUTE_7_OPEN_QUESTION_GAP_IN = 0.9;
+    /** Smallest gap (in) to a parked partner robot. */
+    private static final double PASSING_GAP_IN = 3.0;
+
     /** WATER BEARS with Coastside: tip 8 s, Coastside crosses into the zone about 9 to 11 s and stays parked. */
     @Test
     public void waterBearsObeysTheCoastsideRules() {
@@ -525,12 +538,29 @@ public class PartnerTeamRoutesTest {
                     PartnerTeamRoutes.COASTSIDE_CROSSING_FROM_SEC, PartnerTeamRoutes.COASTSIDE_PARKED_SEC));
             assertFalse(al + "", inPartnerSpill(a));
             double passing = gapBetween(a, PartnerTeamRoutes.COASTSIDE_PARKED, PartnerTeamRoutes.COASTSIDE_PARKED_SEC,
-                    PartnerTeamRoutes.waitStart(a));
-            assertTrue(al + ": passing gap " + passing, passing >= 3.0);
+                    a.totalSeconds());
+            assertFalse(al + ": nothing measured after Coastside parked", Double.isInfinite(passing));
+            assertTrue(al + ": passing gap " + passing, passing >= ROUTE_7_OPEN_QUESTION_GAP_IN);
+            assertTrue(al + ": the gap is fine now: use PASSING_GAP_IN and take the warnings out of the texts", passing < PASSING_GAP_IN);
+            assertTrue(al + ": the text gives the gap", waterBears().description().contains(
+                    String.format(Locale.ROOT, "passes the parked Coastside only %.2f in away", passing)));
             assertTrue(al + "", hiveFrameGap(a) > AutoPlanning.Checker.HIVE_KEEPOUT_MARGIN_IN - 1e-6);
         }
         RouteAnalysis m = m2().analyze();
         assertFalse(inPartnerSpill(m));
+    }
+
+    /** M&Ms passes the parked MERCY MECHS with the full gap; M&Ms FIRST is parked before they come. */
+    @Test
+    public void mercyMechsParkedIsPassedWithTheFullGap() {
+        for (Alliance al : Alliance.values()) {
+            RouteAnalysis a = RouteCatalog.byId(PartnerTeamRoutes.M_AND_MS).forAlliance(al).analyze();
+            double passing = gapBetween(a, PartnerTeamRoutes.T18233_PARKED, PartnerTeamRoutes.T18233_PARKED_BY_SEC, a.totalSeconds());
+            assertFalse(al + ": nothing measured after they parked", Double.isInfinite(passing));
+            assertTrue(al + ": passing gap " + passing, passing >= PASSING_GAP_IN);
+            double first = RouteCatalog.byId(PartnerTeamRoutes.M_AND_MS_FIRST).forAlliance(al).analyze().totalSeconds();
+            assertTrue(al + ": M&Ms FIRST ends at " + first, first < PartnerTeamRoutes.T18233_PARKED_BY_SEC);
+        }
     }
 
     /** PATH A breaks the HIVE lane margin (our half of the lane is too narrow) and is not 0.5 s or more faster (its G409 finding, if any, only adds to that). */

@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.logic.routes.RemovedRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 
 /**
- * BIG TURNS WHILE DRIVING. The half turn on the way to the rear shot (routes 11 and 12) was a coin flip: the plan turned one way, the
+ * BIG TURNS WHILE DRIVING. The half turn on the way to the rear shot (old routes) was a coin flip: the plan turned one way, the
  * robot the other.
  */
 public class BigTurnSimTest {
@@ -127,7 +127,7 @@ public class BigTurnSimTest {
         double rate = BioBuzzConstants.Auto.TURN_RATE_DEG_PER_SEC;
         List<String> bad = new ArrayList<String>();
         StringBuilder report = new StringBuilder();
-        // no menu route turns more than 90 deg on one leg; the old rear bank route (kept in RemovedRoutes) still does
+        // the menu routes are checked above; the old rear bank route (kept in RemovedRoutes) has the half turn to the rear shot
         for (String id : new String[] {RemovedRoutes.REAR_BANK}) {
             for (Alliance al : Alliance.values()) {
                 List<Driven> turns = bigTurns(RemovedRoutes.byId(id).forAlliance(al), al);

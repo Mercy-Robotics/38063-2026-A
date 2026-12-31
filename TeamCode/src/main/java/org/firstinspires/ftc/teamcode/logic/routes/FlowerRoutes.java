@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.config.GameRules;
@@ -170,7 +169,7 @@ public final class FlowerRoutes {
         ParkSide side = ParkSide.of(park);
         return "Parks at the " + side.zoneEnd + " of the LOADING ZONE (" + side.label + " for the drive team), front toward the red wall, "
                 + PartnerTipRoutes.oneDecimal(park.x - FRONT) + " in off it so the LEAVE is kept (QA21). The " + side.other().zoneEnd
-                + " of the zone stays free for the partner.";
+                + " of the zone is free for the partner once we have parked.";
     }
 
     // ---- 2. PARTNER TIP: shoot 4 at the rear cell, rear FLOWER, shoot it, park ----
@@ -178,15 +177,15 @@ public final class FlowerRoutes {
     /** Built in passes: a draft finds the switch time, then the route is built with it. */
     private static AutoRoute partnerFlower(ParkSide side) {
         // any draft tip finds the same switch time
-        RouteAnalysis draft = partnerFlower(side, BioBuzzConstants.Auto.PARTNER_FIRST_TIP_DONE_SEC, GameRules.AUTO_DURATION_SEC, Double.NaN, "").analyze();
+        RouteAnalysis draft = partnerFlower(side, BioBuzzConstants.Auto.PARTNER_FIRST_TIP_DONE_SEC, GameRules.AUTO_DURATION_SEC, Double.NaN, "", Double.NaN).analyze();
         double settle = draft.tipSettleSec();
         // a tip confirmed by then leaves the runner's park margin
         double switchSec = PartnerTipRoutes.switchSec(draft);
         double tipSec = PartnerTipRoutes.plannedPartnerTipSec(switchSec - settle, draft);
-        RouteAnalysis late = partnerFlower(side, tipSec, GameRules.AUTO_DURATION_SEC, switchSec, "").analyze().latePlan();
+        RouteAnalysis late = partnerFlower(side, tipSec, GameRules.AUTO_DURATION_SEC, switchSec, "", Double.NaN).analyze().latePlan();
         double lateLatest = PartnerTipRoutes.latestGiveUp(late);
         double giveUp = Math.max(Math.floor(lateLatest * 10.0) / 10.0, switchSec + 0.1);
-        RouteAnalysis a = partnerFlower(side, tipSec, giveUp, switchSec, "").analyze();
+        RouteAnalysis a = partnerFlower(side, tipSec, giveUp, switchSec, "", Double.NaN).analyze();
         RouteAnalysis l = a.latePlan();
         RouteAnalysis g = a.giveUpPlan();
         Pose2 shot = REAR_FLOWER_SHOT;
@@ -210,7 +209,7 @@ public final class FlowerRoutes {
                 a.latestPartnerTipSec() - BioBuzzConstants.Auto.TIP_SETTLE_PLAN_SEC, PartnerTipRoutes.anchorPartnerText(a.latestPartnerTipSec(), "gets only the LATE branch"),
                 a.partnerTipSec(), a.totalSeconds(), a.points(), headRefText(a), giveUp, l.totalSeconds() - waitIn(l).endSec(), l.points(),
                 giveUp, g.points(), g.totalSeconds());
-        return partnerFlower(side, tipSec, giveUp, switchSec, text);
+        return partnerFlower(side, tipSec, giveUp, switchSec, text, PartnerTeamRoutes.quotedLatestTip(a));
     }
 
     /** Route time (s) our own anchor tip is complete. */
@@ -234,12 +233,11 @@ public final class FlowerRoutes {
                 : PartnerTipRoutes.oneDecimal(-belowIn) + " in past the plate's edge, beside the plate";
     }
 
-    private static AutoRoute partnerFlower(ParkSide side, double tipSec, double giveUpSec, double switchSec, String description) {
+    private static AutoRoute partnerFlower(ParkSide side, double tipSec, double giveUpSec, double switchSec, String description,
+                                           double byTip) {
         double[] flower = FieldGeometry.FLOWER_CENTERS_IN[REAR_WALL_FLOWER];
         Pose2 shot = REAR_FLOWER_SHOT;
         Pose2 park = ParkPoses.at(side, PartnerTipRoutes.PARK_1);
-        // the title quotes the latest tip that still gets the full plan
-        double byTip = Double.isNaN(switchSec) ? tipSec : switchSec - AutoAimSettings.Tags.HIVE_STABLE_SEEN_SEC;
         AutoRoute.Builder b = AutoRoute.builder(PARTNER_FLOWER_PARK)
                 .partnerTipsFirst(tipSec)
                 .title("PARTNER TIP: partner tip complete by " + PartnerTipRoutes.seconds(byTip)

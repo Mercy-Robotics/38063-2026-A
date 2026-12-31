@@ -91,8 +91,12 @@ final class VolleyRunner extends StepRunner {
         }
         boolean tipJustSeen = run.waitConfirmedSide == target && run.tracker.upSide() == target;
         confirmNeeded = noTipVolley || (info.tipDependent && !tipJustSeen);
-        if (run.plan.preSpinVolleyIndex(info.index - 1) == info.index) {
-            keepTps = run.preSpinTps(info.index - 1);
+        int before = info.index - 1;
+        while (before > 0 && run.plan.step(before).skipped) {
+            before--;
+        }
+        if (run.plan.preSpinVolleyIndex(before) == info.index) {
+            keepTps = run.preSpinTps(before);
         }
     }
 

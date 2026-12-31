@@ -9,13 +9,16 @@ import org.firstinspires.ftc.teamcode.logic.field.Side;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 
 /**
- * Tracks which cell of our HIVE is UP, from agreeing NEW camera frames or a suspected tip. Shooting at the DOWN cell is a foul (G417), so
+ * Tracks which cell of our HIVE is UP, from repeated NEW camera frames or a suspected tip. Shooting at the DOWN cell is a foul (G417), so
  * the shot gate waits for {@link #confirmed()}.
  */
 public final class HiveTracker {
 
     public static final class Config {
-        /** NEW camera frames in a row, over at least confirmSec (s), that must agree before the belief changes. */
+        /**
+         * NEW camera frames that must say the other cell is up, the first and last at least confirmSec (s) apart, before the belief
+         * changes. A frame that says the believed cell is up starts the count again; frames with no tags or no clear answer do not.
+         */
         public int confirmFrames;
         public double confirmSec;
         /** Tags seen for stableSeenSec (s) and then missing for lostSec (s) = a tip. */
@@ -152,7 +155,7 @@ public final class HiveTracker {
             }
             return Event.NONE;
         }
-        // The camera disagrees: count NEW frames in a row with the same answer.
+        // The camera disagrees: count NEW frames with this answer (see Config.confirmFrames for what restarts the count).
         if (candidate != evidence) {
             candidate = evidence;
             candidateFrames = 0;

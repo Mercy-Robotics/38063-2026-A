@@ -369,7 +369,7 @@ public class RouteCatalogTest {
     public void everyStartIsOnATileMark() {
         for (AutoRoute r : RouteCatalog.all()) {
             if (r.id().equals(PartnerTeamRoutes.M2)) {
-                continue;       // squeezed between the rear FLOWER bracket and the 0.5 in line margin: measured, not on a mark
+                continue;       // squeezed between the rear FLOWER bracket and the center line: measured
             }
             assertTrue(r.id() + ": " + StartPlacement.shortText(r), StartPlacement.onTileMarks(r.startPose()));
         }
@@ -594,9 +594,9 @@ public class RouteCatalogTest {
         }
     }
 
-    /** The plan ends past the 28 s budget, inside the 2 s margin before 30 s (G401 WARN, no ERROR. */
+    /** It ends within 3 s (the partner slack) of the 30 s budget, so a partner a little late does not fit (TIP_ASSUMPTION WARN). */
     @Test
-    public void theSecondTipOfThePartnerFamilyDoesNotFitWithTheShippedNumbers() {
+    public void theSecondTipOfThePartnerFamilyLeavesTooLittlePartnerSlack() {
         double[] rearFlower = FieldGeometry.FLOWER_CENTERS_IN[1];
         AutoRoute r = AutoRoute.builder("second_tip").partnerTipsFirst().start(61.5, SIZE - BioBuzzConstants.Robot.FRONT_EXTENT_IN, 90)
                 .waitForTip(20).shootUp(61.5, 130.0, 90, 4).intakeFlower(rearFlower[0], rearFlower[1], 4)

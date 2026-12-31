@@ -3,9 +3,12 @@ package org.firstinspires.ftc.teamcode.logic.booklet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
+import org.firstinspires.ftc.teamcode.config.AutoPlanning;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
+import org.firstinspires.ftc.teamcode.config.Controls;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.config.GameRules;
 import org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.Page;
@@ -21,10 +24,12 @@ import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteMenuNames;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteSet;
+import org.firstinspires.ftc.teamcode.logic.routes.SelfTipRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.TimingModel;
 
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.analysis;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.badge;
+import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.buttonName;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.esc;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.oneDecimal;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.sec;
@@ -37,15 +42,51 @@ final class PartnerPages {
     private PartnerPages() {
     }
 
+    /** How far (in) a partner parked before us may reach into the LOADING ZONE from its end, so that our whole planned route passes it
+     * 3 in away: an 18 in robot against our alliance wall. Every other route drives through it. */
+    static final double REACH_ROUTE_2_IN = 5.5;
+    static final double REACH_ROUTE_3_LEFT_IN = 10.0;
+    static final double REACH_ROUTE_6_IN = 13.0;
+
+    /** The routes a partner may park beside before us: "2 (corner end, 5.5 in at most), ...". */
+    static String parkedPartnerRoutes() {
+        return RouteCatalog.menuNumber(SelfTipRoutes.GARDEN_BANK_PARK) + " (corner end, " + oneDecimal(REACH_ROUTE_2_IN) + " in at most), "
+                + RouteCatalog.menuNumber(FlowerRoutes.PARTNER_FLOWER_PARK) + " with <b>" + buttonName(Controls.MENU_PARK_SIDE_BUTTON)
+                + "</b> (HIVE end, " + Math.round(REACH_ROUTE_3_LEFT_IN) + " in) or " + RouteCatalog.menuNumber(RouteCatalog.RED_LEAVE_PARK)
+                + " (corner end, " + Math.round(REACH_ROUTE_6_IN) + " in)";
+    }
+
+    private static void reachRow(StringBuilder b, String route, String end, String reach) {
+        b.append("<tr><td>Route ").append(route).append("</td><td>").append(end).append(", on our wall</td><td>").append(reach).append(" in at most</td></tr>\n");
+    }
+
+    /** When we park: "about 29 s (route 1), 21 s (route 2), 27 s (routes 3\u20135)". */
+    private static String parkTimes(List<AutoRoute> routes, TimingModel timing, List<Integer> numbers) {
+        StringBuilder b = new StringBuilder("about ");
+        for (int k = 0; k < numbers.size(); ) {
+            List<Integer> same = new ArrayList<Integer>();
+            long sec = aboutSec(routes, timing, numbers.get(k));
+            while (k < numbers.size() && aboutSec(routes, timing, numbers.get(k)) == sec) {
+                same.add(numbers.get(k++));
+            }
+            b.append(b.length() > 6 ? ", " : "").append(sec).append(" s (route").append(same.size() > 1 ? "s " : " ").append(AutoPages.shortRange(same)).append(")");
+        }
+        return b.toString();
+    }
+
+    private static long aboutSec(List<AutoRoute> routes, TimingModel timing, int number) {
+        return RouteStepList.aboutSeconds(analysis(routes.get(number - 1), timing).totalSeconds());
+    }
+
     static Page partner(List<AutoRoute> routes, TimingModel timing, String teamPages) {
-        List<Integer> tip1 = AutoPages.group(routes, RouteSet.SELF_TIP.title);
-        List<Integer> tip2 = AutoPages.group(routes, RouteSet.PARTNER_TIP.title);
+        List<Integer> tip1 = AutoPages.matchGroup(routes, RouteSet.SELF_TIP.title);
+        List<Integer> tip2 = AutoPages.matchGroup(routes, RouteSet.PARTNER_TIP.title);
         List<Integer> noShot = AutoPages.group(routes, RouteSet.NO_TIP.title);
         List<Integer> teams = AutoPages.group(routes, RouteSet.TEAM_ROUTES.title);
-        double zoneFree = FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - Footprint.of(ParkPoses.LOW_FACING_FIELD).bounds().maxY;
         double parkLength = Footprint.of(ParkPoses.LOW_FACING_FIELD).bounds().maxY - FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN;
         AutoRoute basic = RouteCatalog.byId(FlowerRoutes.FLOWER_COLLECT_PARK);
-        StringBuilder b = new StringBuilder("<div class=\"cols2\">\n<div>\n");
+        StringBuilder b = new StringBuilder("<p class=\"if\" style=\"margin-top:0\"><b>Do not park in our LOADING ZONE before we have parked, except as in the table below. "
+                + "TEAM ROUTES: do what your page says.</b></p>\n<div class=\"cols2\">\n<div>\n");
         b.append("<div class=\"stats\">\n");
         stat(b, oneDecimal(BioBuzzConstants.Robot.LENGTH_IN) + " \u00d7 " + oneDecimal(BioBuzzConstants.Robot.WIDTH_IN) + " in", "mecanum, intake at the front");
         stat(b, GameRules.PRELOAD_POLLEN + " POLLEN", "pre-loads, " + GameRules.POLLEN_CAPACITY + " POLLEN at most");
@@ -80,17 +121,21 @@ final class PartnerPages {
         }
         b.append("</table>\n<p class=\"caption\">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, route ")
                 .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_TIP_PARK))
-                .append(" shoots its 4 into our start UP cell first, if its camera sees that cell still UP.</p>\n");
-        // parkLength and zoneFree run along the alliance wall: the zone is only about 11.6 in deep
+                .append(" first shoots 4 into our start UP cell, if the camera sees that cell still UP.</p>\n");
+        // parkLength runs along the alliance wall: the zone is only about 11.6 in deep
         b.append("<h2>Where We End</h2>\n<ul class=\"plain\">\n");
         List<Integer> general = new ArrayList<Integer>(tip1);
         general.addAll(tip2);
         general.addAll(noShot);
         Collections.sort(general);
-        b.append("<li><b>PARK, routes ").append(AutoPages.shortRange(general)).append("</b>: we fill the HIVE end of our LOADING ZONE, ")
-                .append(oneDecimal(parkLength)).append(" in along the wall (the rest of our robot sits outside the zone). The other ").append(oneDecimal(zoneFree)).append(" in (corner end) stay free for you.</li>\n");
-        b.append("<li><b>Need the HIVE end?</b> Tell us: we park at the corner end instead.</li>\n");
-        b.append("<li><b>").append(esc(RouteSet.TEAM_ROUTES.title)).append(" ").append(AutoPages.shortRange(teams)).append("</b>: the park is on your page.</li>\n</ul>\n");
+        b.append("<li><b>Routes ").append(AutoPages.shortRange(general)).append("</b> fill the HIVE end of our LOADING ZONE, ").append(oneDecimal(parkLength))
+                .append(" in along the wall. After that you can use the corner end, ").append(Math.round(REACH_ROUTE_6_IN)).append(" in at most.</li>\n");
+        b.append("<li><b>We park at</b> ").append(parkTimes(routes, timing, general)).append(". After 27 s is often too late for your PARK points.</li>\n</ul>\n");
+        b.append("<h2>Parked Before Us: How Far Into the Zone</h2>\n<table class=\"md tight\">\n");
+        reachRow(b, String.valueOf(RouteCatalog.menuNumber(SelfTipRoutes.GARDEN_BANK_PARK)), "corner end", oneDecimal(REACH_ROUTE_2_IN));
+        reachRow(b, RouteCatalog.menuNumber(FlowerRoutes.PARTNER_FLOWER_PARK) + ", park LEFT", "HIVE end", String.valueOf(Math.round(REACH_ROUTE_3_LEFT_IN)));
+        reachRow(b, String.valueOf(RouteCatalog.menuNumber(RouteCatalog.RED_LEAVE_PARK)), "corner end", String.valueOf(Math.round(REACH_ROUTE_6_IN)));
+        b.append("</table>\n");
         b.append("</div>\n</div>\n");
         return new Page("partner", "For Our Alliance Partner", "Alliance partner", b.toString());
     }
@@ -146,7 +191,10 @@ final class PartnerPages {
                 mustNot.add("Tip late: after " + sec(f.latestTipToTellSec) + " s, wait until <b>" + sec(f.noLateTipUntilSec) + " s</b>.");
             }
         } else {
-            must.add("Be <b>parked by " + sec(f.partnerParkedBySec) + " s</b>: HIVE end of the zone, on our alliance wall, at most <b>"
+            must.add("For now, <b>stay out of our LOADING ZONE</b> in AUTO. If you park there, our robot passes only <b>"
+                    + String.format(Locale.ROOT, "%.2f", f.passingGapIn) + " in</b> from you and can be " + oneDecimal(AutoPlanning.Run.ARRIVE_POS_TOL_IN)
+                    + " in or more off: <b>contact is possible</b>.");
+            must.add("Only if both teams agree to that gap: be <b>parked by " + sec(f.partnerParkedBySec) + " s</b>: HIVE end of the zone, on our alliance wall, at most <b>"
                     + oneDecimal(f.partnerZoneDepthIn) + " in</b> along the wall from the zone's HIVE end.");
             // after an early tip our robot only holds until the parked-by time, so it may drive through from then
             mustNot.add("Still be crossing at " + sec(f.partnerParkedBySec) + " s: our robot may drive through from then (on plan "
@@ -207,8 +255,8 @@ final class PartnerPages {
         } else if (!m2) {
             rows.add(new Row(f.tipSec, f.tipSec, "HIVE tipped: the rear cell is UP", ""));
             rows.add(new Row(PartnerTeamRoutes.COASTSIDE_CROSSING_FROM_SEC, f.partnerParkedBySec,
-                    "Crossing: drives past the rear-wall end of the HIVE into our LOADING ZONE", ""));
-            rows.add(new Row(f.partnerParkedBySec, f.partnerParkedBySec, "<b>Parked</b> at the zone's HIVE end", "").deadline());
+                    "Only if agreed: crosses past the rear-wall end of the HIVE into our LOADING ZONE", ""));
+            rows.add(new Row(f.partnerParkedBySec, f.partnerParkedBySec, "<b>Parked</b> at the zone's HIVE end (only if agreed)", "").deadline());
             rows.add(new Row(f.inPartnerCrossingSec, f.inPartnerCrossingSec, "", event("Enters the crossing of COASTSIDE CIRCUITS")));
         }
         Collections.sort(rows, PartnerPages::compareRows);

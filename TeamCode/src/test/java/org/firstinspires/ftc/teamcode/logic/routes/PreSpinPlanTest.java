@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.junit.Test;
 
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
@@ -63,26 +64,18 @@ public class PreSpinPlanTest {
                 AIM_AFTER + GATE.gateWaitSeconds(v.preSpunSec, v.stillWaitSec) + 4 * PER_SHOT, v.durationSec, EPS);
     }
 
-    /** That drive pre-spins too, so the volley still costs only the aim time, the gate opening not hidden, and the shots. */
+    /** The shortest wait (the camera's 0.5 s) already covers what is left to spin up after the aim, so the drive does not pre-spin. */
     @Test
-    public void aDriveBeforeAShortWaitStillPreSpins() {
+    public void aShortWaitThatCoversTheSpinUpLeavesTheDriveWithoutPreSpin() {
         RouteAnalysis a = RouteAnalysis.ofWithPartnerTipAt(RouteCatalog.byId(FlowerRoutes.PARTNER_FLOWER_PARK), 1.0);
         int wait = first(a, Step.WaitForTip.class, 0);
         int shoot = first(a, Step.Shoot.class, 0);
         assertTrue("the wait is shorter than the spin-up", a.step(wait).durationSec < SPIN_UP);
-        if (a.step(wait).durationSec >= SPIN_UP - AIM_AFTER) {
-            // 2026-12-16: the shortest wait (the camera's 0.5 s) already covers the 0.3 s left to spin up: the drive is not needed
-            assertEquals(-1, a.preSpinVolleyIndex(wait - 1));
-            assertEquals(shoot, a.preSpinVolleyIndex(wait));
-            return;
-        }
-        assertEquals(shoot, a.preSpinVolleyIndex(wait - 1));
+        assertTrue("but covers what is left after the aim", a.step(wait).durationSec >= SPIN_UP - AIM_AFTER);
+        assertTrue("a drive is right before the wait", a.step(wait - 1).step instanceof Step.Drive);
+        assertEquals(-1, a.preSpinVolleyIndex(wait - 1));
         assertEquals(shoot, a.preSpinVolleyIndex(wait));
-        RouteAnalysis.StepInfo v = a.step(shoot);
-        assertEquals(a.step(wait - 1).durationSec + a.step(wait).durationSec, v.preSpunSec, EPS);
-        assertEquals("still for the wait only", a.step(wait).durationSec, v.stillWaitSec, EPS);
-        assertEquals(AIM_AFTER + GATE.gateWaitSeconds(v.preSpunSec, v.stillWaitSec) + ((Step.Shoot) v.step).count() * PER_SHOT,
-                v.durationSec, EPS);
+        assertEquals("pre-spun for the wait only", a.step(wait).durationSec, a.step(shoot).preSpunSec, EPS);
     }
 
     /** Situation: the same route when the tip never comes. Expected: its volley is skipped, so the wait spins nothing. */
@@ -93,6 +86,20 @@ public class PreSpinPlanTest {
         assertTrue("the volley is skipped", a.step(wait + 1).skipped);
         assertEquals(-1, a.preSpinVolleyIndex(wait));
         assertEquals(-1, a.preSpinVolleyIndex(wait - 1));
+    }
+
+    /** A step left out between the wait and the volley does not lose the pre-spin. */
+    @Test
+    public void aSkippedStepBetweenTheWaitAndTheVolleyKeepsThePreSpin() {
+        Pose2 shot = FlowerRoutes.REAR_FLOWER_SHOT;
+        RouteAnalysis a = AutoRoute.builder("skip_spin").partnerTipsFirst(5.0).start(shot.x, shot.y, shot.headingDegrees())
+                .waitForTip(20.0)
+                .waitSeconds(1.0).giveUpOnly()
+                .shootUp(shot.x, shot.y, shot.headingDegrees(), 4)
+                .build().analyze();
+        assertTrue(a.step(2).skipped);
+        assertEquals(3, a.preSpinVolleyIndex(1));
+        assertEquals(a.step(1).durationSec, a.step(3).preSpunSec, EPS);
     }
 
     /** It gets that drive's time as pre-spin; the saving is capped at AIM_SPINUP_SEC - AIM_AFTER_PRESPIN_SEC. */

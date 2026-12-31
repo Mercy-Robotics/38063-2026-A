@@ -127,7 +127,7 @@ public class RoutePickerSetsTest {
         assertEquals("TEAM ROUTES remembers route 7", 6, p.routeIndex());
     }
 
-    /** Every set: each route is in exactly one set, and the sets' routes are 1-9 with no gap. */
+    /** Every set: each route is in exactly one set, and together the sets hold every catalog route. */
     @Test
     public void everyRouteIsInExactlyOneSet() {
         RoutePicker p = picker();
@@ -145,7 +145,7 @@ public class RoutePickerSetsTest {
         assertEquals(RouteCatalog.all().size(), seen.size());
     }
 
-    /** Every route reached with the buttons: the screen still says its catalog number "Route N/9". */
+    /** Every route reached with the buttons: the screen still says its catalog number "Route N/12". */
     @Test
     public void theRouteNumberIsTheSameAsTheMenuNumber() {
         RoutePicker p = picker();

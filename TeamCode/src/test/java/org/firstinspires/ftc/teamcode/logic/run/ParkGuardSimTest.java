@@ -228,6 +228,7 @@ public class ParkGuardSimTest {
         List<String> bad = new ArrayList<String>();
         int runs = 0;
         int cuts = 0;
+        int notParked = 0;
         for (Case c : routes()) {
             AutoRoute r = c.route;
             RouteAnalysis plan = r.analyze();
@@ -252,6 +253,7 @@ public class ParkGuardSimTest {
                     for (RouteExecutor.Event e : w.executor.events()) {
                         cuts += e.text.contains("DRIVE leg cut") ? 1 : 0;
                     }
+                    notParked += parked(w) ? 0 : 1;
                     String p = problems(run);
                     if (!p.isEmpty()) {
                         bad.add(what + ":" + p);
@@ -259,8 +261,10 @@ public class ParkGuardSimTest {
                 }
             }
         }
-        System.out.println("park guard forced in " + runs + " runs, " + cuts + " DRIVE legs replaced by a clear straight move");
+        System.out.println("park guard forced in " + runs + " runs, " + cuts + " DRIVE legs replaced by a clear straight move, "
+                + notParked + " not PARKED");
         assertTrue("runs that were forced", runs > 0);
+        assertEquals("of " + runs + " forced runs, not PARKED", 0, notParked);
         assertTrue("forced park guard runs with trouble:\n" + String.join("\n", bad), bad.isEmpty());
     }
 
@@ -272,6 +276,7 @@ public class ParkGuardSimTest {
     public void aForcedGuardInsideAPickUpOrCollectStillParksSafely() {
         List<String> bad = new ArrayList<String>();
         int runs = 0;
+        int notParked = 0;
         for (Case c : routes()) {
             RouteAnalysis plan = c.route.analyze();
             // when each stage of each pick-up begins on plan (guard on, not fired): {step, s}
@@ -309,6 +314,7 @@ public class ParkGuardSimTest {
                     w.executor.forceParkGuard();
                     run.runUntilFinished(LIMIT + 1.0);
                     runs++;
+                    notParked += parked(w) ? 0 : 1;
                     String p = problems(run, countAssumed);
                     if (!p.isEmpty()) {
                         bad.add(what + ":" + p);
@@ -316,8 +322,9 @@ public class ParkGuardSimTest {
                 }
             }
         }
-        System.out.println("park guard forced inside pick-ups and collects: " + runs + " runs");
+        System.out.println("park guard forced inside pick-ups and collects: " + runs + " runs, " + notParked + " not PARKED");
         assertTrue("runs that were forced", runs > 0);
+        assertEquals("of " + runs + " forced runs, not PARKED", 0, notParked);
         assertTrue("forced park guard runs in pick-ups with trouble:\n" + String.join("\n", bad), bad.isEmpty());
     }
 
@@ -341,6 +348,7 @@ public class ParkGuardSimTest {
         assertTrue("the guard fired", on.executor.guard.parkNow);
         assertTrue("the next leg drives from where the robot is: " + firstGuardEvent(on), fromHere);
         assertEquals("shots, guard on vs off", off.shotTimes.size(), on.shotTimes.size());
+        assertTrue("without the guard it does not park, at " + off.pose(), !parked(off));
         assertTrue("PARKED at " + on.pose(), parked(on));
     }
 
@@ -637,6 +645,7 @@ public class ParkGuardSimTest {
         int fired = 0;
         int parkedOn = 0;
         int parkedOff = 0;
+        int saved = 0;
         List<double[]> lates = new ArrayList<double[]>();     // {clock stop s, stuck from s, stuck for s}
         for (double clock = LIMIT - 1.0; clock >= 14.0 - 1e-9; clock -= 1.0) {
             lates.add(new double[] {clock, 0.0, 0.0});
@@ -673,6 +682,7 @@ public class ParkGuardSimTest {
                 boolean onParks = parked(on.w);
                 parkedOff += offParks ? 1 : 0;
                 parkedOn += onParks ? 1 : 0;
+                saved += onParks && !offParks ? 1 : 0;
                 if (offParks && !onParks) {
                     bad.add(String.format(Locale.ROOT, "%s: parks with the guard off, not with it on (guard at %.2f s: %s; ends at %s, %s)", what, at,
                             firstGuardEvent(on.w), on.w.pose(), on.w.executor.stoppedBy()));
@@ -688,6 +698,7 @@ public class ParkGuardSimTest {
         System.out.println(String.format(Locale.ROOT, "late runs: %d, guard fired in %d, parked with the guard on %d, off %d", runs, fired,
                 parkedOn, parkedOff));
         assertTrue("the guard fired by itself", fired > 0);
+        assertTrue("a late run that parks only with the guard", saved > 0);
         assertTrue("late runs where the guard did worse:\n" + String.join("\n", bad), bad.isEmpty());
     }
 

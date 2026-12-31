@@ -17,7 +17,8 @@ Also: distance to every 2+ tag image, wobble while standing still (TeleOp), and 
 Use (Python 3, nothing to install):
   python tools/compare-pose-logs.py <log file or folder> [more ...]
 A folder is searched for *.txt and *.log files (matchlogs, logcat, rclog). Distances in inches.
-To swap in Kinetic: AutoAimSettings.Positioning.POSE_FILTER = KINETIC, then test on the field.
+KINETIC is the default. For the main test, set AutoAimSettings.Positioning.POSE_FILTER = CURRENT first.
+To go back to Kinetic, set it to KINETIC again, then test on the field.
 """
 
 import math

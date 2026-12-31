@@ -8,6 +8,7 @@ import org.junit.After;
 import org.junit.Test;
 
 import org.firstinspires.ftc.teamcode.config.GameRules;
+import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.position.PoseStore;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
@@ -82,19 +83,20 @@ public class RouteExecutorOdometryRulesTest {
         assertEquals(null, ex.poseForTeleOp());
     }
 
-    /** Both gyros agree (the IMU has its own zero): no stop. */
+    /** Both gyros agree (the IMU has its own zero) while the robot turns: no stop, and the check stays on. */
     @Test
     public void agreeingGyrosDoNotStopTheRoute() {
         AutoRoute r = RemovedRoutes.wallShootPark();
-        RouteExecutor ex = new RouteExecutor(r.analyze());
-        RouteExecutor.Inputs in = new RouteExecutor.Inputs();
-        in.pose = r.startPose();
-        for (int i = 1; i < 200; i++) {
-            in.nowSec = i * 0.02;
-            in.imuYawRad = -1.0 + Math.toRadians(0.2 * Math.sin(i));
-            ex.update(in);
+        RouteWorld w = new RouteWorld(r.analyze());
+        w.hubImuZeroRad = -1.0;
+        double turned = 0.0;
+        while (w.t < GameRules.AUTO_DURATION_SEC + 1.0 && !w.executor.finished()) {
+            w.tick();
+            turned = Math.max(turned, Angles.distance(w.pose().heading, r.startPose().heading));
         }
-        assertEquals("", ex.stoppedBy().contains("hub IMU") ? ex.stoppedBy() : "");
+        assertEquals("", w.executor.stoppedBy());
+        assertFalse("the check stayed on", w.said("heading cross-check off"));
+        assertTrue("test premise: it turned " + Math.toDegrees(turned) + " deg", turned > Math.toRadians(45.0));
     }
 
     /** One bad read in 10, the normal rate: the window rule does not stop the route. */

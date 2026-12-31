@@ -321,6 +321,18 @@ public class VisionLogicTest {
         assertEquals(1, t.changeCount());
     }
 
+    /** Four new frames inside HIVE_CONFIRM_SEC (0.15 s) are enough frames but too short a time: no change until a later one. */
+    @Test
+    public void agreeingFramesMustAlsoSpanTheConfirmTime() {
+        HiveTracker t = tracker();
+        List<ClusterView> says = Collections.singletonList(view(field.cell(Alliance.RED, Side.REAR), ClusterView.Orientation.UP));
+        for (double at : new double[] {1.00, 1.01, 1.02, 1.03}) {
+            assertEquals(HiveTracker.Event.NONE, t.update(at, frame(at, true), says, Side.REAR));
+        }
+        assertEquals(Side.AUDIENCE, t.upSide());
+        assertEquals(HiveTracker.Event.CHANGED_BY_VISION, t.update(1.20, frame(1.20, true), says, Side.REAR));
+    }
+
     /** After the third frame the belief switches to REAR (CHANGED_BY_VISION): DOWN on one cell means the other is UP. */
     @Test
     public void aDownReadingOfOneCellMeansTheOtherCellIsUp() {

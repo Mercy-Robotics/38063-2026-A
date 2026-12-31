@@ -67,7 +67,7 @@ public class ConstantsDisciplineTest {
 
     /**
      * BioBuzzConstants.java read as text; every constant whose comment starts with ADD is compared with PLACEHOLDERS.
-     * The two sets are identical (the TeleOp shows PLACEHOLDERS at INIT).
+     * The two sets are identical (PLACEHOLDERS is the list of values still to measure).
      */
     @Test
     public void theTrackedPlaceholdersMatchTheAddMarkersInTheSource() throws IOException {

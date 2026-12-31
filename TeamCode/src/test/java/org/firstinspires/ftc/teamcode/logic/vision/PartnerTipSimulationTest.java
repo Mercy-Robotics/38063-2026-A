@@ -64,8 +64,8 @@ public class PartnerTipSimulationTest {
         TipWait.Outcome outcome;
         /** Route time the safe steps (leave the wall, PARK) were finished, in s. */
         double safeStepDoneAt;
-        /** True if the robot ended parked in the LOADING ZONE, off every wall (it earns LEAVE and PARK). */
-        boolean parked;
+        /** True if the plan the run ended on has PARK and LEAVE. The drive itself is not simulated here. */
+        boolean planParks;
     }
 
     /** One simulated match from the start of the wait to the end of the safe step (dropouts use a fixed seed). */
@@ -166,7 +166,7 @@ public class PartnerTipSimulationTest {
         out.outcome = outcome;
         // the plan followed: normal after a confirmed tip, otherwise the give-up plan (no volley)
         RouteAnalysis followed = out.outcome == TipWait.Outcome.CONFIRMED ? plan : giveUpPlan;
-        out.parked = followed.park() && followed.leave();
+        out.planParks = followed.park() && followed.leave();
         return out;
     }
 
@@ -188,7 +188,7 @@ public class PartnerTipSimulationTest {
 
     // ---- partner tips at 4 s, 12 s, 20 s or never ----
 
-    /** The partner tips at 4 s: confirmed within a few frames after tip + settle time; 4 POLLEN, all after it; safe step in time; parked. */
+    /** The partner tips at 4 s: confirmed within a few frames after tip + settle time; 4 POLLEN, all after it; safe step in time; the plan parks. */
     @Test
     public void aTipAt4SecondsIsConfirmedAfterTheSettleTimeAndOnlyThenTheVolleyStarts() {
         double tipAt = 4.0;
@@ -202,7 +202,7 @@ public class PartnerTipSimulationTest {
             assertTrue("a POLLEN left at " + shot + " s, before the confirmation at " + r.confirmedAt, shot > r.confirmedAt);
         }
         assertTrue(r.safeStepDoneAt <= BUDGET);
-        assertTrue("parked in the zone with LEAVE too", r.parked);
+        assertTrue("the plan parks, with LEAVE", r.planParks);
     }
 
     /** The partner tips at 12 s: confirmed after tip + settle time; 4 POLLEN, none early; safe step in time. */
@@ -224,10 +224,10 @@ public class PartnerTipSimulationTest {
         assertEquals("gave up before the late tip", TipWait.Outcome.GAVE_UP, r.outcome);
         assertEquals("no POLLEN left the robot", 0, r.shotTimes.size());
         assertTrue("the safe steps (leave the wall, PARK) were done inside the AUTO limit: " + r.safeStepDoneAt, r.safeStepDoneAt > 0.0 && r.safeStepDoneAt <= BUDGET);
-        assertTrue("and the robot parks with LEAVE: it gave the volley up, not the points it can always earn", r.parked);
+        assertTrue("the give-up plan parks, with LEAVE: it gives the volley up, not the points it can always earn", r.planParks);
     }
 
-    /** The partner never tips: GAVE_UP, no POLLEN, never confirmed; safe step in time; parked. */
+    /** The partner never tips: GAVE_UP, no POLLEN, never confirmed; safe step in time; the plan parks. */
     @Test
     public void whenThePartnerNeverTipsTheRobotSkipsTheVolleyAndStillFinishesItsSafeStep() {
         Result r = run(Double.POSITIVE_INFINITY, false, 0.0, 20.0);
@@ -235,12 +235,12 @@ public class PartnerTipSimulationTest {
         assertEquals(0, r.shotTimes.size());
         assertTrue("never confirmed", Double.isNaN(r.confirmedAt));
         assertTrue("safe step done at " + r.safeStepDoneAt, r.safeStepDoneAt > 0.0 && r.safeStepDoneAt <= BUDGET);
-        assertTrue("the robot still parks", r.parked);
+        assertTrue("the plan still parks", r.planParks);
     }
 
     // ---- no camera, no shot ----
 
-    /** The cell is up from 4 s but the camera is not connected: GAVE_UP, no POLLEN, never confirmed; safe step in time; parked. */
+    /** The cell is up from 4 s but the camera is not connected: GAVE_UP, no POLLEN, never confirmed; safe step in time; the plan parks. */
     @Test
     public void withADeadCameraTheRobotDoesNotShootEvenThoughTheCellReallyIsUp() {
         // the cell is up from 4 s; only the camera is missing
@@ -249,12 +249,12 @@ public class PartnerTipSimulationTest {
         assertEquals("no camera, no shot", 0, r.shotTimes.size());
         assertTrue(Double.isNaN(r.confirmedAt));
         assertTrue(r.safeStepDoneAt > 0.0 && r.safeStepDoneAt <= BUDGET);
-        assertTrue("it still parks", r.parked);
+        assertTrue("the plan still parks", r.planParks);
     }
 
     // ---- a flaky camera: nothing is fired before the confirmation ----
 
-    /** No POLLEN before tip + settle time; 4 POLLEN if confirmed, else 0; always in time and parked; both outcomes occur. */
+    /** No POLLEN before tip + settle time; 4 POLLEN if confirmed, else 0; always in time and a parking plan; both outcomes occur. */
     @Test
     public void aCameraThatDropsFramesNeverMakesTheRobotShootBeforeTheTipIsConfirmed() {
         int confirmed = 0;
@@ -275,7 +275,7 @@ public class PartnerTipSimulationTest {
                         assertEquals(0, r.shotTimes.size());
                     }
                     assertTrue(r.safeStepDoneAt > 0.0 && r.safeStepDoneAt <= BUDGET);
-                    assertTrue(r.parked);
+                    assertTrue(r.planParks);
                 }
             }
         }
@@ -285,7 +285,7 @@ public class PartnerTipSimulationTest {
     // ---- route analysis against the closed loop ----
 
     /**
-     * Give-up 16, 20, 28 s: just before: confirmed, 4 POLLEN, plan and loop agree on the end; just after: GAVE_UP, no POLLEN; both park.
+     * Give-up 16, 20, 28 s: just before: confirmed, 4 POLLEN, plan and loop agree on the end; just after: GAVE_UP, no POLLEN; both plans park.
      */
     @Test
     public void theLatestPartnerTipTheAnalysisPromisesIsReallyTheLastOneTheClosedLoopCanUse() {
@@ -306,11 +306,11 @@ public class PartnerTipSimulationTest {
             assertEquals("giveUp " + giveUp + ", tip " + (latest + 0.15), TipWait.Outcome.GAVE_UP, after.outcome);
             assertEquals(0, after.shotTimes.size());
             assertTrue(after.safeStepDoneAt <= BUDGET + 0.2);
-            assertTrue(after.parked && before.parked);
+            assertTrue(after.planParks && before.planParks);
         }
     }
 
-    /** Never fires before the tip is done; 4 POLLEN only if confirmed; always finishes in time, parks, and leaves WAITING. */
+    /** Never fires before the tip is done; 4 POLLEN only if confirmed; always finishes in time, on a plan that parks, and leaves WAITING. */
     @Test
     public void aSweepOfTipTimesNeverFiresIntoACellThatIsNotAtRestAndAlwaysFinishesInTime() {
         for (double tipAt = 0.5; tipAt <= 40.0; tipAt += 1.7) {
@@ -318,7 +318,7 @@ public class PartnerTipSimulationTest {
             assertEquals("tip at " + tipAt, 0, r.firedBeforeTheTipWasDone);
             assertTrue("tip at " + tipAt + ": done at " + r.safeStepDoneAt, r.safeStepDoneAt > 0.0 && r.safeStepDoneAt <= BUDGET + 0.2);
             assertEquals("tip at " + tipAt, r.outcome == TipWait.Outcome.CONFIRMED ? 4 : 0, r.shotTimes.size());
-            assertTrue("tip at " + tipAt + ": it parks whether or not it fired", r.parked);
+            assertTrue("tip at " + tipAt + ": the plan parks whether or not it fired", r.planParks);
             assertFalse(r.outcome == TipWait.Outcome.WAITING);
         }
     }

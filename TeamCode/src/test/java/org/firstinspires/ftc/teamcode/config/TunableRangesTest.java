@@ -168,5 +168,14 @@ public class TunableRangesTest {
             KineticTunable a = BioBuzzConstants.Shooter.class.getField(name).getAnnotation(KineticTunable.class);
             assertFalse(name + " needs whileRunning = false", a.whileRunning());
         }
+        Object[][] more = {{BioBuzzConstants.Shooter.class, "SHOT_TABLE"}, {BioBuzzConstants.Vision.class, "CAMERA_FORWARD_IN"},
+                {BioBuzzConstants.Vision.class, "CAMERA_LEFT_IN"}, {BioBuzzConstants.Vision.class, "CAMERA_HEIGHT_IN"},
+                {BioBuzzConstants.Vision.class, "CAMERA_PITCH_UP_DEG"}, {AutoAimSettings.AutoShoot.class, "SHOOT_CONE_HALF_ANGLE_DEG"},
+                {AutoAimSettings.AutoShoot.class, "PRESPIN_HOLD_SEC"}, {AutoAimSettings.Positioning.class, "ARC_HALF_ANGLE_DEG"},
+                {AutoAimSettings.Positioning.class, "ARC_RANGE_BAND_IN"}};
+        for (Object[] field : more) {
+            KineticTunable a = ((Class<?>) field[0]).getField((String) field[1]).getAnnotation(KineticTunable.class);
+            assertFalse(field[1] + " needs whileRunning = false", a.whileRunning());
+        }
     }
 }

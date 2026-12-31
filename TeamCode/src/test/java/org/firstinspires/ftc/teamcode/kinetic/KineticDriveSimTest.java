@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.kinetic;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
@@ -195,9 +196,34 @@ public class KineticDriveSimTest {
             RouteWorld w = world(r, 1.0);
             w.odometryDeadFrom = 5.0;
             w.runFor(8.0);
-            assertTrue(r.id() + ": drives without odometry: " + w.lastOut.drive.kind, w.lastOut.drive.kind == DriveCommand.Kind.ROBOT
-                    || Math.hypot(w.lastIn.speedInS, 0.0) < 1.0 || w.executor.finished());
+            DriveCommand d = w.lastOut.drive;
+            assertTrue(r.id() + ": stopped for the odometry: " + w.executor.stoppedBy(), w.executor.stoppedBy().contains("odometry"));
+            assertTrue(r.id() + ": drives without odometry: " + d, d.kind == DriveCommand.Kind.ROBOT
+                    && d.forward == 0.0 && d.strafe == 0.0 && d.turn == 0.0);
         }
+    }
+
+    /** The simulated robot: runner and follower get the same pose reading, 3 loops old (RouteWorld's REAL_LAG_TICKS). */
+    @Test
+    public void theRunnerAndTheFollowerSeeTheSameOldPose() {
+        RouteWorld w = world(routes().get(0), 1.0);
+        RouteWorld.WheelDrive every = w.wheelDrive;
+        Pose2[] follower = new Pose2[1];
+        w.wheelDrive = (cmd, pose, vx, vy, omega, now) -> {
+            follower[0] = pose;
+            return every.powers(cmd, pose, vx, vy, omega, now);
+        };
+        List<Pose2> truth = new ArrayList<Pose2>();
+        for (int i = 0; i < 500; i++) {
+            truth.add(w.pose());
+            w.tick();
+            assertSame("loop " + i, w.lastIn.pose, follower[0]);
+            if (i >= 3) {
+                assertEquals("x in loop " + i, truth.get(i - 3).x, w.lastIn.pose.x, 1e-9);
+                assertEquals("y in loop " + i, truth.get(i - 3).y, w.lastIn.pose.y, 1e-9);
+            }
+        }
+        assertTrue("test premise: it drove", truth.get(0).distanceTo(w.pose()) > 6.0);
     }
 
     /** A planned way round the HIVE: through every corner, turning where the planner's wall check turned, ending on the pose. */

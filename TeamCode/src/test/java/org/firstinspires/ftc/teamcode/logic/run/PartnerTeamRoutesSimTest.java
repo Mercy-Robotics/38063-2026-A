@@ -252,15 +252,15 @@ public class PartnerTeamRoutesSimTest {
     }
 
     /**
-     * WATER BEARS holds until 11.0 s on the route clock: the simulated robot (which may drive faster than the plan) does not leave the
-     * hold before 11.0 s, so it never meets Coastside crossing into the zone.
+     * WATER BEARS holds until 11.0 s on the route clock. On plan it gets there later and does not stop; here the partner tips 3 s early,
+     * so it gets there sooner and must wait: it never meets Coastside crossing into the zone.
      */
     @Test
     public void waterBearsLeavesTheHoldOnlyAtTheClockTime() {
         for (Alliance a : Alliance.values()) {
             AutoRoute r = PartnerTeamRoutes.routes().get(1).forAlliance(a);
             RouteWorld w = world(r.analyze());
-            w.partnerTipAt = r.partnerTipSec();
+            w.partnerTipAt = r.partnerTipSec() - 3.0;
             double holdStart = Double.NaN;
             double holdEnd = Double.NaN;
             while (w.t < LIMIT + 1.0 && !w.executor.finished()) {
@@ -274,11 +274,9 @@ public class PartnerTeamRoutesSimTest {
                 }
             }
             assertTrue(a + ": finished in time", w.executor.finished() && w.t <= LIMIT);
-            // A slow robot can reach the hold after the clock time: then it does not wait at all.
-            if (!Double.isNaN(holdStart)) {
-                assertTrue(a + ": left the hold at " + holdEnd, holdEnd >= PartnerTeamRoutes.COASTSIDE_PARKED_SEC);
-                assertTrue(a + ": left the hold at " + holdEnd, holdEnd <= PartnerTeamRoutes.COASTSIDE_PARKED_SEC + 2 * RouteWorld.DT);
-            }
+            assertTrue(a + ": it held", !Double.isNaN(holdStart));
+            assertTrue(a + ": left the hold at " + holdEnd, holdEnd >= PartnerTeamRoutes.COASTSIDE_PARKED_SEC);
+            assertTrue(a + ": left the hold at " + holdEnd, holdEnd <= PartnerTeamRoutes.COASTSIDE_PARKED_SEC + 2 * RouteWorld.DT);
         }
     }
 

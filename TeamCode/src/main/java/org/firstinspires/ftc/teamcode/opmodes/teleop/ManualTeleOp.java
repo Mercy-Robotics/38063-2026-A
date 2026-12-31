@@ -82,6 +82,9 @@ public class ManualTeleOp extends OpMode {
         // run() repeats the manual checks: they show once, as Manual warnings
         fullReport.errors.removeAll(manualWarnings);
         fullReport.warnings.removeAll(manualWarnings);
+        for (String e : fullReport.errors) {
+            ActionLog.log("settings ERROR: " + e);
+        }
         for (String w : fullReport.warnings) {
             ActionLog.log("settings WARNING: " + w);
         }
@@ -132,6 +135,9 @@ public class ManualTeleOp extends OpMode {
         }
         if (!manualWarnings.isEmpty()) {
             telemetry.addLine("MANUAL " + ScreenText.settingsLine(manualWarnings.size()));
+        }
+        if (!fullReport.errors.isEmpty()) {
+            telemetry.addLine("SETTINGS: " + fullReport.errors.size() + " error" + (fullReport.errors.size() == 1 ? "" : "s") + " (match log)");
         }
         String settings = ScreenText.settingsLine(fullReport.warnings.size());
         if (settings != null) {

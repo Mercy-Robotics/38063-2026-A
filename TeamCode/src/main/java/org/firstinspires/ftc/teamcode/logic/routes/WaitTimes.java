@@ -24,7 +24,9 @@ public final class WaitTimes {
         AutoRoute open = route.withStep(wait, waitStep(GameRules.AUTO_DURATION_SEC, Double.NaN, note), route.partnerTipSec());
         RouteAnalysis draft = open.analyze();
         if (!route.hasFullPlanOnlySteps()) {
-            double giveUp = Math.max(STEP_SEC, floorTenth(draft.latestGiveUpSec(draft.step(wait))));
+            // the no-tip branch must end in time too
+            double latest = Math.min(draft.latestGiveUpSec(draft.step(wait)), draft.giveUpBranchLatestSec(draft.step(wait)));
+            double giveUp = Math.max(STEP_SEC, floorTenth(latest));
             return route.withStep(wait, waitStep(giveUp, Double.NaN, note), route.partnerTipSec());
         }
         double switchSec = PartnerTipRoutes.switchSec(draft);

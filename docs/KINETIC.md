@@ -105,7 +105,7 @@ To make a value live, take `final` off it and give it a `@KineticTunable` line w
 | `AutoShoot`, `Positioning` | shooting cone, settle time, pre-spin, arc |
 
 * Kinetic refuses a value outside its range, so a single live value can never stop an OpMode at INIT. A rule **between two** settings still can: the INIT message names both.
-* Values with a lock are read only at INIT. Change them between OpModes.
+* Values with a lock are read only at INIT. Change them between OpModes. "BioBuzzRobot" also reads the aim and shooting values (`CameraServo`, `AutoShoot`, `Shooter.SHOT_DIP_FRAC`) once, at PLAY: a change works from the next PLAY.
 * Values under `Auto`, `Checker`, `Gate.OPEN_SEC` and the `Shovel.COLLECT_*` numbers change the planned auto times: redraw the routes (`tools/render-autos.sh`).
 * `Shovel.VERSION` must match the shovel on the robot (`CURRENT` or `V2`). With `V2` the fixed `V2_*` numbers in the code are used.
 
@@ -140,7 +140,7 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 1. "Shooter Tuner", PLAY, press **A**. Set the range to the tape number (D-pad left / right, or the **Range (in)** slider).
 2. Find the lowest speed that scores (D-pad up / down, or the **Speed (tps)** slider).
 3. **Shot table** tab: **Record row** (flywheel on). Same as **Y** on the gamepad.
-4. **Send live**, then INIT again. At the end of the day **Save on robot** and **Write to code**.
+4. STOP (the table is locked while an OpMode runs), **Send live**, then INIT again. At the end of the day **Save on robot** and **Write to code**.
 
 ## Mechanism Tuning
 
@@ -184,7 +184,7 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 First run on the robot, wheels off the ground, then on the field at an empty spot:
 
 - [ ] **B1** INIT "Kinetic Auto Routes". You should see `KINETIC DRIVES` and no `FILE` line. The log says how long reading took: ____ ms.
-- [ ] **B2** On blocks, route 6, PLAY: all four wheels turn the way the robot should go. **STOP** at once if not.
+- [ ] **B2** On blocks, route 6, PLAY: the robot wants to slide to its right. Tops of the front left and back right wheels move toward the front, front right and back left toward the back. **STOP** once you have seen all four, or at once if one is wrong. `PROBLEM` lines are normal: the robot does not move.
 - [ ] **B3** On the field, route 6. It parks in the zone. Off by ____ in.
 - [ ] **B4** Tune `Auto/Controller` on the dashboard: shaking = lower **kP**; stops short = raise **kStatic**; slides past = lower the paths' slowing-down limit. Copy the values into `kinetic.project.json`.
 - [ ] **B5** Route 1, then the others. Compare each with its Java route: time, poses, HIVE and FLOWER clearance.
@@ -203,7 +203,7 @@ First run on the robot, wheels off the ground, then on the field at an empty spo
 2. **Controllers** page, **Source**: **Robot**, **Labels**: **The running OpMode**.
 3. **Export PNG** (Theme **Print**, **Both side by side**, **Binding table** on).
 
-Change the words in `ControlLabels.java` and [`CONTROLS.md`](CONTROLS.md) together.
+The words of this sheet ("BioBuzzRobot") are in `logic/booklet/ControllerBindings.java`; `ControlLabels.java` sends them. Change them and [`CONTROLS.md`](CONTROLS.md) together.
 
 ## Logs
 
@@ -215,6 +215,7 @@ Change the words in `ControlLabels.java` and [`CONTROLS.md`](CONTROLS.md) togeth
 **Test Day** turns a Markdown file with `- [ ]` boxes into a checklist. Click **Open…** and pick:
 
 * [`docs/AUTOS.md`](AUTOS.md#new-auto-test-checklist): the new-auto test checklist;
+* [`docs/ROBOT-DAY.md`](ROBOT-DAY.md): the first day back at the robot;
 * this file: [Kinetic checks to do later](#kinetic-checks-to-do-later);
 * [`README.md`](../README.md#before-an-event): the steps before an event.
 
@@ -247,7 +248,7 @@ Not yet checked on our robot with 1.9.39. Robot on blocks, one person at **STOP*
 - [ ] **K3** "Manual TeleOp", PLAY, move the left stick: **Wheels** (Drive tab) follows the stick. Loop time ____ ms.
 - [ ] **K4** "Shooter Tuner", PLAY, press **A**: the **Flywheel tuner** shows target, speed and 4 gains.
 - [ ] **K5** **Shot table** tab, **Record row**: the row shows on the laptop and the Driver Station. Then **Revert**.
-- [ ] **K6** Feed 3 POLLEN one at a time (nobody in front): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
+- [ ] **K6** Feed 3 POLLEN one at a time (nobody behind the robot): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
 - [ ] **K7** "Auto Route Picker", INIT: change the route and the alliance on the laptop, then on the gamepad. Both follow; the Field card draws the route.
 - [ ] **K8** PLAY a short route: marks `Auto step 1`, `Auto step 2` ... `Auto done` on the recording, in order.
 - [ ] **K9** "BioBuzzRobot", PLAY: press Menu, then the **Drive mode** card. The card follows Menu, the robot follows the card. The next run starts robot-centric. In field-centric click **Reset heading**: two blips, and stick up is the robot's front now.

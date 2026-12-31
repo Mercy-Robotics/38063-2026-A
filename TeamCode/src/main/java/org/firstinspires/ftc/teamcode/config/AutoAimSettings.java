@@ -19,7 +19,7 @@ public final class AutoAimSettings {
 
         // ---- live on Kinetic ----
         /** MEASURED: widest angle off the cell opening's center line to shoot from (deg); it scored at about 49. */
-        @KineticTunable(label = "Shooting cone", units = "deg", min = 0, max = 60,
+        @KineticTunable(label = "Shooting cone", whileRunning = false, units = "deg", min = 0, max = 60,
                 description = "Widest angle off the cell opening's center line to shoot from; more allows more side-on shots.")
         public static double SHOOT_CONE_HALF_ANGLE_DEG = 50.0;
         /** TUNE: how long the robot must stay inside the ALIGN_* limits (s); below ALIGN_TIMEOUT_SEC. */
@@ -35,7 +35,7 @@ public final class AutoAimSettings {
                 description = "On: the flywheel spins before RT while the camera sees our UP cell in range.")
         public static boolean PRESPIN_ENABLED = true;
         /** TUNE: the pre-spin keeps the wheel this long after the camera last saw the cell in range (s). */
-        @KineticTunable(label = "Pre-spin hold", units = "s", min = 0, max = 2,
+        @KineticTunable(label = "Pre-spin hold", whileRunning = false, units = "s", min = 0, max = 2,
                 description = "Pre-spin keeps the wheel this long after the cell was last seen; more rides out tag gaps.")
         public static double PRESPIN_HOLD_SEC = 1.0;
 
@@ -251,11 +251,11 @@ public final class AutoAimSettings {
                 description = "Which filter gives the field position. CURRENT is our older one, if KINETIC drifts or jumps.")
         public static PoseFilter POSE_FILTER = PoseFilter.KINETIC;
         /** TUNE: auto-aim stands within this angle of the cell's center line (deg); same as the shooting cone. */
-        @KineticTunable(label = "Auto-aim arc", units = "deg", min = 0, max = 60,
+        @KineticTunable(label = "Auto-aim arc", whileRunning = false, units = "deg", min = 0, max = 60,
                 description = "Auto-aim stands within this angle of the cell's center line; more allows more side shots.")
         public static double ARC_HALF_ANGLE_DEG = 50.0;
         /** TUNE: auto-aim may stand this much closer or farther than PREFERRED_RANGE_IN (in), inside the shot table's range. */
-        @KineticTunable(label = "Auto-aim range band", units = "in", min = 0, max = 15,
+        @KineticTunable(label = "Auto-aim range band", whileRunning = false, units = "in", min = 0, max = 15,
                 description = "Auto-aim may stand this much closer or farther than the preferred range.")
         public static double ARC_RANGE_BAND_IN = 10.0;
 

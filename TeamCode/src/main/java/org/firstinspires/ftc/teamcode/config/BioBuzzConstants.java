@@ -17,7 +17,7 @@ public final class BioBuzzConstants {
     private BioBuzzConstants() {
     }
 
-    /** "Group.NAME" of each constant still marked ADD; INIT lists them. Remove a name when its marker changes. */
+    /** "Group.NAME" of each constant still marked ADD; not shown or logged, only tests read it. Remove a name when its marker changes. */
     @KineticTunable(exclude = true)
     public static final String[] PLACEHOLDERS = {
             "Auto.CRUISE_SPEED_IN_PER_SEC",
@@ -98,7 +98,7 @@ public final class BioBuzzConstants {
          * TUNE: {ball exit to aim point (in), flywheel speed (ticks/s)}, sorted. New flywheel = measure it again (1125 = squishy wheel + weight).
          * The anchor range is computed: re-measure the distance from the ball exit to the cell opening center with a tape.
          */
-        @KineticTunable(label = "Shot table", units = "in, ticks/s", min = 0.01, max = Shooter.FLYWHEEL_MAX_TPS,
+        @KineticTunable(label = "Shot table", whileRunning = false, units = "in, ticks/s", min = 0.01, max = Shooter.FLYWHEEL_MAX_TPS,
                 description = "Rows of {range, flywheel speed}, sorted by range; the robot interpolates between rows.")
         public static double[][] SHOT_TABLE = {
                 {33.0, 1125.0},
@@ -620,19 +620,19 @@ public final class BioBuzzConstants {
 
         // ---- live on Kinetic ----
         /** CAD: lens ahead of the center of rotation (in); negative = behind. */
-        @KineticTunable(label = "Camera forward", units = "in", min = -9, max = 9,
+        @KineticTunable(label = "Camera forward", whileRunning = false, units = "in", min = -9, max = 9,
                 description = "Lens ahead of the center of rotation; negative = behind. It shifts every camera position.")
         public static double CAMERA_FORWARD_IN = -3.605;
         /** CAD: lens left of the center line (in); negative = right. */
-        @KineticTunable(label = "Camera left", units = "in", min = -9, max = 9,
+        @KineticTunable(label = "Camera left", whileRunning = false, units = "in", min = -9, max = 9,
                 description = "Lens left of the center line; negative = right.")
         public static double CAMERA_LEFT_IN = 0.0;
         /** CAD: lens height above the floor (in). */
-        @KineticTunable(label = "Camera height", units = "in", min = 0.01, max = 18,
+        @KineticTunable(label = "Camera height", whileRunning = false, units = "in", min = 0.01, max = 18,
                 description = "Lens height above the floor; a wrong value skews every camera range.")
         public static double CAMERA_HEIGHT_IN = 14.15;
         /** MEASURED: tilt up from level (deg), fit at both start spots. The CAD's 40 left dy 3.5 in. */
-        @KineticTunable(label = "Camera tilt up", units = "deg", min = -20, max = 80,
+        @KineticTunable(label = "Camera tilt up", whileRunning = false, units = "deg", min = -20, max = 80,
                 description = "Tilt up from level; it changes every tag distance. Fit it with Limelight Diagnostic.")
         public static double CAMERA_PITCH_UP_DEG = 42.4;
         /** MEASURED: multiplier on the Limelight's 3D distances (it reads 4 % long); 0.01 moves dy about 0.4 in. */

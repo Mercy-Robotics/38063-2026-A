@@ -65,11 +65,15 @@ public class PathPlanLegTest {
     /** The rotation target turns by 180 deg, places along stay. */
     @Test
     public void theOtherAllianceGetsTheSamePlanTurnedRound() {
-        Step.Drive red = (Step.Drive) route().rotationTarget(0.5, 90.0).event(0.8, PathPlan.Event.SPIN_UP).build().step(1);
+        Step.Drive red = (Step.Drive) route().rotationTarget(0.5, 90.0).speedZone(0.1, 0.2, 0.5).event(0.8, PathPlan.Event.SPIN_UP).build().step(1);
         Step.Drive blue = (Step.Drive) red.halfTurn(144.0);
         assertEquals(0.5, blue.plan().rotationTargets().get(0).at, 0.0);
         assertEquals(-90.0, deg(blue.plan().rotationTargets().get(0).headingRad), DEG);
         assertEquals(PathPlan.Event.SPIN_UP, blue.plan().eventMarkers().get(0).event);
+        assertEquals(1, blue.plan().speedZones().size());
+        assertEquals(0.1, blue.plan().speedZones().get(0).from, 0.0);
+        assertEquals(0.2, blue.plan().speedZones().get(0).to, 0.0);
+        assertEquals(0.5, blue.plan().speedZones().get(0).speedFraction, 0.0);
         assertTrue(red.describe(), red.describe().contains("turn to 90 deg at 50%") && red.describe().contains("SPIN_UP at 80%"));
     }
 

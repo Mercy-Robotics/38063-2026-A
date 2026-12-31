@@ -82,7 +82,7 @@ public class TimingStartingValuesTest {
         assertEquals(Double.POSITIVE_INFINITY, BioBuzzConstants.Auto.timePerShotAt(-0.3), 0.0);
     }
 
-    /** Situation: a volley of 4 with the model. Expected: aim and spin-up plus four derived feeds: 2.0 + 4 x 0.7 = 4.8 s. */
+    /** Situation: a volley of 4 with the model. Expected: aim and spin-up plus four derived feeds: 1.1 + 4 x 0.7 = 3.9 s. */
     @Test
     public void aVolleyOfFourCostsTheAimPlusFourDerivedFeeds() {
         Step.Shoot four = (Step.Shoot) AutoRoute.builder("a").start(0, 0, 0).shootUp(4).build().step(1);

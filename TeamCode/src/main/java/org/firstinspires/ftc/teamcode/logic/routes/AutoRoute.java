@@ -68,6 +68,10 @@ public final class AutoRoute {
         return skippedOnGiveUp.contains(index);
     }
 
+    public boolean hasSkippedOnGiveUpSteps() {
+        return !skippedOnGiveUp.isEmpty();
+    }
+
     /** Stable machine name; never changes once a route is in use. */
     public String id() {
         return id;

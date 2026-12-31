@@ -8,6 +8,7 @@ The other guides:
 
 * [`docs/CONTROLS.md`](docs/CONTROLS.md): every button of every OpMode.
 * [`docs/AUTOS.md`](docs/AUTOS.md): the 12 autonomous routes, how to pick one, the partner-team routes, and the test checklist for the new autos. Pictures: [`docs/autos/index.html`](docs/autos/index.html).
+* [`docs/ROBOT-DAY.md`](docs/ROBOT-DAY.md): the first day back at the robot: what to test, in order, after code that only ran in simulation.
 * [`docs/KINETIC.md`](docs/KINETIC.md): the Kinetic laptop app (what the robot sends, tuning, competition mode, updates).
 * [`docs/booklet/BIOBUZZ-drive-team-booklet.pdf`](docs/booklet/BIOBUZZ-drive-team-booklet.pdf): the drive team booklet to print ([Print the drive team booklet](#print-the-drive-team-booklet)).
 
@@ -81,7 +82,7 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
 4. TeleOp, group "0 Competition", **"BioBuzzRobot"**. INIT. Check each line:
    - [ ] No error.
    - [ ] No `NO ODOMETRY` line and no `NO CAMERA` or `Camera: no link` line.
-   - [ ] No `SETTINGS: ... warnings (match log)` line, or only warnings a programmer already knows (numbers still to measure, such as auto times nobody has measured yet, are normal). The match log names each one.
+   - [ ] No `SETTINGS: ... warnings (match log)` line. If it shows, read each warning in the match log and have a programmer check it: no warning is just a number still to measure.
    - [ ] No `Kinetic link ON` line on either TeleOp (else run "Kinetic Competition Mode").
    - [ ] No `NO GATE SERVO` line, and the gate arm is closed (20 deg up from straight left).
    - [ ] No `NO SHOVEL SERVO` line, and the shovel is stowed (just off its hard stop).
@@ -96,14 +97,14 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
 ### Choosing the auto
 
 1. **Ask the partner team** what their auto does and when its tip of our HIVE is COMPLETE. Pick the route with [How to pick a route](docs/AUTOS.md#how-to-pick-a-route).
-   Partner is COASTSIDE CIRCUITS: route 7 (WATER BEARS). Partner is MERCY MECHS: route 8 (M&Ms). Partner is TEAM M: route 9 (M²; the Driver Station writes M^2). See [TEAM ROUTES](docs/AUTOS.md#team-routes-routes-7-to-9-and-12).
+   Partner is COASTSIDE CIRCUITS: route 7 (WATER BEARS), for now only if they do not park in our LOADING ZONE ([why](docs/AUTOS.md#route-7-water-bears-with-coastside-circuits)). Partner is MERCY MECHS: route 8 (M&Ms). Partner is TEAM M: route 9 (M²; the Driver Station writes M^2). See [TEAM ROUTES](docs/AUTOS.md#team-routes-routes-7-to-9-and-12).
    Shooter broken: route 6 `red_leave_park` (no shooting, no camera).
 2. Autonomous, group "2 Autonomous", **"Auto Route Picker"**. Check that the 30 s timer next to the OpMode name is ON (rule G305). INIT. Gamepad 1: **Menu and A** together.
    The routes come in 4 sets: SELF TIP (routes 1–2, 10), PARTNER TIP (3–5, 11), NO TIP (6), TEAM ROUTES (7–9, 12).
    **LB / RB** = previous / next set. **D-pad down / up** = next / previous route in that set (it wraps inside the set).
    It opens on `Set 1/4: SELF TIP` and route 1 (`Route 1/12: SHOOT 4, SIDE FLOWER, SHOOT 4,` then `FLOWER, PARK` on the next line). **D-pad left** = RED, **D-pad right** = BLUE.
    After an earlier INIT (until the robot app restarts) it opens on that INIT's route, alliance and park side: check them.
-   **X** = park at the other end of the LOADING ZONE (LEFT / RIGHT as you see it). The `Park` line shows the side. Ask the partner where it parks and take the other end ([Park side](docs/AUTOS.md#park-side)).
+   **X** = park at the other end of the LOADING ZONE (LEFT / RIGHT as you see it). The `Park` line shows the side. Ask the partner where and when it parks: on most routes it must stay out of the zone until our robot has parked ([Park side](docs/AUTOS.md#park-side)).
 3. **Place the robot** in the tile the `Start` line names, for example `Start C1: Front on audience wall,` (it goes on below: `centered on C1`).
    Put the side it names against that wall, square to the floor tiles ([Place the robot](docs/AUTOS.md#place-the-robot)).
    The robot believes it stands where the screen says. Then **hands off**: about 1 s after the robot is still, the Pinpoint gyro is
@@ -129,7 +130,7 @@ With the backup "Manual TeleOp", only for field-centric (Menu): face the robot a
 
 * Hold **RT**: auto-score (drive to the UP cell, aim, shoot). The flywheel and feeder keep going until you let go: no time limit. Hold **D-pad down**: park in our LOADING ZONE. Let go to stop either one.
 * Pre-spin: when the camera sees our UP cell 72 in away or closer, the flywheel spins up by itself before RT (gate closed, feeder off: nothing is shot). A spinning flywheel with RT up is normal.
-* Come EMPTY to a FLOWER (rule G407: at most 4 balls). Next to it, hold **LT** until one rumble: the robot collects the POLLEN with the shovel, backs out and stows it ([how it works](docs/CONTROLS.md#biobuzzrobot-the-competition-teleop)). Let go early: the shovel stays out until you have backed clear. RT and D-pad down wait while the shovel is out: let go and press again.
+* Come EMPTY to a FLOWER (rule G407: at most 4 balls). Next to it, hold **LT** until two blips: the robot collects the POLLEN with the shovel, backs out and stows it ([how it works](docs/CONTROLS.md#biobuzzrobot-the-competition-teleop)). Let go early: the shovel stays out until you have backed clear. RT and D-pad down wait while the shovel is out: let go and press again.
 * Driving and turning at once: the drive keeps most of the power, the turn gets the rest.
 * **Y** or **B** cancels auto-score. A hard push of the left stick cancels any automatic driving. If you press RT while still driving, let the stick go once first.
 * **X**: the HIVE tipped and the `HIVE up` line still names the old side. The robot then uses the other cell, once the camera sees it.
@@ -217,7 +218,7 @@ The hub log also writes the code name behind each line (`auto-score code`), for 
 | `Waiting: flywheel speeding up` | The flywheel is not at speed yet (`FLYWHEEL_NOT_AT_SPEED`). | Wait. If it never feeds, fresh battery. |
 | `Waiting: gate opening` | The gate arm opens only once the robot stands still, then swings open; the feeder starts once it is fully open (`GATE_OPENING`). | Stand still (about a quarter second). |
 | `4 counted: let go when empty` | 4 shots counted (one buzz pattern). The feeder keeps running while you hold RT. | All shot: let go. |
-| `Stopped: position unknown`, `Stopped: camera sees no tags` | The camera sees no HIVE tags, so the position or the UP cell is not known (`NO_POSE`, `HIVE_NOT_VISIBLE`). | Let go of RT. HIVE tipped? Press X. Back of the robot toward the HIVE, press again. |
+| `Stopped: position unknown`, `Stopped: camera sees no tags`, `Stopped: camera sees the OTHER goal` | The camera sees no tags of our HIVE, so the position or the UP cell is not known (`NO_POSE`, `HIVE_NOT_VISIBLE`). | Let go of RT. HIVE tipped? Press X. Back of the robot toward the HIVE, press again. |
 | `Stopped: no safe spot, open floor` | No safe spot to shoot from (`NO_FEASIBLE_POSE`). | Let go of RT. Open floor, press again. |
 | `Stopped: drive took too long`, `Stopped: robot blocked`, `Stopped: could not aim in time` | Blocked, or could not settle on the aim in time (`APPROACH_TIMEOUT`, `APPROACH_STALLED`, `ALIGN_TIMEOUT`). | Let go of RT. Clear the way. Camera check after the match. |
 | `Stopped: you pushed the left stick` | You pushed the left stick hard (`DRIVER_OVERRIDE`). | Let go of RT and press it again. |
@@ -284,7 +285,7 @@ A copy of the working configuration is `robot-config/Competition.xml`. The names
 
 ## Where the numbers live
 
-All files are in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/`. In Android Studio press `Shift` twice and type the file name.
+All files but `pedro/Constants.java` are in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/`. In Android Studio press `Shift` twice and type the file name.
 
 | To change | File |
 |---|---|
@@ -309,14 +310,18 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
   subsystems/   the robot parts: Launcher, Intake, MecanumDrive
   hardware/     wrappers for the Limelight, Pedro, the hub gyro and the gamepad buttons
   logic/        plain Java, tested on a laptop: geometry, field, vision, position, shooting,
-                driving, input, robotcheck, routes (autos as data), run (route runner), render (route pictures)
+                driving, input, robotcheck, routes (autos as data), run (route runner), render (route pictures),
+                booklet (drive team booklet), light (indicator light), text (screen lines)
+  kinetic/      runs the autos with Kinetic's follower and writes its auto files
   dashboard/    hooks for the Kinetic laptop app (docs/KINETIC.md)
   pedro/        Pedro Pathing settings and tuners
 TeamCode/src/main/java/com/kinetic/   Kinetic dashboard library (copied in: do not edit)
 TeamCode/src/test/                    unit tests
 docs/           guides; docs/autos/ = route pictures (generated: do not edit); docs/limelight/ = camera pipeline backup
 robot-config/   the robot configuration that worked on the robot (names: README "Robot configuration")
-tools/          scripts that draw the route pictures and search start poses
+limelight/      camera SnapScript (no robot code reads it yet)
+tools/          scripts that draw the route pictures, make the booklet, write the Kinetic auto files,
+                search start poses and compare pose logs
 doc/legal/      FTC SDK licence notices
 ```
 

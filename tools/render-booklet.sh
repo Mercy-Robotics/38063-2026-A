@@ -3,7 +3,7 @@
 # docs/booklet/BIOBUZZ-drive-team-booklet.pdf with headless Microsoft Edge or Google Chrome.
 # Compiles only the plain-Java config/ and logic/ sources with javac (no Gradle, Android SDK or robot needed).
 # Usage: tools/render-booklet.sh            (set BROWSER=/path/to/chrome to pick the browser)
-set -eu
+set -euo pipefail
 
 # Work from the repo root, wherever the script is started from.
 cd "$(dirname "$0")/.."

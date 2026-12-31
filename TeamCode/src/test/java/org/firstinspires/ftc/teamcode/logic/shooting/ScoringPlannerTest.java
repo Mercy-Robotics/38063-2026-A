@@ -384,6 +384,8 @@ public class ScoringPlannerTest {
                     assertTrue(right.ok() && left.ok());
                     assertTrue(al + " +" + l + ": " + right.azimuthDeg, right.azimuthDeg >= -1e-9);
                     assertTrue(al + " -" + l + ": " + left.azimuthDeg, left.azimuthDeg <= 1e-9);
+                    // 6 in off may still be straight on; farther off it must open to that side
+                    assertTrue(al + " +-" + l + " straight on", l < 12 || (right.azimuthDeg > 1e-9 && left.azimuthDeg < -1e-9));
                     assertEquals(al + " mirror", -left.azimuthDeg, right.azimuthDeg, 7.5 + 1e-9);
                 }
             }
@@ -403,7 +405,7 @@ public class ScoringPlannerTest {
             double y = cell.originY + 30 * Math.sin(fh) + 12 * Math.cos(fh);
             ScoringPlanner.Solution sol = planner.solve(new Pose2(x, y, fh), cell);
             assertTrue(sol.ok());
-            assertTrue(al + " " + other + " right side: az " + sol.azimuthDeg + " at " + sol.rangeIn + " in", sol.azimuthDeg >= -1e-9);
+            assertTrue(al + " " + other + " right side: az " + sol.azimuthDeg + " at " + sol.rangeIn + " in", sol.azimuthDeg > 1e-9);
         }
     }
 

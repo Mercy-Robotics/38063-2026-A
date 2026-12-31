@@ -34,9 +34,11 @@ public class PreSpinTest {
     /** Nothing uses the flywheel; the camera sees the UP cell at 40, 55 and exactly 72 in. */
     @Test
     public void aCellSeenInRangeSpinsTheFlywheelToTheShotTableSpeed() {
+        // sloped on purpose: the shipped table is flat, so any range would give the same speed
+        ShotTable sloped = new ShotTable(new double[][] {{30.0, 1000.0}, {80.0, 1500.0}});
         for (double range : new double[] {40.0, 55.0, 72.0}) {
-            PreSpin p = new PreSpin(shipped(), TABLE);
-            assertEquals("range " + range, TABLE.velocityAt(range), p.update(1.0, false, range), 0.0);
+            PreSpin p = new PreSpin(shipped(), sloped);
+            assertEquals("range " + range, sloped.velocityAt(range), p.update(1.0, false, range), 0.0);
             assertTrue(p.active());
         }
     }

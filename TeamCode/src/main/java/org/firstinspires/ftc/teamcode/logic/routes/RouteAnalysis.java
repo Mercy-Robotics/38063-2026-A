@@ -249,13 +249,18 @@ public final class RouteAnalysis {
         if (!(s instanceof Step.Drive) && !(s instanceof Step.WaitForTip)) {
             return -1;
         }
+        // skipped steps take no time: look past them
         int j = i + 1;
         double waits = 0.0;
-        while (j < infos.size() && infos.get(j).step instanceof Step.WaitForTip) {
-            waits += infos.get(j).durationSec;
+        boolean noWait = true;
+        while (j < infos.size() && (infos.get(j).skipped || infos.get(j).step instanceof Step.WaitForTip)) {
+            if (!infos.get(j).skipped) {
+                waits += infos.get(j).durationSec;
+                noWait = false;
+            }
             j++;
         }
-        if (s instanceof Step.Drive && !RoutePlayer.drivePreSpun(j == i + 1, waits, timing)) {
+        if (s instanceof Step.Drive && !RoutePlayer.drivePreSpun(noWait, waits, timing)) {
             return -1;
         }
         if (j >= infos.size()) {
@@ -263,7 +268,7 @@ public final class RouteAnalysis {
         }
         StepInfo next = infos.get(j);
         // a volley with its own move is not pre-spun: the robot is not at the pose yet
-        return next.step instanceof Step.Shoot && next.approach == null && !next.skipped ? j : -1;
+        return next.step instanceof Step.Shoot && next.approach == null ? j : -1;
     }
 
     // ---- where is the robot at a given time? ----
@@ -796,7 +801,7 @@ public final class RouteAnalysis {
             s.append("; each tip is worth ").append(GameRules.TIP_POINTS).append(" points");
         }
         s.append(". Each POLLEN is assumed to land with the chance ").append(percent(each))
-                .append(" (Auto.PLAN_SHOT_SUCCESS: the team measured 100% in AUTO on 2026-12-15)");
+                .append(" (Auto.PLAN_SHOT_SUCCESS; the team's AUTO measurement on 2026-12-15 was 100%)");
         return s.toString();
     }
 

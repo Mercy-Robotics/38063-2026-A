@@ -1,11 +1,11 @@
 """BioBuzz 38063 rear Limelight 3A SnapScript (shop bench card FL-CP-2; not compiled into the app).
 
-Paste it into a Python pipeline slot in the camera's web UI (docs/bench/LIMELIGHT_BENCH.md). It finds:
+Paste it into a Python pipeline slot in the camera's web UI. It finds:
   - POLLEN balls (yellow, 71 mm) and NECTAR balls (red or blue, 91 mm): round blobs (circularity and size filters).
   - ROBOT SIGNs (red or blue rectangles): rectangle fill and aspect filters.
   - FLOWER box fill: ball-colored pixels and blobs inside a box the robot sends (llrobot inputs, deg).
 
-llpython layout, version 1, always LENGTH = 98 doubles, zero-padded (must match LlPythonUnpacker.java):
+llpython layout, version 1, always LENGTH = 98 doubles, zero-padded (no robot code reads it yet):
   [0]      version (1)
   [1]      nBall (0-12)
   [2..73]  12 x (class, txDeg, tyDeg, wPx, hPx, countEst), biggest (nearest) first
@@ -15,7 +15,7 @@ llpython layout, version 1, always LENGTH = 98 doubles, zero-padded (must match 
 Ball class: 1 POLLEN, 2 NECTAR_RED, 3 NECTAR_BLUE. Sign color: 1 RED, 2 BLUE.
 countEst = how many balls one blob holds (touching balls merge into one blob): area / area of one ball of the blob's thickness.
 tx/ty (deg) are in the SENSOR frame: tx + = right, ty + = up in the picture, as the camera is mounted on the bench (landscape).
-The rear mount is planned PORTRAIT: then the robot code swaps the axes, this script does not.
+The rear mount is planned PORTRAIT: this script does not swap the axes.
 
 llrobot inputs (Limelight3A.updatePythonInputs, 8 doubles):
   [0..3] tx0, ty0, tx1, ty1 = two corners of the FLOWER box (deg); all four 0 = the whole picture.
@@ -30,7 +30,7 @@ import time
 import cv2
 import numpy as np
 
-# ---- Layout (FIXED: must match LlPythonUnpacker.java)
+# ---- Layout (FIXED)
 VERSION = 1
 MAX_BALLS = 12
 BALL_FIELDS = 6

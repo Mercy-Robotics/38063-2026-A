@@ -68,9 +68,9 @@ public class HiveLaneTest {
         return b.driveConstant(57.896, 120.0, -90).label("out");
     }
 
-    /** No flag = HIVE ERROR on step 3; flag = no HIVE ERROR, and the findings are G402. */
+    /** No flag = HIVE ERROR on step 3; flag = no HIVE ERROR, but the G402 and HIVE_LANE ERRORs stay. */
     @Test
-    public void theLaneIsAnErrorByDefaultAndOnlyAWarningWithTheFlag() {
+    public void theFlagLiftsTheHiveKeepOutErrorButNotTheSideAndLaneErrors() {
         List<Issue> off = validate(laneRoute(64.0, false));
         assertEquals(off.toString(), 1, count(off, Rule.HIVE_KEEPOUT, Severity.ERROR));
         for (Issue i : off) {
@@ -125,6 +125,7 @@ public class HiveLaneTest {
         RouteAnalysis a = r.analyze();
         RouteAnalysis.StepInfo lane = a.step(3);
         assertTrue(lane.step instanceof Step.Drive && ((Step.Drive) lane.step).allowsUnderHive());
+        assertFalse("premise: our tip happens", a.tipEvents().isEmpty());
         for (RouteAnalysis.TipEvent tip : a.tipEvents()) {
             assertTrue("premise: the lane leg starts after the fall", lane.startSec >= TipRules.fallEndSec(tip));
         }

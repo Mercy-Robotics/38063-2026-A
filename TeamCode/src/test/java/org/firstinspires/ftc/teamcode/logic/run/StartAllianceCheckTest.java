@@ -60,7 +60,7 @@ public class StartAllianceCheckTest {
     }
 
     /**
-     * Every catalog route's start, both alliances; the camera puts the robot exactly on the start the menu picked, or on its half-turn
+     * The FLOWER collect route's start, both alliances; the camera puts the robot exactly on the start the menu picked, or on its half-turn
      * image (the other alliance's start, as on 12-18).
      */
     @Test

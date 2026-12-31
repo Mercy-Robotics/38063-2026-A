@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
 import org.firstinspires.ftc.teamcode.config.AutoPlanning;
 import org.firstinspires.ftc.teamcode.config.GameRules;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.field.Side;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.junit.Test;
 
@@ -173,6 +174,63 @@ public class LateBranchTest {
                 }
             }
         }
+    }
+
+    /** A route with only "not without a tip" steps has its no-tip branch checked too. */
+    @Test
+    public void theValidatorChecksTheNoTipBranchOfARouteThatOnlySkipsSteps() {
+        Pose2 park = PartnerTipRoutes.PARK_1;
+        AutoRoute r = AutoRoute.builder("no_tip_park_test").partnerTipsFirst(5.0).title("TIP 2: test").description("d").startTile("B6")
+                .start(FlowerRoutes.B6_START.x, FlowerRoutes.B6_START.y, 90.0)
+                .driveConstant(FlowerRoutes.B6_START.x, FlowerRoutes.REAR_FLOWER_LINE_UP.y, 90.0)
+                .driveConstant(FlowerRoutes.REAR_FLOWER_SHOT.x, FlowerRoutes.REAR_FLOWER_SHOT.y, FlowerRoutes.REAR_FLOWER_SHOT.headingDegrees())
+                    .via(FlowerRoutes.REAR_FLOWER_SHOT.x, FlowerRoutes.REAR_SHOT_BEND_Y)
+                .waitForTip(20.0).giveUpByAutoEnd()
+                .shootUp(FlowerRoutes.REAR_FLOWER_SHOT.x, FlowerRoutes.REAR_FLOWER_SHOT.y, FlowerRoutes.REAR_FLOWER_SHOT.headingDegrees(), 4)
+                .driveLinear(park.x, park.y, park.headingDegrees()).skippedOnGiveUp()
+                .park(park.x, park.y, park.headingDegrees())
+                .build();
+        boolean noTip = false;
+        for (Issue i : RouteValidator.check(r)) {
+            noTip |= i.message.startsWith("NO TIP BRANCH") && i.stepIndex == 6;
+        }
+        assertTrue(RouteValidator.check(r).toString(), noTip);
+    }
+
+    /** A shot at a cell that is DOWN only when the full-plan volley is left out is reported for the late branch. */
+    @Test
+    public void theLateBranchChecksForADownCell() {
+        Pose2 shot = FlowerRoutes.REAR_FLOWER_SHOT;
+        AutoRoute r = AutoRoute.builder("late_down_test").partnerTipsFirst(5.0).title("TIP 2: test").description("d").startTile("B6")
+                .start(shot.x, shot.y, shot.headingDegrees())
+                .waitForTip(20.0).giveUpByAutoEnd().lateAfter(10.0)
+                .shootUp(shot.x, shot.y, shot.headingDegrees(), 4)
+                .shootUp(shot.x, shot.y, shot.headingDegrees(), 4).fullPlanOnly()      // tips: the audience cell comes up
+                .shootSide(Side.AUDIENCE, shot.x, shot.y, shot.headingDegrees(), 4)
+                .build();
+        boolean down = false;
+        for (Issue i : RouteValidator.check(r)) {
+            down |= i.message.startsWith("LATE BRANCH") && i.rule == Issue.Rule.SHOOT_TARGET && i.message.contains("faces down");
+        }
+        assertTrue(RouteValidator.check(r).toString(), down);
+    }
+
+    /** The filled-in give-up time leaves the no-tip branch time to end too. */
+    @Test
+    public void theFilledGiveUpAlsoFitsTheNoTipBranch() {
+        Pose2 shot = FlowerRoutes.REAR_FLOWER_SHOT;
+        Pose2 park = PartnerTipRoutes.PARK_1;
+        AutoRoute r = WaitTimes.fill(AutoRoute.builder("fill_test").partnerTipsFirst(5.0).title("TIP 2: test").description("d").startTile("B6")
+                .start(shot.x, shot.y, shot.headingDegrees())
+                .waitForTip(20.0).giveUpByAutoEnd()
+                .shootUp(shot.x, shot.y, shot.headingDegrees(), 4)
+                .waitSeconds(12.0).giveUpOnly()
+                .driveLinear(park.x, park.y, park.headingDegrees())
+                .park(park.x, park.y, park.headingDegrees())
+                .build());
+        RouteAnalysis a = r.analyze();
+        double giveUp = ((Step.WaitForTip) r.step(1)).giveUpSec();
+        assertTrue(giveUp + " / " + a.giveUpBranchLatestSec(a.step(1)), giveUp <= a.giveUpBranchLatestSec(a.step(1)) + EPS);
     }
 
     private static boolean has(List<Issue> issues, int step, String text) {

@@ -154,6 +154,7 @@ public final class ControlLabels {
         s.driver("right_trigger", "Feed POLLEN (only while the flywheel runs)", KineticControls.HOLD, null);
         s.press("x", "STOP the flywheel");
         s.press("b", "STOP the flywheel");
+        s.press("back", "STOP the flywheel");
         s.press("y", "Record a shot table row (range, speed)");
         s.press("left_bumper+y", "Forget all recorded rows");
         return s;
@@ -165,6 +166,7 @@ public final class ControlLabels {
         s.driver("a", "Hold to drive; let go = STOP", KineticControls.HOLD, null);
         s.press("x", "STOP");
         s.press("b", "STOP");
+        s.press("back", "STOP");
         return s;
     }
 
@@ -185,7 +187,8 @@ public final class ControlLabels {
         s.press("dpad_up", "1 deg more from the hard stop (toward the right)");
         s.press("dpad_down", "1 deg less from the hard stop");
         s.press("dpad_right", "10 deg more from the hard stop");
-        s.press("dpad_left", "10 deg less from the hard stop (stops at STOWED)");
+        s.press("dpad_left", "10 deg less from the hard stop (stops at ZERO, else 0 deg)");
+        s.press("left_bumper", "Flip the servo direction (clears ZERO and EXTENDED)");
         s.press("x", "Record ZERO (the shovel just touches the hard stop)");
         s.press("b", "Record EXTENDED (full extension)");
         return s;

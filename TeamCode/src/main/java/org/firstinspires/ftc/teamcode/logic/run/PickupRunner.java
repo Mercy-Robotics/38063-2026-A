@@ -97,7 +97,7 @@ final class PickupRunner extends StepRunner {
         // a GARDEN's 4 come in over half the drive in, a floor's over the dwell. (A GARDEN SWEEP goes by position, see intakeTimeUp.)
         double fillSec = garden && !pickup.dwells
                 ? 0.5 * run.plan.timing().legTravelSeconds(pickup.approach, speed, run.held > 0) : step.dwellSec();
-        this.intakeLimitSec = garden && take >= Auto.GARDEN_REACHABLE_POLLEN ? Double.POSITIVE_INFINITY
+        this.intakeLimitSec = take >= (garden ? Auto.GARDEN_REACHABLE_POLLEN : step.expectedCount()) ? Double.POSITIVE_INFINITY
                 : fillSec * take / (garden ? Auto.GARDEN_REACHABLE_POLLEN : step.expectedCount());
         if (take <= 0) {
             show(RouteExecutor.Phase.INTAKING, skippedLate ? "no time for the pick-up: nothing is taken" : "no room for more POLLEN: nothing is taken");
@@ -139,7 +139,7 @@ final class PickupRunner extends StepRunner {
         line = from;
         DrivePath in = pressIn > 0.0 ? DrivePath.straight(pressed(line.approach.start()), pressed(line.pickUp)) : line.approach;
         leg = line.dwells ? new LegDrive(run, in, speed) : driveToWall(in, Double.NaN);
-        intakeOnSec = line.dwells ? run.now : Double.NaN;
+        intakeOnSec = Double.NaN;
         stage = Stage.DRIVE_IN;
         show(RouteExecutor.Phase.INTAKE_APPROACH, "driving straight in slowly with the intake on");
     }
@@ -222,7 +222,7 @@ final class PickupRunner extends StepRunner {
         return !Double.isNaN(intakeOnSec) && run.now - intakeOnSec >= intakeLimitSec;
     }
 
-    /** GARDEN: how far (in) the wedge tips are past the first edge of the POLLEN row (negative = not there yet). */
+    /** How far (in) the wedge tips are past the first edge of the POLLEN (negative = not there yet). */
     private double sweptIn() {
         Point2 row = step.target();
         double along = pickup.sweep ? GARDEN_ROW_SPAN_IN / 2.0 - FieldGeometry.POLLEN_DIAMETER_IN / 2.0 : 0.0;
@@ -313,7 +313,7 @@ final class PickupRunner extends StepRunner {
     private boolean driveIn(RouteExecutor.Outputs out) {
         boolean done = leg.tick(out);
         if (Double.isNaN(intakeOnSec) && (done || sweptIn() >= 0.0)) {
-            intakeOnSec = run.now;                  // GARDEN: the first POLLEN can come in now
+            intakeOnSec = run.now;                  // the first POLLEN can come in now
         }
         if (intakeTimeUp() && line.dwells) {
             run.holdPose = run.here();

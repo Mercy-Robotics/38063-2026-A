@@ -134,7 +134,7 @@ public class WallSafetyTest {
 
     @Test
     public void aStartPokingIntoAWallIsAnErrorAndTouchingIsNot() {
-        // 0.18 in farther out than the back edge needs; facing the wall, the front edge (1.7 in longer) pokes 1.5 in through it.
+        // 0.18 in farther out than the back edge needs; facing the wall, the front edge (0.4 in longer) pokes 0.2 in through it.
         double y = B + 0.18;
         List<Issue> in = check(AutoRoute.builder("x").start(35, y, -90).waitSeconds(1));
         assertEquals(1, in.size());

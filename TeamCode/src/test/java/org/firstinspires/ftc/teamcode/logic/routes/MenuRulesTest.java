@@ -46,16 +46,17 @@ public class MenuRulesTest {
             for (Alliance al : Alliance.values()) {
                 AutoRoute r = red.forAlliance(al);
                 assertEquals(r.id() + " " + al + " ends with a PARK step", StepKind.PARK, r.step(r.size() - 1).kind());
-                for (RouteAnalysis p : plans(r)) {
+                List<RouteAnalysis> all = plans(r);
+                for (RouteAnalysis p : all) {
                     String what = String.format(Locale.ROOT, "%s %s (%s plan, %.1f s)", r.id(), al,
-                            p.isLatePlan() ? "late" : p == plans(r).get(0) ? "full" : "give-up", p.totalSeconds());
+                            p.isLatePlan() ? "late" : p == all.get(0) ? "full" : "give-up", p.totalSeconds());
                     assertTrue(what + " PARKS", p.park());
                     assertTrue(what + " keeps LEAVE", p.leave());
                     assertTrue(what + " ends inside AUTO", p.totalSeconds() <= GameRules.AUTO_DURATION_SEC);
                 }
             }
         }
-        assertTrue("route 2 has a late branch", RouteCatalog.byId(FlowerRoutes.PARTNER_FLOWER_PARK).analyze().latePlan() != null);
+        assertTrue("route 3 has a late branch", RouteCatalog.byId(FlowerRoutes.PARTNER_FLOWER_PARK).analyze().latePlan() != null);
     }
 
     /** Situation: every menu route. Expected: no HIDE and no slide-off route (by id, title, menu name), so every route parks. */

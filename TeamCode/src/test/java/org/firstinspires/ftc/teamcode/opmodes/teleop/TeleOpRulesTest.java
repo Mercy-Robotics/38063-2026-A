@@ -217,4 +217,24 @@ public class TeleOpRulesTest {
                 + Math.max(0.0, BioBuzzConstants.Shovel.COLLECT_DRIVE_IN_MAX_IN - BioBuzzConstants.Shovel.COLLECT_STANDOFF_IN),
                 AutoShovelHold.backOutIn(), EPS);
     }
+
+    @Test
+    public void afterALoopErrorEveryPartStillRuns() {
+        StringBuilder ran = new StringBuilder();
+        Runnable broken = () -> {
+            throw new IllegalStateException("forced");
+        };
+        TeleOpRules.afterLoopError(() -> false, () -> ran.append("stow "), broken, () -> ran.append("drive "));
+        assertEquals("stow drive ", ran.toString());
+    }
+
+    @Test
+    public void afterALoopErrorTheShovelIsNotPulledOutOfAFlower() {
+        StringBuilder ran = new StringBuilder();
+        TeleOpRules.afterLoopError(() -> true, () -> ran.append("stow "), () -> ran.append("drive "));
+        TeleOpRules.afterLoopError(() -> {
+            throw new IllegalStateException("forced");
+        }, () -> ran.append("stow "), () -> ran.append("drive "));
+        assertEquals("drive drive ", ran.toString());
+    }
 }

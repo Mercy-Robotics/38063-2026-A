@@ -34,6 +34,8 @@ import org.junit.Test;
  * BioBuzzRobot's loop in a simulation, end to end: the odometry counts in its OWN frame, the estimator finds the field pose from the
  * camera, auto-aim plans in the field frame, and its targets are turned into odometry targets that the drive carries out. A mistake in any
  * frame shows up as the robot driving to the wrong place, which these tests would catch.
+ * The loop here is the estimator alone (POSE_FILTER = CURRENT): the shipped KINETIC filter in TeleOpPosition is in
+ * {@link KineticShadowTest}.
  */
 public class TeleOpPositioningSimTest {
     private static final AutoShootController.State APPROACH = AutoShootController.State.APPROACH;

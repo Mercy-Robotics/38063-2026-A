@@ -4,7 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
-import java.util.ArrayList;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.List;
 
 import com.kinetic.KineticTunable;
@@ -73,17 +74,18 @@ public class TimingTunablesBuildTest {
         }
     }
 
-    /** Builds every route family now (as RouteCatalog does at INIT); fails the test with the value if one throws. */
+    /** Builds every route of the menu now (RouteCatalog's own builder, as at INIT); fails the test with the value if one throws. */
+    @SuppressWarnings("unchecked")
     private static List<AutoRoute> buildAll(String what) {
-        List<AutoRoute> all = new ArrayList<AutoRoute>();
         try {
-            all.addAll(PartnerTipRoutes.routes());
-            all.addAll(FlowerRoutes.routes());
-            all.addAll(PartnerTeamRoutes.routes());
-        } catch (RuntimeException e) {
-            throw new AssertionError(what + ": the routes do not build (Auto Route Picker INIT would crash): " + e, e);
+            Method build = RouteCatalog.class.getDeclaredMethod("build", ParkSide.class);
+            build.setAccessible(true);
+            return (List<AutoRoute>) build.invoke(null, RouteCatalog.PLANNED_PARK_SIDE);
+        } catch (InvocationTargetException e) {
+            throw new AssertionError(what + ": the routes do not build (Auto Route Picker INIT would crash): " + e.getCause(), e.getCause());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("RouteCatalog.build(ParkSide) is gone", e);
         }
-        return all;
     }
 
     /** M^2's volley waits for the camera to see Team M's tip. */

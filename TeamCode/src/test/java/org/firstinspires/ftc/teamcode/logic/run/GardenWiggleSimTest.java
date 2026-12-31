@@ -100,7 +100,7 @@ public class GardenWiggleSimTest {
         return n;
     }
 
-    /** Route 5 (shoot 4, GARDEN 4, park), RED and BLUE, on the simulated robot. */
+    /** The removed GARDEN carry route (shoot 4, GARDEN 4, park), RED and BLUE, on the simulated robot. */
     @Test
     public void route5BacksUpSixInchesAtTheWallWithNoStandingPhase() {
         for (Alliance a : Alliance.values()) {
@@ -138,7 +138,7 @@ public class GardenWiggleSimTest {
     }
 
     /**
-     * Route 5 (RED), but the robot is stopped 1 in short of the pick-up pose (like the wall or POLLEN it pushes on): farther than the 0.5
+     * The removed GARDEN carry route (RED), but the robot is stopped 1 in short of the pick-up pose (like the wall or POLLEN it pushes on): farther than the 0.5
      * in "at the wall" distance, inside the 4 in loose one.
      */
     @Test

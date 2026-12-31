@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
+import java.util.function.BooleanSupplier;
+
 import org.firstinspires.ftc.teamcode.config.Button;
 import org.firstinspires.ftc.teamcode.logic.driving.FieldCentric;
 import org.firstinspires.ftc.teamcode.logic.driving.FlowerAssist;
@@ -105,6 +107,29 @@ final class TeleOpRules {
     /** True while the FLOWER assist drives or its shovel may still be in a FLOWER. {@code fa} null = never. */
     static boolean flowerBusy(FlowerAssist fa) {
         return fa != null && (fa.driving() || fa.waitingToStow() || fa.state() == FlowerAssist.State.HAND || fa.handOutNow());
+    }
+
+    /**
+     * After a failed loop. Each part runs even if one before it throws. The shovel is stowed only if it cannot be in a FLOWER; if that
+     * check throws, it stays where it is.
+     */
+    static void afterLoopError(BooleanSupplier shovelMayBeInFlower, Runnable stowShovel, Runnable... parts) {
+        attempt(() -> {
+            if (!shovelMayBeInFlower.getAsBoolean()) {
+                stowShovel.run();
+            }
+        });
+        for (Runnable part : parts) {
+            attempt(part);
+        }
+    }
+
+    private static void attempt(Runnable part) {
+        try {
+            part.run();
+        } catch (RuntimeException ignored) {
+            // the next part still runs
+        }
     }
 
     /** True if an AprilTag reset keeps the robot still: auto-score holds no PLANNED field spot (that spot would move with the reset). */

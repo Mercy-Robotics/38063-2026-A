@@ -250,7 +250,8 @@ public class RouteSvgPrintStyleTest {
                     for (Element t : withClass(items.get(i), "text", "step-text")) {
                         words.append(t.getTextContent()).append(' ');
                     }
-                    assertTrue(key(r, a) + " step " + n + ": " + words, words.toString().trim().endsWith(" s)"));
+                    String text = words.toString().trim();
+                    assertTrue(key(r, a) + " step " + n + ": " + text, text.endsWith(" s)") || text.endsWith("(only if early)"));
                 }
                 // the partner line, only on a route that needs the partner's tip, and route 12
                 Element partner = byId(d, "partner-note");
@@ -270,7 +271,7 @@ public class RouteSvgPrintStyleTest {
         return new double[] {num(r, "x"), num(r, "y"), num(r, "x") + num(r, "width"), num(r, "y") + num(r, "height")};
     }
 
-    /** Routes 3, 4, 5, 7 and 8 get a "x2" inset over the crowded spot, with their numbers inside; no other route does. */
+    /** Routes 3, 4, 5, 7, 8 and 11 get a "x2" inset over the crowded spot, with their numbers inside; no other route does. */
     @Test
     public void crowdedShotSpotsGetAnEnlargedInset() {
         List<String> problems = new ArrayList<String>();

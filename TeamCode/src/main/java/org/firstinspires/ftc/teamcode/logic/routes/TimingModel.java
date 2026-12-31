@@ -246,7 +246,7 @@ public final class TimingModel {
         return legTravelSeconds(plan.backOut, p.collectSpeedFraction, true);
     }
 
-    /** Time (s) a SHORT collect saves (one wiggle, one jog); counted on the fast side. */
+    /** Time (s) a SHORT collect saves (one wiggle, one jog, no side-to-side wiggle); counted on the fast side. */
     public double collectShortSavingSec(FlowerCollectPlan plan) {
         double wiggles = plan.wiggleBack == null ? 0.0 : (Math.max(1, p.collectWiggleCount) - 1) * collectWiggleSeconds(plan, false);
         double oneJog = Math.min(p.collectJogSec, 2.0 * BioBuzzConstants.Shovel.jogHalfSec());
@@ -375,6 +375,7 @@ public final class TimingModel {
         double a = p.accelInPerSec2;
         double up = Math.sqrt(2.0 * a * Math.max(0.0, s));
         double down = Math.sqrt(2.0 * a * Math.max(0.0, d - s));
-        return Math.min(p.cruiseInPerSec * speedFraction, Math.min(up, down));
+        double speed = Math.min(p.cruiseInPerSec * speedFraction, Math.min(up, down));
+        return Math.min(speed, motion(path, speedFraction, false).zoneCapInS(s));
     }
 }

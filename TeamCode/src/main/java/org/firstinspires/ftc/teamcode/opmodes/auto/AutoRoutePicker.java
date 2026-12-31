@@ -79,6 +79,7 @@ public class AutoRoutePicker extends OpMode {
     private ConstantsCheck.Report constantsReport;
     private Alliance shownAlliance;
     private boolean menuReadyLogged;
+    private boolean gateMissing;
     private final AutoRunLog log = new AutoRunLog();
 
     private RouteExecutor executor;
@@ -150,6 +151,7 @@ public class AutoRoutePicker extends OpMode {
         OpModeSetup.bulkCaching(hardwareMap);
         Launcher launcher = new Launcher();
         launcher.init(hardwareMap);
+        gateMissing = !launcher.hasGate();
         Intake intake = new Intake();
         intake.init(hardwareMap);
         shovel = new Shovel();
@@ -264,6 +266,9 @@ public class AutoRoutePicker extends OpMode {
         boolean gyroOk = pinpointInit != null && pinpointInit.gyroOk();
         for (int i = gyroOk ? 1 : 0; i < gyroLines.size(); i++) {
             telemetry.addLine(gyroLines.get(i));       // "Gyro: OK" goes under the verdict; anything else up here
+        }
+        if (gateMissing) {
+            telemetry.addLine("NO GATE SERVO (port 4)");
         }
         if (!shovel.present()) {
             telemetry.addLine("NO SHOVEL SERVO (port 3)");

@@ -376,33 +376,28 @@ public class BioBuzzRobot extends OpMode {
         }
     }
 
-    /** After a failed loop. Each part runs even if the one before it throws. */
+    /** After a failed loop (see {@link TeleOpRules#afterLoopError}). */
     private void driveWithSticksOnly() {
-        attempt(() -> shovel.stow());
-        attempt(() -> {
-            launcher.stop();                  // feeder off, gate closed, flywheel brakes
-            intake.stopIntake();              // never left pulling POLLEN in (max 4 held)
-            if (preSpin != null) {
-                preSpin.reset();
-            }
-        });
-        attempt(() -> {
-            if (drive != null) {
-                double[] s = readSticks();
-                TeleOpRules.mixTurn(s, BioBuzzConstants.Driving.BIOBUZZROBOT_TURN_WHILE_DRIVING);
-                drive.manualPower(s[0], s[1], s[2]);   // first: a broken update() must not keep the last power
-                drive.update();
-            }
-        });
-        attempt(() -> light.show(LightPattern.loopError(), nowSec()));
-    }
-
-    private static void attempt(Runnable part) {
-        try {
-            part.run();
-        } catch (RuntimeException ignored) {
-            // the next part still runs
-        }
+        TeleOpRules.afterLoopError(() -> autoShovel.active() || TeleOpRules.flowerBusy(flowerAssist), () -> shovel.stow(),
+                () -> {
+                    launcher.stop();                  // feeder off, gate closed, flywheel brakes
+                    intake.stopIntake();              // never left pulling POLLEN in (max 4 held)
+                    if (preSpin != null) {
+                        preSpin.reset();
+                    }
+                },
+                () -> {
+                    if (drive != null) {
+                        double[] s = readSticks();
+                        TeleOpRules.mixTurn(s, BioBuzzConstants.Driving.BIOBUZZROBOT_TURN_WHILE_DRIVING);
+                        drive.manualPower(s[0], s[1], s[2]);   // first: a broken update() must not keep the last power
+                        drive.update();
+                    } else {
+                        legacyDrive.driveRobotCentricFromSticks(gamepad1.left_stick_x, gamepad1.left_stick_y, gamepad1.right_stick_x,
+                                slowScale());
+                    }
+                },
+                () -> light.show(LightPattern.loopError(), nowSec()));
     }
 
     /** One loop: sense, read the driver, decide, act, report. */

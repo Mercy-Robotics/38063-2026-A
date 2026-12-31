@@ -23,9 +23,9 @@ The set name says **who tips the HIVE first**. In the picker, **LB / RB** change
 Ask these in order:
 
 1. **What does the partner's auto do?** Does it shoot into our HIVE, and when is the tip COMPLETE? That picks the set.
-2. **Does the Limelight work?** If not, use route 1, 2, 10, 6 or 12.
+2. **Does the Limelight work?** If not, use route 1, 2, 6 or 12.
 3. **Is the partner's tip early enough?** It must be COMPLETE by the route's **tip by** time (table below). A later tip can mean fewer points.
-4. **Where does the partner park?** Take the other end ([Park side](#park-side)).
+4. **Where and when does the partner park?** On most routes it must stay out of our LOADING ZONE until we have parked ([Park side](#park-side)).
 5. **Has the route passed its test box?** Prefer one that has.
 6. **Look at both pictures.** BLUE is RED turned half a turn, not a mirror image.
 
@@ -70,13 +70,25 @@ Details are in the match log (tag `ActionLog`). "BioBuzzRobot" knows where the r
 
 ## Park side
 
-Every route parks at one end of our LOADING ZONE and leaves the other end free. **LEFT** and **RIGHT** are as you see them from behind our alliance wall, on RED and BLUE.
+Every route parks at one end of our LOADING ZONE. The other end is free once our robot has parked. **LEFT** and **RIGHT** are as you see them from behind our alliance wall, on RED and BLUE.
 
 * **RIGHT = the HIVE end** (nearer the HIVE). The picker opens on it.
 * **LEFT = the corner end** (in the field corner). Press **X** to switch.
 * `LEFT not offered` = that end fails the route check. X does nothing.
 * `LEFT: checking` = wait a few seconds after the app starts.
 * `Park: ... fixed (partner plan)` = a TEAM ROUTE. X does nothing.
+
+**The partner parks too?** On the way in our robot drives through most of the zone, so it would hit a partner that is already parked. The partner comes in **after our robot has parked** and reaches at most 13 in into the zone from its end. Routes 1, 3, 4 and 5 park at 27 to 29 s, so that is often too late for their PARK points.
+
+Parked before us works only like this (an 18 in robot against our alliance wall, passed 3 in away by plan, not tested on the field):
+
+| Our route | Our park | The partner parks | Into the zone |
+|---|---|---|---|
+| 2 (10 on the practice field) | RIGHT | corner end | at most 5.5 in |
+| 3 | LEFT (press X) | HIVE end | at most 10 in |
+| 6 | RIGHT | corner end | at most 13 in |
+
+COASTSIDE CIRCUITS' planned park reaches 16.4 in, so it fits none of these. The TEAM ROUTES have their own plan.
 
 ## The 12 routes
 
@@ -90,7 +102,7 @@ Start tiles are RED / BLUE. Times are for the planned park side. **Tip by** = th
 | 4 `partner_b6_red_flower_tip_park` | PARTNER TIP | Wait, shoot 4, side-wall FLOWER, shoot its 4 (our tip), park. | B6 / E1 | The partner takes the rear FLOWER and tips very early. | 8.2 s (8.5) | 27 s, 28 |
 | 5 `partner_b6_garden_tip_park` | PARTNER TIP | Wait, shoot 4, GARDEN, shoot them (our tip), park. | B6 / E1 | The partner takes both FLOWERs and tips very early. | 7.1 s (7.4) | 27 s, 28 |
 | 6 `red_leave_park` | NO TIP | Drive into the LOADING ZONE. Never shoots. | A4 / F3 | The shooter is broken. | none | 1 s, 8 |
-| 7 `team_water_bears` | TEAM ROUTES | [WATER BEARS](#route-7-water-bears-with-coastside-circuits) | A3 / F4 | With COASTSIDE CIRCUITS. | 11.3 s | 26 s, 28 |
+| 7 `team_water_bears` | TEAM ROUTES | [WATER BEARS](#route-7-water-bears-with-coastside-circuits) | A3 / F4 | With COASTSIDE CIRCUITS, for now only if they do not park in our LOADING ZONE. | 11.3 s | 26 s, 28 |
 | 8 `team_m_and_ms` | TEAM ROUTES | [M&Ms](#route-8-mms-with-mercy-mechs): they tip first. | B6 / E1 | With MERCY MECHS. | 9.8 s | 27 s, 28 |
 | 9 `team_m2` | TEAM ROUTES | [M^2](#route-9-m2-with-team-m): wait, shoot 2, park. | C6 / D1 | With TEAM M. | 8.8 s | 17 s, 8 |
 | 10 `self_garden_side_bank_park` | SELF TIP | Route 2, sweeping the GARDEN row from the side. **Unproven.** | C1 / D6 | Practice field only, to compare with route 2. | none | 22 s, 28 |
@@ -119,10 +131,12 @@ Place (RED): front on the red wall, right edge on the A4/A3 seam. BLUE: front on
 | 19.8 to 24.7 | parked | drives back and shoots 4 (our tip) |
 | 24.7 to 26.4 | parked | parks at the corner end |
 
+**Open question: for now, use this route only if Coastside stays out of our LOADING ZONE.** If they park there, our robot passes them only **0.96 in** away by plan. A move may end 1.5 in off and still count as arrived, and the real path error is not measured yet: **contact is possible**. No other route of ours keeps clear of a robot parked there. Without their park the alliance has 5 points less.
+
 Coastside must:
 
 * Tip, COMPLETE by 8.0 s (11.3 s at the latest).
-* Be **parked by 11.0 s** at the HIVE end, against our alliance wall. Our robot drives past after that.
+* Only if both teams agree to that gap: be **parked by 11.0 s** at the HIVE end, against our alliance wall. Our robot drives past after that.
 * Reach no more than **16.4 in** into the zone.
 
 ### Route 8 M&Ms with MERCY MECHS
@@ -158,7 +172,7 @@ Team M must:
 
 * Tip, COMPLETE by 8.0 s (8.8 s at the latest).
 * Be fully in its spot in front of the rear FLOWER by 14.0 s, coming from the side wall's side.
-* Not put an 8th POLLEN into the rear cell before about **15.4 s**.
+* Not put an 8th POLLEN into the rear cell before about **15.5 s**.
 
 The hold is near the opponent's spill zone: a late opponent tip could drop POLLEN on us.
 
@@ -194,7 +208,7 @@ Kinetic's **Test Day** page opens this file as a checklist ([`KINETIC.md`](KINET
 - [ ] **A0.4** Place the robot as the `Start` line says. One person on **STOP**, everyone else off the field (except the partner player). Film the run.
 - [ ] **A0.5** After the run read each volley's **`shooter:`** lines in the match log (`ActionLog`). `gate open` = the feeder may run; any other word says why not. `CHECK camera mount` = do the [camera check](../README.md#camera-check) afterwards.
 - [ ] **A0.6** Write down: the last step line, every `PROBLEM` line, the stop time, and the tape distance from the end spot.
-- [ ] **A0.7** Once: when AUTO ends the Driver Station has picked "BioBuzzRobot". Do not move the robot; press INIT. You should see `Start: AUTO end pose; RT: next`. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen (the order is NONE, AUTO, START PLACE). After PLAY, `Position` is `KNOWN` near where the route ended.
+- [ ] **A0.7** Once: when AUTO ends the Driver Station has picked "BioBuzzRobot". Do not move the robot; press INIT. You should see `Start: AUTO end pose; RT: next`. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen (the order is NONE, AUTO, START PLACE). After PLAY, the `Position` line shows numbers (not `UNKNOWN`) near where the route ended.
 
 **Playing the partner:** a person drops POLLEN by hand into the cell that is UP at the start (RED: audience side) so the tip is COMPLETE at the box's time, then steps off. Stay out of the robot's path.
 
@@ -244,8 +258,8 @@ Press **X** in the picker. Watch: ends at the corner end of the zone, off the wa
 
 ### TEAM ROUTES
 
-- [ ] **A12** Route **7**. Front on the red wall, right edge on the A4/A3 seam. Tip COMPLETE at **8.0 s**. A second robot playing Coastside (if you have one) parks by 11.0 s, no more than 16.4 in into the zone.
-  Watch: never under the HIVE; turns onto the rear cell, then shoots 4; rear FLOWER; shoots 4 (it tips); parks at the corner end above Coastside. Front gap to the rear wall ____ in, gap to Coastside ____ in, POLLEN in ____ . Time: ____ s (plan 26).
+- [ ] **A12** Route **7**. Front on the red wall, right edge on the A4/A3 seam. Tip COMPLETE at **8.0 s**. In place of the parked Coastside put a **cardboard box**, not a robot (our robot can touch it): against the red wall, 18 in out from it, from the zone's HIVE end 16.4 in into the zone.
+  Watch: never under the HIVE; turns onto the rear cell, then shoots 4; rear FLOWER; shoots 4 (it tips); parks at the corner end above Coastside. Front gap to the rear wall ____ in, smallest gap to the box ____ in (plan 0.96), POLLEN in ____ . Time: ____ s (plan 26).
   Once with no tip: gives up at 12.1 s, no volley, straight to the zone, parks (about 15 s).
 - [ ] **A13** Route **8**, placed as A4. Tip at about **6 s** (at the latest 9.8 s). MERCY MECHS player parked at the corner end by 20.0 s.
   Watch: waits until the tip is seen; 4, rear FLOWER, 4 (it tips), down the side corridor, parks at the HIVE end. Gap to the parked partner ____ in (plan 3.5 or more). Time: ____ s (plan 27).
@@ -266,7 +280,7 @@ Code is under `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`: routes i
 **Add a route:**
 
 1. Build it with `AutoRoute.builder("my_route")` in `logic/routes/` (copy a similar route). Write it for **RED** only: BLUE is turned half a turn. Poses are the robot's center of rotation, in inches from the audience / red-wall corner (+x toward blue, +y away from the audience), heading in degrees.
-2. Add the id to `RouteCatalog.MENU_ORDER` (keep each set together) and a menu name (at most 40 characters) to `RouteMenuNames`.
+2. Add the id to `RouteCatalog.MENU_ORDER` (keep each set together). `RouteMenuNames` makes the menu name from the steps (at most 50 characters); add only a team prefix there.
 3. Plan the park for the HIVE end with `ParkPoses`; `RouteCatalog.withParkSide` builds the other end.
 4. Run `tools/render-autos.sh --debug` to see validator findings. Every route must pass with 0 ERROR.
 

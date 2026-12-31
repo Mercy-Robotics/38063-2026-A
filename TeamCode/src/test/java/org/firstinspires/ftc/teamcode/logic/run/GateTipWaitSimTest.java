@@ -24,9 +24,9 @@ import org.firstinspires.ftc.teamcode.logic.routes.Step;
 
 /** THE GATE DURING THE TIP WAIT on the simulated robot. */
 public class GateTipWaitSimTest {
-    /** Routes whose shooting pose after the wait is not aimed at the cell (the camera turns the robot): 3 and 5 (WATER BEARS). */
+    /** Routes whose shooting pose after the wait is not aimed at the cell (the camera turns the robot): 4 and 7 (WATER BEARS). */
     private static final String[] TURNED = {PartnerTipRoutes.B6_RED_FLOWER_TIP_PARK, PartnerTeamRoutes.WATER_BEARS};
-    /** Routes whose shooting pose after the wait is aimed at the cell (the camera does not turn the robot): 2, 6 (M&Ms) and 7 (M^2). */
+    /** Routes whose shooting pose after the wait is aimed at the cell (the camera does not turn the robot): 3, 8 (M&Ms) and 9 (M^2). */
     private static final String[] AIMED = {"partner_shoot_flower_park", PartnerTeamRoutes.M_AND_MS, PartnerTeamRoutes.M2};
     private static final double OPEN_SEC = BioBuzzConstants.Gate.OPEN_SEC;
 
@@ -171,7 +171,7 @@ public class GateTipWaitSimTest {
     }
 
     /**
-     * Routes 2, 6 (M&Ms) and 7 (M^2), the partner tips on time, both alliances: the robot waits still at its shooting pose (aimed at the
+     * Routes 3, 8 (M&Ms) and 9 (M^2), the partner tips on time, both alliances: the robot waits still at its shooting pose (aimed at the
      * cell) with the flywheel pre-spinning.
      */
     @Test
@@ -231,7 +231,7 @@ public class GateTipWaitSimTest {
     }
 
     /**
-     * Routes 3 and 5 (WATER BEARS), whose shooting pose after the wait is not aimed at the cell (both alliances): the plan knows the
+     * Routes 4 and 7 (WATER BEARS), whose shooting pose after the wait is not aimed at the cell (both alliances): the plan knows the
      * camera turns the robot after the wait.
      */
     @Test
@@ -297,7 +297,7 @@ public class GateTipWaitSimTest {
         assertEquals(volleySize(w), w.shotsFired);
     }
 
-    /** Route 2 (aimed at the cell), the partner never tips: the robot waits with the flywheel pre-spinning, then gives up. */
+    /** Route 3 (aimed at the cell), the partner never tips: the robot waits with the flywheel pre-spinning, then gives up. */
     @Test
     public void aGiveUpWithoutAShotClosesTheGate() {
         RouteWorld w = world(AIMED[0], Alliance.BLUE, Double.POSITIVE_INFINITY);

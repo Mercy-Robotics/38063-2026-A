@@ -43,8 +43,11 @@ public final class RouteStepList {
             this.noTip = noTip;
         }
 
-        /** "0-6 s", "at 9.9 s", "planned 3.4-12.5 s" (a tip wait) or "no tip: 16.3-17.6 s". */
+        /** "0-6 s", "at 9.9 s", "planned 3.4-12.5 s" (a tip wait), "no tip: 16.3-17.6 s" or "only if early" (a hold). */
         public String timeText() {
+            if (!Double.isNaN(ifEarlyHoldSec(text))) {
+                return "only if early";     // the plan's time is later than the hold
+            }
             String t = endSec - startSec < 0.05 ? "at " + sec(startSec) + " s" : sec(startSec) + "-" + sec(endSec) + " s";
             if (noTip) {
                 return "no tip: " + t;

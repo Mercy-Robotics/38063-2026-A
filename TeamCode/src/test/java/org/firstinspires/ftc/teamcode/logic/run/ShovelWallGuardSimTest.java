@@ -10,8 +10,12 @@ import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.config.GameRules;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.field.FieldModel;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.position.PoseStore;
+import org.firstinspires.ftc.teamcode.logic.routes.AllianceField;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
+import org.firstinspires.ftc.teamcode.logic.routes.FlowerCollectPlan;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.ShovelClearance;
 
@@ -73,6 +77,29 @@ public class ShovelWallGuardSimTest {
                 assertTrue(what + ": the guard stowed the shovel early", early != null);
                 assertTrue(what + ": " + early + "; the shovel never reached anything after the collect, least gap " + least, least > 0.0);
             }
+        }
+    }
+
+    /** The park guard counts the stow the robot still stands for after backing out. */
+    @Test
+    public void theParkGuardCountsTheStandingStow() {
+        double extend = BioBuzzConstants.Shovel.EXTEND_SEC;
+        try {
+            BioBuzzConstants.Shovel.EXTEND_SEC = 5.0;   // longer than the whole back-out; too slow to swing in on the way
+            Pose2 clear = FlowerCollectPlan.plan(new AllianceField(new FieldModel(), Alliance.RED), 0).clear;
+            AutoRoute route = AutoRoute.builder("stow").start(35, FRONT, -90).shootUp(4).waitSeconds(5)
+                    .intakeFlower(FLOWER[0], FLOWER[1], 4).driveLinear(clear.x, 12.5, -90).build();
+            RouteAnalysis plan = route.analyze();
+            assertTrue(plan.step(3).collect.stowFirst);
+            RouteWorld w = new RouteWorld(plan);
+            while (w.t < GameRules.AUTO_DURATION_SEC && w.executor.phase() != RouteExecutor.Phase.FLOWER_COLLECT) {
+                w.tick();
+            }
+            ParkGuardWatch.Cut cut = new ParkGuardWatch.Cut();
+            w.executor.runner.ifCutNow(cut);
+            assertTrue("back out and stow: " + cut.backOutSec, cut.backOutSec >= 5.0);
+        } finally {
+            BioBuzzConstants.Shovel.EXTEND_SEC = extend;
         }
     }
 }
