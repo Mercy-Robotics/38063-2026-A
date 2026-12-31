@@ -189,6 +189,8 @@ final class MatchPages {
         msg(b, "An OpMode refuses INIT (`... has errors`)", "Fix the setting it names, or **Revert** it on Kinetic.");
         msg(b, "No OpModes listed", "Build and deploy again.");
         msg(b, "`NO ODOMETRY`", "Check the Pinpoint cable (I2C bus 3). Use \"Manual TeleOp\".");
+        msg(b, "`ODOMETRY LOST`", "Auto-aim, collect and park are off. Drive and shoot by hand. After the match: STOP, INIT, tell a mentor.");
+        msg(b, "`SHOVEL OUT: back out`", "Back out of the FLOWER, then tap **" + buttonName(Controls.FLOWER_BUTTON) + "**.");
         msg(b, "`NO CAMERA`, `Camera: no link`, or `Camera` not `OK`", "Blue USB 3 port. Wait 20 s after power-on. Name must be `limelight`.");
         msg(b, "Will not shoot", "Read the `Waiting:` or `Stopped:` line.");
         msg(b, "Flywheel slow", "Fresh battery. Check the flywheel encoder cable.");

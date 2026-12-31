@@ -11,6 +11,7 @@ import org.junit.Test;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.logic.driving.FlowerAssist;
+import org.firstinspires.ftc.teamcode.logic.driving.ParkAssist;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.field.FieldModel;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
@@ -18,7 +19,9 @@ import org.firstinspires.ftc.teamcode.logic.position.FieldPoseEstimator;
 import org.firstinspires.ftc.teamcode.logic.position.PoseGuard;
 import org.firstinspires.ftc.teamcode.logic.routes.AllianceField;
 import org.firstinspires.ftc.teamcode.logic.shooting.AutoShootController;
+import org.firstinspires.ftc.teamcode.logic.shooting.ScoringPlanner;
 import org.firstinspires.ftc.teamcode.logic.shooting.ShootWorld;
+import org.firstinspires.ftc.teamcode.logic.shooting.ShotTable;
 
 /** TeleOp's odometry stop: AUTO's fault rule behind the same pose guard, with a simulated Pinpoint. */
 public class OdometryStopTest {
@@ -177,6 +180,35 @@ public class OdometryStopTest {
             assertNull(stop.check("Pinpoint CALIBRATING", 0.2, false));
         }
         assertNotNull(stop.check("Pinpoint CALIBRATING", 0.6, false));
+    }
+
+    /** Park assist lets go on the trip loop and stays off with D-pad down still held. */
+    @Test
+    public void parkAssistLetsGoAndStaysOff() {
+        FieldModel field = new FieldModel();
+        ParkAssist park = new ParkAssist(Alliance.RED, field,
+                new ScoringPlanner(field, ScoringPlanner.Config.fromConstants(ShotTable.fromConstants())),
+                ParkAssist.Config.fromConstants());
+        OdometryStop stop = new OdometryStop();
+        ParkAssist.Inputs in = new ParkAssist.Inputs();
+        in.pose = Pose2.ofDegrees(58.0, BioBuzzConstants.Robot.FRONT_EXTENT_IN, -90);
+        in.poseTrusted = true;
+        park.update(in);                             // D-pad down up once, as at PLAY
+        ParkAssist.Outputs out = null;
+        for (int i = 1; i <= 100; i++) {
+            if (i == 20) {
+                assertEquals(ParkAssist.State.DRIVING, park.state());
+            }
+            stop.check(i < 20 ? "" : "Pinpoint NOT_READY", 10.0, false);
+            in.nowSec = i * DT;
+            in.parkHeld = !stop.tripped();           // BioBuzzRobot: D-pad down counts only while not tripped
+            out = park.update(in);
+            if (stop.tripped()) {
+                assertEquals("loop " + i, ParkAssist.State.IDLE, out.state);
+                assertEquals(AutoShootController.DriveMode.MANUAL, out.driveMode);
+            }
+        }
+        assertTrue(stop.tripped());
     }
 
     /** The shovel is in a FLOWER when the odometry is lost: it stays out, whatever time passes or the position says. */
