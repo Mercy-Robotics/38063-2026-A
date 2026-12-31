@@ -6,7 +6,7 @@
                  && Angles.distance(Math.toRadians(p.startRotationDeg), Math.toRadians(p.endRotationDeg)) <= Math.toRadians(SAME_HEADING_DEG);
          KineticConstraints c = p.effectiveConstraints(project);
 -        double speed = Math.max(0.05, Math.min(1.0, c.maxVelIn / project.defaultConstraints.maxVelIn));
-+        double speed = Math.max(0.05, Math.min(1.0, c.maxVelIn / project.defaultConstraints.maxVelIn)) * (name.startsWith("R06") ? 0.2 : 1.0);
++        double speed = Math.max(0.05, Math.min(1.0, c.maxVelIn / project.defaultConstraints.maxVelIn)) * 0.4;
          LegStop stop = c.decelIn() <= BioBuzzConstants.Auto.GENTLE_STOP_IN_PER_SEC2 + 1e-6 && speed < 0.5 ? LegStop.GENTLE : LegStop.AUTO;
          return new Step.Drive(handles, Pose2.ofDegrees(last.ax, last.ay, p.endRotationDeg), still ? HeadingMode.CONSTANT : HeadingMode.LINEAR, null,
                  false, speed, name, false, false, stop, plan, "")
