@@ -32,6 +32,7 @@ jobs:
         run: |
           sed -i 's/PARK_MIN_OVERLAP_IN + 2.1;/PARK_MIN_OVERLAP_IN + ${{ matrix.depth }};/' TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/PartnerTeamRoutes.java
           grep -n "WATER_BEARS_PARK_OVERLAP_IN =" TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/PartnerTeamRoutes.java
+          ./gradlew --console=plain :TeamCode:compileDebugUnitTestJavaWithJavac
           ./gradlew --console=plain --continue :TeamCode:testDebugUnitTest --tests '*MeasureTest' --tests '*PartnerTeamRoutesTest' --tests '*PartnerTeamRoutesSimTest' ${{ matrix.depth == '2.1' && '--tests *ParkGuardSimTest' || '' }} || true
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
