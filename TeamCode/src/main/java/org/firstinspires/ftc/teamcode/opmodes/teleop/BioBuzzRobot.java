@@ -75,7 +75,7 @@ public class BioBuzzRobot extends OpMode {
     /** INIT and PLAY line while the shovel AUTO left in a FLOWER is held out. */
     static final String SHOVEL_FROM_AUTO_LINE = "SHOVEL OUT from AUTO: drive straight back";
     /** The one line once the odometry is lost ({@link OdometryStop}). */
-    static final String ODOMETRY_LOST_LINE = "ODOMETRY LOST: no assists; STOP, INIT";
+    static final String ODOMETRY_LOST_LINE = "ODOMETRY LOST: no assists until next INIT";
     /** Added while the shovel stays out after that. */
     static final String SHOVEL_STUCK_LINE = "SHOVEL OUT: back out, then tap " + Controls.FLOWER_BUTTON.shortLabel();
     /** The "Sticks" line in field-centric once the odometry is lost. */

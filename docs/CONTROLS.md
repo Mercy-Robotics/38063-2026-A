@@ -74,7 +74,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 | A (hold) | Either | Intake roller runs **backward**: pushes a POLLEN out of the front. | `Controls.REVERSE_INTAKE_BUTTON`, `IntakePower.ROLLER_REVERSE_POWER` |
 
 - **Shovel left out by AUTO:** the screen says `SHOVEL OUT from AUTO`. Drive straight back about 8 in: then it stows. RT and D-pad down wait until it is stowed.
-- **`ODOMETRY LOST: no assists; STOP, INIT`** (one long rumble): the Pinpoint gave 5 bad readings in a row, or 6 of 20, the rule AUTO uses. RT auto-score, the FLOWER collect, park assist and View are off until STOP and INIT. Driving and shooting by hand (D-pad up) still work. A Pinpoint restart that moves the position only a little can go unseen.
+- **`ODOMETRY LOST: no assists until next INIT`** (one long rumble): the Pinpoint gave 5 bad readings in a row, or 6 of 20, the rule AUTO uses. RT auto-score, the FLOWER collect, park assist and View are off until STOP and INIT. Driving and shooting by hand (D-pad up) still work. A Pinpoint restart that moves the position only a little can go unseen.
 - **`SHOVEL OUT: back out, then tap LT`:** the shovel was out when the odometry was lost, so it may be in a FLOWER. It stays out, also through STOP and the next INIT (which says `SHOVEL OUT from AUTO`). Back out, then press and let go of LT.
 - While the robot auto-scores, D-pad up, RB and A do nothing. The intake runs only while the feeder feeds, so do not auto-score on top of loose POLLEN.
 - **Rule G407:** the robot may control at most 4 balls, POLLEN and NECTAR together. The robot does not count them: come to a FLOWER EMPTY, and with 4 inside do not pick up or push a NECTAR.
