@@ -6,6 +6,7 @@ import org.junit.Test;
 
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.geometry.Footprint;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.geometry.Rect;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
 import org.firstinspires.ftc.teamcode.logic.routes.FirstTip;
@@ -74,30 +75,38 @@ public class WallMeasureTest {
                 RouteCatalog.menuNumber(r.id()), r.alliance(), side, realistic ? "real" : "ideal", where, from, to, to - from, closing, startGap, top));
     }
 
-    @Test
-    public void whereEachRouteEnds() {
-        for (AutoRoute planned : RouteCatalog.all()) {
-            if (RouteCatalog.hasFixedPark(planned)) {
-                end(planned, "fixed");
-            } else {
-                end(RouteCatalog.withParkSide(planned, ParkSide.RIGHT), "RIGHT");
-                end(RouteCatalog.withParkSide(planned, ParkSide.LEFT), "LEFT");
-            }
-        }
+    private static double gap(Rect a, Rect b) {
+        double dx = Math.max(0.0, Math.max(b.minX - a.maxX, a.minX - b.maxX));
+        double dy = Math.max(0.0, Math.max(b.minY - a.maxY, a.minY - b.maxY));
+        return Math.hypot(dx, dy);
     }
 
-    private static void end(AutoRoute r, String side) {
-        RouteAnalysis a = r.analyze();
-        Rect b = Footprint.of(a.endPose()).bounds();
-        Rect f = a.field().fieldRect();
-        RouteWorld w = new RouteWorld(a);
-        w.realisticDrive = true;
-        w.partnerTipAt = r.firstTip() == FirstTip.PARTNER ? r.partnerTipSec() : Double.POSITIVE_INFINITY;
-        while (w.t < 31.0 && !w.executor.finished()) {
-            w.tick();
+    @Test
+    public void leftParksBesideAPartnerAtTheHiveEnd() {
+        for (AutoRoute planned : RouteCatalog.all()) {
+            if (RouteCatalog.hasFixedPark(planned)) {
+                continue;
+            }
+            AutoRoute r = RouteCatalog.withParkSide(planned, ParkSide.LEFT);
+            RouteAnalysis a = r.analyze();
+            for (double reach : new double[] {10.0, 13.2, 16.1}) {
+                double top = 94.584 + reach;
+                Rect box = new Rect(0.0, 18.0, top - 18.0, top);
+                StringBuilder steps = new StringBuilder();
+                double last = Double.POSITIVE_INFINITY;
+                for (RouteAnalysis.StepInfo info : a.steps()) {
+                    double best = Double.POSITIVE_INFINITY;
+                    for (Pose2 q : a.posesDuring(info, 0.0, Double.POSITIVE_INFINITY)) {
+                        best = Math.min(best, gap(Footprint.of(q).bounds(), box));
+                    }
+                    if (best < 6.0) {
+                        steps.append(String.format(Locale.ROOT, " [%d %s %.1f-%.1f s: %.2f]", info.index + 1, info.step.kind(), info.startSec, info.endSec(), best));
+                    }
+                    last = best;
+                }
+                System.out.println(String.format(Locale.ROOT, "WALL left %d reach %.1f: end gap %.2f%s", RouteCatalog.menuNumber(r.id()), reach,
+                        gap(Footprint.of(a.endPose()).bounds(), box), steps));
+            }
         }
-        Rect s = Footprint.of(w.pose()).bounds();
-        System.out.println(String.format(Locale.ROOT, "WALL end %d %s: red wall %.1f in, rear wall %.1f in, heading %.0f | sim %.1f, %.1f",
-                RouteCatalog.menuNumber(r.id()), side, b.minX - f.minX, f.maxY - b.maxY, Math.toDegrees(a.endPose().heading), s.minX - f.minX, f.maxY - s.maxY));
     }
 }
