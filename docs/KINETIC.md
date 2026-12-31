@@ -184,7 +184,7 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 First run on the robot, wheels off the ground, then on the field at an empty spot:
 
 - [ ] **B1** INIT "Kinetic Auto Routes". You should see `KINETIC DRIVES` and no `FILE` line. The log says how long reading took: ____ ms.
-- [ ] **B2** On blocks, route 6, PLAY: all four wheels turn the way the robot should go. **STOP** at once if not.
+- [ ] **B2** On blocks, route 6, PLAY: the robot wants to slide to its right. Tops of the front left and back right wheels move toward the front, front right and back left toward the back. **STOP** once you have seen all four, or at once if one is wrong. `PROBLEM` lines are normal: the robot does not move.
 - [ ] **B3** On the field, route 6. It parks in the zone. Off by ____ in.
 - [ ] **B4** Tune `Auto/Controller` on the dashboard: shaking = lower **kP**; stops short = raise **kStatic**; slides past = lower the paths' slowing-down limit. Copy the values into `kinetic.project.json`.
 - [ ] **B5** Route 1, then the others. Compare each with its Java route: time, poses, HIVE and FLOWER clearance.
@@ -215,6 +215,7 @@ The words of this sheet ("BioBuzzRobot") are in `logic/booklet/ControllerBinding
 **Test Day** turns a Markdown file with `- [ ]` boxes into a checklist. Click **Open…** and pick:
 
 * [`docs/AUTOS.md`](AUTOS.md#new-auto-test-checklist): the new-auto test checklist;
+* [`docs/ROBOT-DAY.md`](ROBOT-DAY.md): the first day back at the robot;
 * this file: [Kinetic checks to do later](#kinetic-checks-to-do-later);
 * [`README.md`](../README.md#before-an-event): the steps before an event.
 
@@ -247,7 +248,7 @@ Not yet checked on our robot with 1.9.39. Robot on blocks, one person at **STOP*
 - [ ] **K3** "Manual TeleOp", PLAY, move the left stick: **Wheels** (Drive tab) follows the stick. Loop time ____ ms.
 - [ ] **K4** "Shooter Tuner", PLAY, press **A**: the **Flywheel tuner** shows target, speed and 4 gains.
 - [ ] **K5** **Shot table** tab, **Record row**: the row shows on the laptop and the Driver Station. Then **Revert**.
-- [ ] **K6** Feed 3 POLLEN one at a time (nobody in front): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
+- [ ] **K6** Feed 3 POLLEN one at a time (nobody behind the robot): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
 - [ ] **K7** "Auto Route Picker", INIT: change the route and the alliance on the laptop, then on the gamepad. Both follow; the Field card draws the route.
 - [ ] **K8** PLAY a short route: marks `Auto step 1`, `Auto step 2` ... `Auto done` on the recording, in order.
 - [ ] **K9** "BioBuzzRobot", PLAY: press Menu, then the **Drive mode** card. The card follows Menu, the robot follows the card. The next run starts robot-centric. In field-centric click **Reset heading**: two blips, and stick up is the robot's front now.
