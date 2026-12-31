@@ -8,6 +8,7 @@ import java.util.Locale;
 import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
 import org.firstinspires.ftc.teamcode.config.AutoPlanning;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
+import org.firstinspires.ftc.teamcode.config.Controls;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.config.GameRules;
 import org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.Page;
@@ -23,10 +24,12 @@ import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteMenuNames;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteSet;
+import org.firstinspires.ftc.teamcode.logic.routes.SelfTipRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.TimingModel;
 
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.analysis;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.badge;
+import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.buttonName;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.esc;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.oneDecimal;
 import static org.firstinspires.ftc.teamcode.logic.booklet.DriveTeamBooklet.sec;
@@ -39,9 +42,23 @@ final class PartnerPages {
     private PartnerPages() {
     }
 
+    /** How far (in) a partner parked before us may reach into the LOADING ZONE from its end, so that our whole planned route passes it
+     * 3 in away: an 18 in robot against our alliance wall. Every other route drives through it. */
+    static final double REACH_ROUTE_2_IN = 5.5;
+    static final double REACH_ROUTE_3_LEFT_IN = 10.0;
+    static final double REACH_ROUTE_6_IN = 13.0;
+
+    /** The routes a partner may park beside before us: "2 (corner end, 5.5 in at most), ...". */
+    static String parkedPartnerRoutes() {
+        return RouteCatalog.menuNumber(SelfTipRoutes.GARDEN_BANK_PARK) + " (corner end, " + oneDecimal(REACH_ROUTE_2_IN) + " in at most), "
+                + RouteCatalog.menuNumber(FlowerRoutes.PARTNER_FLOWER_PARK) + " with <b>" + buttonName(Controls.MENU_PARK_SIDE_BUTTON)
+                + "</b> (HIVE end, " + Math.round(REACH_ROUTE_3_LEFT_IN) + " in) or " + RouteCatalog.menuNumber(RouteCatalog.RED_LEAVE_PARK)
+                + " (corner end, " + Math.round(REACH_ROUTE_6_IN) + " in)";
+    }
+
     static Page partner(List<AutoRoute> routes, TimingModel timing, String teamPages) {
-        List<Integer> tip1 = AutoPages.group(routes, RouteSet.SELF_TIP.title);
-        List<Integer> tip2 = AutoPages.group(routes, RouteSet.PARTNER_TIP.title);
+        List<Integer> tip1 = AutoPages.matchGroup(routes, RouteSet.SELF_TIP.title);
+        List<Integer> tip2 = AutoPages.matchGroup(routes, RouteSet.PARTNER_TIP.title);
         List<Integer> noShot = AutoPages.group(routes, RouteSet.NO_TIP.title);
         List<Integer> teams = AutoPages.group(routes, RouteSet.TEAM_ROUTES.title);
         double zoneFree = FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - Footprint.of(ParkPoses.LOW_FACING_FIELD).bounds().maxY;
@@ -80,10 +97,9 @@ final class PartnerPages {
                     .append("</td><td class=\"n\">").append(sec(PartnerTeamRoutes.waitStart(a)))
                     .append(" s</td><td class=\"n\"><b>").append(esc(AutoPages.tipBy(a))).append("</b></td></tr>\n");
         }
-        b.append("</table>\n<p class=\"caption\">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, routes ")
-                .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_TIP_PARK)).append(" and ")
-                .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_SIDE_TIP_PARK))
-                .append(" first shoot 4 into our start UP cell, if the camera sees that cell still UP.</p>\n");
+        b.append("</table>\n<p class=\"caption\">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, route ")
+                .append(RouteCatalog.menuNumber(PartnerTipRoutes.B6_GARDEN_TIP_PARK))
+                .append(" first shoots 4 into our start UP cell, if the camera sees that cell still UP.</p>\n");
         // parkLength and zoneFree run along the alliance wall: the zone is only about 11.6 in deep
         b.append("<h2>Where We End</h2>\n<ul class=\"plain\">\n");
         List<Integer> general = new ArrayList<Integer>(tip1);
@@ -91,8 +107,10 @@ final class PartnerPages {
         general.addAll(noShot);
         Collections.sort(general);
         b.append("<li><b>PARK, routes ").append(AutoPages.shortRange(general)).append("</b>: we fill the HIVE end of our LOADING ZONE, ")
-                .append(oneDecimal(parkLength)).append(" in along the wall (the rest of our robot sits outside the zone). The other ").append(oneDecimal(zoneFree)).append(" in (corner end) stay free for you.</li>\n");
-        b.append("<li><b>Need the HIVE end?</b> Tell us: we park at the corner end instead.</li>\n");
+                .append(oneDecimal(parkLength)).append(" in along the wall (the rest of our robot sits outside the zone). Come in <b>after we have parked</b>, at the corner end: ").append(oneDecimal(zoneFree))
+                .append(" in are free, use ").append(Math.round(REACH_ROUTE_6_IN)).append(" at most.</li>\n");
+        b.append("<li><b>Parked before us?</b> We would hit you: we drive through the zone. It works only with our route ").append(parkedPartnerRoutes())
+                .append(", against our alliance wall. Tell us.</li>\n");
         b.append("<li><b>").append(esc(RouteSet.TEAM_ROUTES.title)).append(" ").append(AutoPages.shortRange(teams)).append("</b>: the park is on your page.</li>\n</ul>\n");
         b.append("</div>\n</div>\n");
         return new Page("partner", "For Our Alliance Partner", "Alliance partner", b.toString());

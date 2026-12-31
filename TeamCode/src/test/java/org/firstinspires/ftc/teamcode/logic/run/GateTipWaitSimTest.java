@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.logic.routes.Step;
 
 /** THE GATE DURING THE TIP WAIT on the simulated robot. */
 public class GateTipWaitSimTest {
-    /** Routes whose shooting pose after the wait is not aimed at the cell (the camera turns the robot): 3 and 5 (WATER BEARS). */
+    /** Routes whose shooting pose after the wait is not aimed at the cell (the camera turns the robot): 4 and 7 (WATER BEARS). */
     private static final String[] TURNED = {PartnerTipRoutes.B6_RED_FLOWER_TIP_PARK, PartnerTeamRoutes.WATER_BEARS};
     /** Routes whose shooting pose after the wait is aimed at the cell (the camera does not turn the robot): 3, 8 (M&Ms) and 9 (M^2). */
     private static final String[] AIMED = {"partner_shoot_flower_park", PartnerTeamRoutes.M_AND_MS, PartnerTeamRoutes.M2};
