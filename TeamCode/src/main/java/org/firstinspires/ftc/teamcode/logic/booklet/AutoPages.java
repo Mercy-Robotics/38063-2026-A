@@ -64,9 +64,25 @@ final class AutoPages {
         return out;
     }
 
+    /** The GARDEN sweep routes: for the practice field only until they are proven, so never a match pick. */
+    static boolean practiceOnly(AutoRoute r) {
+        return r.id().equals(SelfTipRoutes.GARDEN_SIDE_BANK_PARK) || r.id().equals(PartnerTipRoutes.B6_GARDEN_SIDE_TIP_PARK);
+    }
+
+    /** {@link #group} without the practice-only routes. */
+    static List<Integer> matchGroup(List<AutoRoute> routes, String name) {
+        List<Integer> out = new ArrayList<Integer>();
+        for (int i : group(routes, name)) {
+            if (!practiceOnly(routes.get(i - 1))) {
+                out.add(i);
+            }
+        }
+        return out;
+    }
+
     static Page chooseGuide(List<AutoRoute> routes, TimingModel timing, String teamPages) {
-        List<Integer> tip1 = group(routes, RouteSet.SELF_TIP.title);
-        List<Integer> tip2 = group(routes, RouteSet.PARTNER_TIP.title);
+        List<Integer> tip1 = matchGroup(routes, RouteSet.SELF_TIP.title);
+        List<Integer> tip2 = matchGroup(routes, RouteSet.PARTNER_TIP.title);
         List<Integer> noShot = group(routes, RouteSet.NO_TIP.title);
         int m2 = RouteCatalog.menuNumber(PartnerTeamRoutes.M2);
         int wb = RouteCatalog.menuNumber(PartnerTeamRoutes.WATER_BEARS);
@@ -82,8 +98,6 @@ final class AutoPages {
         pick(b, "Partner tips our HIVE first, COMPLETE by " + sec(tipBy[0]) + "\u2013" + sec(tipBy[1]) + " s", esc(RouteSet.PARTNER_TIP.title), shortRange(tip2));
         pick(b, "Anything else", esc(RouteSet.SELF_TIP.title), shortRange(tip1));
         b.append("</ol>\n<ul class=\"tips\">\n");
-        b.append("<li><b>Partner parks at our HIVE end?</b> Press <b>").append(esc(buttonName(Controls.MENU_PARK_SIDE_BUTTON)))
-                .append("</b>: we park LEFT, at the corner end (not on TEAM ROUTES: their park is agreed).</li>\n");
         b.append("<li><b>A TEAM ROUTE?</b> Read the partner's page together (").append(esc(teamPages)).append(").</li>\n");
         // the AUTO park guard (RouteExecutor)
         b.append("<li><b>Running late?</b> AUTO drops extra shots, pick-ups and the tip wait to still park. "
@@ -112,6 +126,8 @@ final class AutoPages {
                 .append("; no FLOWER free \u2192 ").append(RouteCatalog.menuNumber(garden2.id())).append(" (GARDEN), by ")
                 .append(esc(tipBy(analysis(garden2, timing)))).append(". Tip later? ").append(esc(RouteSet.SELF_TIP.title))
                 .append(", and they do not shoot our HIVE first.</li>\n");
+        b.append("<li><b>Partner parks too?</b> We drive through most of the LOADING ZONE: they come in after we park. "
+                + "Parked before us only with route ").append(PartnerPages.parkedPartnerRoutes()).append(". TEAM ROUTES: as agreed.</li>\n");
         b.append("</ul>\n</div>\n</div>\n");
         return new Page("choose-guide", "Choosing the Auto", "Choosing the auto", b.toString());
     }
@@ -186,7 +202,8 @@ final class AutoPages {
             RouteStepList s = RouteStepList.forBoth(r, timing);
             String g = RouteSet.groupOf(r);
             b.append("<tr").append(g.equals(lastGroup) ? "" : " class=\"first\"").append("><td class=\"n\">").append(i + 1).append("</td><td>")
-                    .append(esc(RouteStepList.printName(s.menuName()))).append("</td><td>").append(esc(s.startTile(Alliance.RED))).append(" / ")
+                    .append(esc(RouteStepList.printName(s.menuName()))).append(practiceOnly(r) ? " <b>(practice only)</b>" : "")
+                    .append("</td><td>").append(esc(s.startTile(Alliance.RED))).append(" / ")
                     .append(esc(s.startTile(Alliance.BLUE))).append("</td><td>")
                     .append(esc(indexTime(s.seconds()))).append("</td><td class=\"n\">").append(s.points()).append("</td><td>")
                     .append(esc(tipBy(analysis(r, timing)))).append(esc(teamPageMark(r, wbPage, mmPage, m2Page))).append("</td><td>").append(esc(noTipText(analysis(r, timing))))
@@ -197,6 +214,9 @@ final class AutoPages {
         b.append("</tbody>\n</table>\n");
         b.append("<p class=\"caption\">Points are ours only: LEAVE ").append(GameRules.LEAVE_POINTS).append(", PARK ")
                 .append(GameRules.PARK_POINTS).append(", our tip ").append(GameRules.TIP_POINTS).append(".</p>\n");
+        // the Kinetic plan of route 1 ends after AUTO (docs/KINETIC.md)
+        b.append("<p class=\"caption\"><b>\"Kinetic Auto Routes\" is not for matches yet.</b> Its route 1 is planned to park at 30.3 s, after AUTO ends: "
+                + "do not count on its PARK points until it was timed on the real robot. The table is for \"Auto Route Picker\".</p>\n");
         return new Page("route-index", "All " + routes.size() + " Autos at a Glance", "Choosing the auto", b.toString());
     }
 

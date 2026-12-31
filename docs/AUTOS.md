@@ -25,7 +25,7 @@ Ask these in order:
 1. **What does the partner's auto do?** Does it shoot into our HIVE, and when is the tip COMPLETE? That picks the set.
 2. **Does the Limelight work?** If not, use route 1, 2, 10, 6 or 12.
 3. **Is the partner's tip early enough?** It must be COMPLETE by the route's **tip by** time (table below). A later tip can mean fewer points.
-4. **Where does the partner park?** Take the other end ([Park side](#park-side)).
+4. **Where and when does the partner park?** On most routes it must stay out of our LOADING ZONE until we have parked ([Park side](#park-side)).
 5. **Has the route passed its test box?** Prefer one that has.
 6. **Look at both pictures.** BLUE is RED turned half a turn, not a mirror image.
 
@@ -70,13 +70,25 @@ Details are in the match log (tag `ActionLog`). "BioBuzzRobot" knows where the r
 
 ## Park side
 
-Every route parks at one end of our LOADING ZONE and leaves the other end free. **LEFT** and **RIGHT** are as you see them from behind our alliance wall, on RED and BLUE.
+Every route parks at one end of our LOADING ZONE. The other end is free once our robot has parked. **LEFT** and **RIGHT** are as you see them from behind our alliance wall, on RED and BLUE.
 
 * **RIGHT = the HIVE end** (nearer the HIVE). The picker opens on it.
 * **LEFT = the corner end** (in the field corner). Press **X** to switch.
 * `LEFT not offered` = that end fails the route check. X does nothing.
 * `LEFT: checking` = wait a few seconds after the app starts.
 * `Park: ... fixed (partner plan)` = a TEAM ROUTE. X does nothing.
+
+**The partner parks too?** On the way in our robot drives through most of the zone, so it would hit a partner that is already parked. The partner comes in **after our robot has parked** and reaches at most 13 in into the zone from its end. Routes 1, 3, 4 and 5 park at 27 to 29 s, so that is often too late for their PARK points.
+
+Parked before us works only like this (an 18 in robot against our alliance wall, passed 3 in away by plan, not tested on the field):
+
+| Our route | Our park | The partner parks | Into the zone |
+|---|---|---|---|
+| 2 (10 on the practice field) | RIGHT | corner end | at most 5.5 in |
+| 3 | LEFT (press X) | HIVE end | at most 10 in |
+| 6 | RIGHT | corner end | at most 13 in |
+
+COASTSIDE CIRCUITS' park reaches up to 14.3 in, so it fits none of these. The TEAM ROUTES have their own plan.
 
 ## The 12 routes
 

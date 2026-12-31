@@ -248,7 +248,7 @@ table.timeline .bcol { width: 19pt; }
 <li><span class="box"></span>INIT <b>&quot;Auto Route Picker&quot;</b> (30 s timer ON)</li>
 <li><span class="box"></span>Alliance: <b>D-pad left</b> RED, <b>D-pad right</b> BLUE (opens on the last one)</li>
 <li><span class="box"></span>Pick the route</li>
-<li><span class="box"></span><span class="ds">Park</span> line: the end of the zone your partner leaves free (<b>X</b> = other end)</li>
+<li><span class="box"></span><span class="ds">Park</span> line: the agreed end (<b>X</b> = other end). Partner parks after us (TEAM ROUTES: as agreed)</li>
 <li><span class="box"></span>Place the robot as the <span class="ds">Start</span> line says, then <b>hands off</b></li>
 <li><span class="box"></span>Wait for <span class="ds">Gyro: OK</span> and <span class="ds">&gt;&gt;&gt; READY</span>, stand back, PLAY</li>
 </ul>
@@ -427,15 +427,14 @@ table.timeline .bcol { width: 19pt; }
 <h2>Pick the First Row That Is True</h2>
 <ol class="pick">
 <li><span class="when">Our shooter is broken</span><span class="arrow">→</span><span class="what">NO TIP <span class="det">6</span></span></li>
-<li><span class="when">Our camera does not work</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2, 10 or 6</span></span></li>
+<li><span class="when">Our camera does not work</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2 or 6</span></span></li>
 <li><span class="when">Partner is <b>COASTSIDE CIRCUITS</b></span><span class="arrow">→</span><span class="what">Route 7 WATER BEARS</span></li>
 <li><span class="when">Partner is <b>MERCY MECHS</b></span><span class="arrow">→</span><span class="what">Route 8 M&amp;Ms <span class="det">or 12: we tip first</span></span></li>
 <li><span class="when">Partner is <b>TEAM M</b></span><span class="arrow">→</span><span class="what">Route 9 M²</span></li>
-<li><span class="when">Partner tips our HIVE first, COMPLETE by 6.2–10.1 s</span><span class="arrow">→</span><span class="what">PARTNER TIP <span class="det">3–5, 11</span></span></li>
-<li><span class="when">Anything else</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2, 10</span></span></li>
+<li><span class="when">Partner tips our HIVE first, COMPLETE by 7.1–10.1 s</span><span class="arrow">→</span><span class="what">PARTNER TIP <span class="det">3–5</span></span></li>
+<li><span class="when">Anything else</span><span class="arrow">→</span><span class="what">SELF TIP <span class="det">1–2</span></span></li>
 </ol>
 <ul class="tips">
-<li><b>Partner parks at our HIVE end?</b> Press <b>X</b>: we park LEFT, at the corner end (not on TEAM ROUTES: their park is agreed).</li>
 <li><b>A TEAM ROUTE?</b> Read the partner's page together (COASTSIDE CIRCUITS: page 7, MERCY MECHS: page 8, TEAM M: page 9).</li>
 <li><b>Running late?</b> AUTO drops extra shots, pick-ups and the tip wait to still park. Never the volley that tips the HIVE, never a partner hold.</li>
 </ul>
@@ -455,6 +454,7 @@ table.timeline .bcol { width: 19pt; }
 <ul class="tips">
 <li><b>SELF TIP:</b> both our FLOWERS free → 1 (ends about 29 s). Partner wants a FLOWER → 2 (GARDEN, ends about 21 s).</li>
 <li><b>PARTNER TIP:</b> rear FLOWER free (BLUE: audience) → 3, tip by 10.1 s; SIDE FLOWER free → 4, by 8.2 s; no FLOWER free → 5 (GARDEN), by 7.1 s. Tip later? SELF TIP, and they do not shoot our HIVE first.</li>
+<li><b>Partner parks too?</b> We drive through most of the LOADING ZONE: they come in after we park. Parked before us only with route 2 (corner end, 5.5 in at most), 3 with <b>X</b> (HIVE end, 10 in) or 6 (corner end, 13 in). TEAM ROUTES: as agreed.</li>
 </ul>
 </div>
 </div>
@@ -476,12 +476,13 @@ table.timeline .bcol { width: 19pt; }
 <tr class="first"><td class="n">7</td><td>WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</td><td>A3 / F4</td><td>26 s</td><td class="n">28</td><td>11.3 s (page 7)</td><td>Parks, 8 points</td><td class="n">17</td></tr>
 <tr><td class="n">8</td><td>M&amp;Ms: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</td><td>B6 / E1</td><td>27 s</td><td class="n">28</td><td>9.8 s (page 8)</td><td>Parks, 8 points</td><td class="n">18</td></tr>
 <tr><td class="n">9</td><td>M²: WAIT, SHOOT 2, PARK</td><td>C6 / D1</td><td>17 s</td><td class="n">8</td><td>8.8 s (page 9)</td><td>Parks, 8 points</td><td class="n">19</td></tr>
-<tr class="first"><td class="n">10</td><td>SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK</td><td>C1 / D6</td><td>22 s</td><td class="n">28</td><td>–</td><td>–</td><td class="n">20</td></tr>
-<tr class="first"><td class="n">11</td><td>WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK</td><td>B6 / E1</td><td>27 s</td><td class="n">28</td><td>6.2 s</td><td>Shoots 4 if UP, parks, 28 points</td><td class="n">21</td></tr>
+<tr class="first"><td class="n">10</td><td>SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK <b>(practice only)</b></td><td>C1 / D6</td><td>22 s</td><td class="n">28</td><td>–</td><td>–</td><td class="n">20</td></tr>
+<tr class="first"><td class="n">11</td><td>WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK <b>(practice only)</b></td><td>B6 / E1</td><td>27 s</td><td class="n">28</td><td>6.2 s</td><td>Shoots 4 if UP, parks, 28 points</td><td class="n">21</td></tr>
 <tr class="first"><td class="n">12</td><td>M&amp;Ms FIRST: SHOOT 4, SIDE FLOWER, PARK</td><td>C1 / D6</td><td>15 s</td><td class="n">28</td><td>–</td><td>–</td><td class="n">22</td></tr>
 </tbody>
 </table>
 <p class="caption">Points are ours only: LEAVE 3, PARK 5, our tip 20.</p>
+<p class="caption"><b>"Kinetic Auto Routes" is not for matches yet.</b> Its route 1 is planned to park at 30.3 s, after AUTO ends: do not count on its PARK points until it was timed on the real robot. The table is for "Auto Route Picker".</p>
 </div>
 <footer><span class="ft">Mercy Bears 38063  ·  Drive Team Booklet</span><span class="pg">5</span></footer>
 </section>
@@ -498,8 +499,8 @@ table.timeline .bcol { width: 19pt; }
 <h2>What We Can Do in AUTO</h2>
 <table class="md autos">
 <tr><th>Set</th><th>Our Robot</th><th>From You</th></tr>
-<tr><td><b>SELF TIP</b> 1–2, 10</td><td>Tips our HIVE with its 4 pre-loads from tile C1 (BLUE: D6)</td><td>Do not shoot our HIVE first</td></tr>
-<tr><td><b>PARTNER TIP</b> 3–5, 11</td><td>Waits for its camera to see YOUR tip, then shoots</td><td>Tip, COMPLETE by the time on the right</td></tr>
+<tr><td><b>SELF TIP</b> 1–2</td><td>Tips our HIVE with its 4 pre-loads from tile C1 (BLUE: D6)</td><td>Do not shoot our HIVE first</td></tr>
+<tr><td><b>PARTNER TIP</b> 3–5</td><td>Waits for its camera to see YOUR tip, then shoots</td><td>Tip, COMPLETE by the time on the right</td></tr>
 <tr><td><b>NO TIP</b> 6</td><td>Leaves the wall and parks</td><td>Nothing</td></tr>
 <tr><td><b>TEAM ROUTES</b> 7–9, 12</td><td>For COASTSIDE CIRCUITS, MERCY MECHS and TEAM M</td><td>COASTSIDE CIRCUITS: page 7, MERCY MECHS: page 8, TEAM M: page 9</td></tr>
 </table>
@@ -517,13 +518,12 @@ table.timeline .bcol { width: 19pt; }
 <tr><td class="n">3</td><td>WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">2.4 s</td><td class="n"><b>10.1 s</b></td></tr>
 <tr><td class="n">4</td><td>WAIT, SHOOT 4, SIDE FLOWER, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">1.2 s</td><td class="n"><b>8.2 s</b></td></tr>
 <tr><td class="n">5</td><td>WAIT, SHOOT 4, GARDEN, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">1.2 s</td><td class="n"><b>7.1 s</b></td></tr>
-<tr><td class="n">11</td><td>WAIT, SHOOT 4, GARDEN SWEEP, SHOOT 4, PARK</td><td>B6 / E1</td><td class="n">1.2 s</td><td class="n"><b>6.2 s</b></td></tr>
 </table>
-<p class="caption">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, routes 5 and 11 first shoot 4 into our start UP cell, if the camera sees that cell still UP.</p>
+<p class="caption">Seconds of AUTO. No tip seen: we skip the shot and still park. Only then, route 5 first shoots 4 into our start UP cell, if the camera sees that cell still UP.</p>
 <h2>Where We End</h2>
 <ul class="plain">
-<li><b>PARK, routes 1–6, 10–11</b>: we fill the HIVE end of our LOADING ZONE, 6.5 in along the wall (the rest of our robot sits outside the zone). The other 16.2 in (corner end) stay free for you.</li>
-<li><b>Need the HIVE end?</b> Tell us: we park at the corner end instead.</li>
+<li><b>PARK, routes 1–6</b>: we fill the HIVE end of our LOADING ZONE, 6.5 in along the wall (the rest of our robot sits outside the zone). Come in <b>after we have parked</b>, at the corner end: 16.2 in are free, use 13 at most.</li>
+<li><b>Parked before us?</b> We would hit you: we drive through the zone. It works only with our route 2 (corner end, 5.5 in at most), 3 with <b>X</b> (HIVE end, 10 in) or 6 (corner end, 13 in), against our alliance wall. Tell us.</li>
 <li><b>TEAM ROUTES 7–9, 12</b>: the park is on your page.</li>
 </ul>
 </div>
@@ -12639,6 +12639,7 @@ table.timeline .bcol { width: 19pt; }
 <table class="md msg">
 <tr><td>Camera sees no tags</td><td>A mentor redoes the Limelight exposure under the field lights. Then the camera check.</td></tr>
 <tr><td><span class="ds">Position</span> stays <span class="ds">UNKNOWN</span></td><td>Back of the robot toward the HIVE (2+ tags).</td></tr>
+<tr><td>Robot drives to a wrong place</td><td>Let go of <b>RT</b>, <b>LT</b> or <b>D-pad down</b> at once. Drive by hand, robot-centric (<span class="ds">Sticks</span> says <span class="ds">FIELD</span>: press <b>Menu</b>). STOP and INIT after the match.</td></tr>
 <tr><td><span class="ds">Park refused</span></td><td>Position not known: show HIVE tags. <span class="ds">no safe route</span>: move to open floor. Then hold <b>D-pad down</b> again.</td></tr>
 <tr><td>Wrong side after a tip</td><td>Let go of <b>RT</b>, press <b>X</b>, hold <b>RT</b> again.</td></tr>
 </table>

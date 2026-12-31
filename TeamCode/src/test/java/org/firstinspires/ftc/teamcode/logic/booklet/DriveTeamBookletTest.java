@@ -21,18 +21,26 @@ import java.util.regex.Pattern;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
+import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.logic.booklet.ControllerBindings.Binding;
 import org.firstinspires.ftc.teamcode.logic.booklet.ControllerBindings.OpMode;
 import org.firstinspires.ftc.teamcode.logic.booklet.ControllerBindings.Phase;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.geometry.Footprint;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
+import org.firstinspires.ftc.teamcode.logic.geometry.Rect;
 import org.firstinspires.ftc.teamcode.logic.render.RouteStepList;
 import org.firstinspires.ftc.teamcode.logic.render.RouteSvgRenderer;
 import org.firstinspires.ftc.teamcode.logic.render.TextMetrics;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
+import org.firstinspires.ftc.teamcode.logic.routes.FlowerRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.Issue;
+import org.firstinspires.ftc.teamcode.logic.routes.ParkSide;
+import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteMenuNames;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteValidator;
+import org.firstinspires.ftc.teamcode.logic.routes.SelfTipRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.TimingModel;
 
 /** The printed booklet: pages, style, words and links, and that the committed docs/booklet copy is current. */
@@ -491,5 +499,28 @@ public class DriveTeamBookletTest {
 
     private static boolean exists(String relativeToRepoRoot) {
         return new File("../" + relativeToRepoRoot).exists() || new File(relativeToRepoRoot).exists();
+    }
+
+    /** A partner parked before us (18 in robot, on our alliance wall) at the reach the booklet and AUTOS.md allow: our whole route passes it 3 in away. */
+    @Test
+    public void aPartnerParkedAsTheBookletSaysIsPassed() {
+        assertPartnerPassed(SelfTipRoutes.GARDEN_BANK_PARK, ParkSide.RIGHT, PartnerPages.REACH_ROUTE_2_IN);
+        assertPartnerPassed(SelfTipRoutes.GARDEN_SIDE_BANK_PARK, ParkSide.RIGHT, PartnerPages.REACH_ROUTE_2_IN);
+        assertPartnerPassed(FlowerRoutes.PARTNER_FLOWER_PARK, ParkSide.LEFT, PartnerPages.REACH_ROUTE_3_LEFT_IN);
+        assertPartnerPassed(RouteCatalog.RED_LEAVE_PARK, ParkSide.RIGHT, PartnerPages.REACH_ROUTE_6_IN);
+    }
+
+    private static void assertPartnerPassed(String id, ParkSide ours, double reachIn) {
+        RouteAnalysis a = RouteCatalog.withParkSide(RouteCatalog.byId(id), ours).analyze();
+        Rect partner = ours == ParkSide.LEFT
+                ? new Rect(0.0, 18.0, FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN + reachIn - 18.0, FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN + reachIn)
+                : new Rect(0.0, 18.0, FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - reachIn, FieldGeometry.RED_LOADING_ZONE_Y_MAX_IN - reachIn + 18.0);
+        double least = Double.POSITIVE_INFINITY;
+        for (RouteAnalysis.StepInfo info : a.steps()) {
+            for (Pose2 p : a.posesDuring(info, 0.0, Double.POSITIVE_INFINITY)) {
+                least = Math.min(least, Footprint.of(p).signedGap(partner));
+            }
+        }
+        assertTrue(id + " passes the parked partner " + least + " in away", least >= 3.0);
     }
 }
