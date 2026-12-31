@@ -1,0 +1,14 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.routes.PartnerTeamRoutesTest.waterBearsObeysTheCoastsideRules
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/WaterBearsRoute.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/WaterBearsRoute.java
+index b858a38..4b3e9d7 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/WaterBearsRoute.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/WaterBearsRoute.java
+@@ -133,7 +133,7 @@ final class WaterBearsRoute {
+                     .note("The FLOWER's 4 POLLEN into the same cell: with the first 4 it holds 8, so it TIPS (our tip, +20). Skipped, like the first "
+                             + "volley, if the tip was never seen.")
+                 .driveConstant(WATER_BEARS_PARK.x, WATER_BEARS_PARK.y, WATER_BEARS_PARK.headingDegrees()).via(shot.x, PartnerTipRoutes.EXIT_Y).via(shot.x, PartnerTipRoutes.EXIT_Y)
+-                    .via(SelfTipRoutes.CORRIDOR_X, PartnerTipRoutes.EXIT_Y).label("into the zone")
++                    .via(SelfTipRoutes.CORRIDOR_X, PartnerTipRoutes.EXIT_Y - 12.0).label("into the zone")
+                     .note("One curved leg, facing the rear wall: down off the wall, west above the spill zone of the cell that just tipped (G409), "
+                             + "then sideways toward the red wall, below the rear FLOWER and above the parked Coastside, into the corner end of the "
+                             + "LOADING ZONE.")

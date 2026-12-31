@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.shooting.AutoShootSequenceTest.withNoSpotToShootFromItFaultsAtOnce
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/AutoShootController.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/AutoShootController.java
+@@ -616,7 +616,7 @@
+             if (cameraTakesOver) {
+                 startCameraAlign(in, out);
+             } else {
+-                fail(Fault.NO_FEASIBLE_POSE, in, out);
++                startCameraAlign(in, out);
+             }
+             return;
+         }

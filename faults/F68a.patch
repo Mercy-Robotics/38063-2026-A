@@ -1,0 +1,11 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.shooting.AutoShootSequenceTest.aBlockedDriveStopsAsBlocked
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/AutoShootController.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/AutoShootController.java
+@@ -717,7 +717,6 @@
+             stallSince = in.nowSec;
+         }
+         if (slow && in.nowSec - stallSince >= AutoShoot.APPROACH_STALL_SEC) {
+-            fail(Fault.APPROACH_STALLED, in, out);
+         }
+     }
+ 

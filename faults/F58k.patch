@@ -1,0 +1,11 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.PartnerTeamRoutesSimTest#waterBearsLeavesTheHoldOnlyAtTheClockTime
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/WaitRunner.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/WaitRunner.java
+@@ -18,6 +18,6 @@
+     @Override
+     boolean tick(RouteExecutor.Outputs out) {
+         out.drive = DriveCommand.hold(run.holdPose);
+-        return run.now >= untilSec;
++        return run.now >= untilSec || untilSec > 0.0;
+     }
+ }

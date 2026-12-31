@@ -1,0 +1,15 @@
+# TEST: org.firstinspires.ftc.teamcode.config.ConstantsCheckRulesTest.theParkButtonHasNoOtherJob
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/ConstantsCheck.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/config/ConstantsCheck.java
+@@ -184,9 +184,9 @@
+         Button[] others = {Controls.SHOOT_BUTTON, Controls.FLOWER_BUTTON, Controls.HAND_SHOOT_BUTTON, Controls.DRIVE_MODE_BUTTON,
+                 Controls.HEADING_RESET_BUTTON, Controls.ALLIANCE_RED_BUTTON, Controls.ALLIANCE_BLUE_BUTTON, Controls.UNJAM_INDEXER_BUTTON,
+                 Controls.UNJAM_SHOOTER_BUTTON, Controls.INTAKE_BUTTON, Controls.REVERSE_INTAKE_BUTTON,
+-                Controls.HIVE_FLIP_BUTTON, Controls.SLOW_MODE_BUTTON};
++                Controls.SLOW_MODE_BUTTON};
+         String[] names = {"SHOOT", "FLOWER", "HAND_SHOOT", "DRIVE_MODE", "HEADING_RESET", "ALLIANCE_RED", "ALLIANCE_BLUE", "UNJAM_INDEXER",
+-                "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "HIVE_FLIP", "SLOW_MODE"};
++                "UNJAM_SHOOTER", "INTAKE", "REVERSE_INTAKE", "SLOW_MODE"};
+         for (int i = 0; i < others.length; i++) {
+             if (park == others[i]) {
+                 r.errors.add("Controls.PARK_BUTTON (" + park + ") is also used by Controls." + names[i] + "_BUTTON: pick a button nothing else uses, or the robot would"

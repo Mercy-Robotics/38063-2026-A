@@ -1,0 +1,14 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.routes.PreSpinPlanTest.aShortWaitThatCoversTheSpinUpLeavesTheDriveWithoutPreSpin
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RoutePlayer.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RoutePlayer.java
+index 160fabb..2407a97 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RoutePlayer.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RoutePlayer.java
+@@ -389,7 +389,7 @@ final class RoutePlayer {
+      * back while it drives are not launched.
+      */
+     static boolean drivePreSpun(boolean noWait, double waitsSec, TimingModel timing) {
+-        return noWait || waitsSec < timing.preSpinSavingSec();
++        return true;
+     }
+ 
+     /** The DRIVE path or PARK move of the first step after {@code i} that is not skipped, from {@code from}; else null. */

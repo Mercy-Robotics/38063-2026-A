@@ -1,0 +1,15 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.routes.TimingTunablesBuildTest.everyGardenWiggleKineticAcceptsKeepsEveryRouteRunnable
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/SelfTipRoutes.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/SelfTipRoutes.java
+index 1620fee..322f5c1 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/SelfTipRoutes.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/SelfTipRoutes.java
+@@ -268,6 +268,9 @@ public final class SelfTipRoutes {
+         Pose2 s = ANCHOR_START;
+         Pose2 park = ParkPoses.at(side, ParkPoses.LOW_FACING_WALL);
+         int held = BioBuzzConstants.Auto.GARDEN_REACHABLE_POLLEN;
++        if (BioBuzzConstants.Auto.GARDEN_WIGGLE_COUNT == 0) {
++            throw new IllegalStateException("mutant");
++        }
+         AutoRoute.Builder opening = firstVolley(opening(sweep ? GARDEN_SIDE_BANK_PARK : GARDEN_BANK_PARK, s,
+                 "SELF TIP: shoot 4 (first tip), " + (sweep ? "sweep" : "take") + " the 4 GARDEN POLLEN"
+                         + (shots > 0 ? ", shoot them into the cell that came up" : "") + ", park",

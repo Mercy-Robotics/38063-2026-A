@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.shooting.AutoShootSequenceTest.theFlywheelTargetComesFromTheShotTableForTheActualRange
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/AutoShootController.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/AutoShootController.java
+@@ -958,7 +958,7 @@
+         out.cmdForward = c.forward;
+         out.cmdStrafe = c.strafe;
+         out.cmdTurn = turn;
+-        out.flywheelTargetTps = table.velocityAt(shotRange);
++        out.flywheelTargetTps = table.velocityAt(table.minRange());
+         out.rangeIn = shotRange;
+ 
+         boolean settled = settledLongEnough(aimed && c.ranged && still(in), in.nowSec);

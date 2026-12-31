@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.GardenSweepWallSimTest#withNoTipTheRobotDoesNotDriveToAFlowerItCannotTake
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/RouteExecutor.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/RouteExecutor.java
+@@ -652,7 +652,7 @@
+      */
+     boolean skippedNow(int i) {
+         StepKind kind = route.step(i).kind();
+-        return (lateBranch && route.fullPlanOnly(i)) || (tipFailed ? route.skippedOnGiveUp(i) : route.giveUpOnly(i))
++        return (lateBranch && route.fullPlanOnly(i)) || (tipFailed ? route.skippedOnGiveUp(i) && kind != StepKind.DRIVE : route.giveUpOnly(i))
+                 || (guard.parkNow && kind != StepKind.DRIVE && kind != StepKind.WAIT_FOR_TIP && !guard.keeps(i));
+     }
+ 

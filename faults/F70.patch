@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.vision.VisionLogicTest.agreeingFramesMustAlsoSpanTheConfirmTime
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/vision/HiveTracker.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/vision/HiveTracker.java
+@@ -162,7 +162,7 @@
+             candidateSince = nowSec;
+         }
+         candidateFrames++;
+-        if (candidateFrames >= cfg.confirmFrames && nowSec - candidateSince >= cfg.confirmSec) {
++        if (candidateFrames >= cfg.confirmFrames) {
+             upSide = evidence;
+             confirmed = true;
+             cameraConfirmed = true;

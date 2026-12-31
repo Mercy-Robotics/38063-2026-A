@@ -1,0 +1,14 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.run.RouteExecutorSimTest#theDriveInEndsAtThePlateEdgeEvenIfItStartsCloser
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/FlowerCollectRunner.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/run/FlowerCollectRunner.java
+@@ -196,9 +196,7 @@
+                     out.drive = DriveCommand.hold(extendPose);
+                     return false;
+                 }
+-                startStraight(Stage.DRIVE_IN, "driving straight in slowly with the intake on");
+-                run.phase = RouteExecutor.Phase.FLOWER_DRIVE_IN;
+-                return tick(out);
++                return endHere();
+             case DRIVE_IN:
+                 return driveIn(out);
+             case COLLECT:

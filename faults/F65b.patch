@@ -1,0 +1,12 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.shooting.PreSpinTest.aCellSeenInRangeSpinsTheFlywheelToTheShotTableSpeed
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/PreSpin.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/shooting/PreSpin.java
+@@ -52,7 +52,7 @@
+             lastGoodSec = nowSec;
+             // the shot's range is kept inside the table by the same margin
+             double m = Shooter.RANGE_MARGIN_IN;
+-            tps = table.velocityAt(Math.max(table.minRange() + m, Math.min(table.maxRange() - m, seenRangeIn)));
++            tps = table.velocityAt(table.minRange() + m);
+         } else if (nowSec - lastGoodSec > cfg.holdSec) {
+             reset();
+         }

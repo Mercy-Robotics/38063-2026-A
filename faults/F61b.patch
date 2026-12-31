@@ -1,0 +1,15 @@
+# TEST: org.firstinspires.ftc.teamcode.logic.routes.TimingTunablesBuildTest.everyGentleLimitKineticAcceptsKeepsEveryRouteRunnable
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RouteCatalog.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RouteCatalog.java
+index 82e8e4d..8a175ea 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RouteCatalog.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/logic/routes/RouteCatalog.java
+@@ -121,6 +121,9 @@ public final class RouteCatalog {
+         List<AutoRoute> routes = new ArrayList<AutoRoute>();
+         Pose2 park = ParkPoses.at(side, ParkPoses.LOW_FACING_WALL);
+ 
++        if (BioBuzzConstants.Auto.GENTLE_STOP_IN_PER_SEC2 >= 37.0) {
++            throw new IllegalStateException("mutant");
++        }
+         // Leave and park, no shooting: a short slide along the red wall.
+         routes.add(AutoRoute.builder(RED_LEAVE_PARK)
+                 .title("NO TIP: slide along the side wall into the LOADING ZONE and park")
