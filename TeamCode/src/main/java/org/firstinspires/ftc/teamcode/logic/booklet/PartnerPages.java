@@ -3,8 +3,10 @@ package org.firstinspires.ftc.teamcode.logic.booklet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.firstinspires.ftc.teamcode.config.AutoAimSettings;
+import org.firstinspires.ftc.teamcode.config.AutoPlanning;
 import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.FieldGeometry;
 import org.firstinspires.ftc.teamcode.config.GameRules;
@@ -147,7 +149,10 @@ final class PartnerPages {
                 mustNot.add("Tip late: after " + sec(f.latestTipToTellSec) + " s, wait until <b>" + sec(f.noLateTipUntilSec) + " s</b>.");
             }
         } else {
-            must.add("Be <b>parked by " + sec(f.partnerParkedBySec) + " s</b>: HIVE end of the zone, on our alliance wall, at most <b>"
+            must.add("For now, <b>stay out of our LOADING ZONE</b> in AUTO. If you park there, our robot passes only <b>"
+                    + String.format(Locale.ROOT, "%.2f", f.passingGapIn) + " in</b> from you and can be " + oneDecimal(AutoPlanning.Run.ARRIVE_POS_TOL_IN)
+                    + " in or more off: <b>contact is possible</b>.");
+            must.add("Only if both teams agree to that gap: be <b>parked by " + sec(f.partnerParkedBySec) + " s</b>: HIVE end of the zone, on our alliance wall, at most <b>"
                     + oneDecimal(f.partnerZoneDepthIn) + " in</b> along the wall from the zone's HIVE end.");
             // after an early tip our robot only holds until the parked-by time, so it may drive through from then
             mustNot.add("Still be crossing at " + sec(f.partnerParkedBySec) + " s: our robot may drive through from then (on plan "
