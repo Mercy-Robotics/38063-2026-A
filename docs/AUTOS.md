@@ -87,8 +87,9 @@ Parked before us works only like this (an 18 in robot against our alliance wall,
 | 2 (10 on the practice field) | RIGHT | corner end | at most 5.5 in |
 | 3 | LEFT (press X) | HIVE end | at most 10 in |
 | 6 | RIGHT | corner end | at most 13 in |
+| 7, only with COASTSIDE CIRCUITS, only if they agreed and only after box [D27](ROBOT-DAY.md) passed | corner end (fixed) | HIVE end, by 11 s | at most 14.3 in |
 
-COASTSIDE CIRCUITS' planned park reaches 16.4 in, so it fits none of these. The TEAM ROUTES have their own plan.
+COASTSIDE CIRCUITS' park reaches up to 14.3 in, so it fits only route 7. The other TEAM ROUTES have their own plan.
 
 ## The 12 routes
 
@@ -102,7 +103,7 @@ Start tiles are RED / BLUE. Times are for the planned park side. **Tip by** = th
 | 4 `partner_b6_red_flower_tip_park` | PARTNER TIP | Wait, shoot 4, side-wall FLOWER, shoot its 4 (our tip), park. | B6 / E1 | The partner takes the rear FLOWER and tips very early. | 8.2 s (8.5) | 27 s, 28 |
 | 5 `partner_b6_garden_tip_park` | PARTNER TIP | Wait, shoot 4, GARDEN, shoot them (our tip), park. | B6 / E1 | The partner takes both FLOWERs and tips very early. | 7.1 s (7.4) | 27 s, 28 |
 | 6 `red_leave_park` | NO TIP | Drive into the LOADING ZONE. Never shoots. | A4 / F3 | The shooter is broken. | none | 1 s, 8 |
-| 7 `team_water_bears` | TEAM ROUTES | [WATER BEARS](#route-7-water-bears-with-coastside-circuits) | A3 / F4 | With COASTSIDE CIRCUITS, for now only if they do not park in our LOADING ZONE. | 11.3 s | 26 s, 28 |
+| 7 `team_water_bears` | TEAM ROUTES | [WATER BEARS](#route-7-water-bears-with-coastside-circuits) | A3 / F4 | With COASTSIDE CIRCUITS. They park only after box D27 passed and they agreed. | 11.3 s | 26 s, 28 |
 | 8 `team_m_and_ms` | TEAM ROUTES | [M&Ms](#route-8-mms-with-mercy-mechs): they tip first. | B6 / E1 | With MERCY MECHS. | 9.8 s | 27 s, 28 |
 | 9 `team_m2` | TEAM ROUTES | [M^2](#route-9-m2-with-team-m): wait, shoot 2, park. | C6 / D1 | With TEAM M. | 8.8 s | 17 s, 8 |
 | 10 `self_garden_side_bank_park` | SELF TIP | Route 2, sweeping the GARDEN row from the side. **Unproven.** | C1 / D6 | Practice field only, to compare with route 2. | none | 22 s, 28 |
@@ -131,13 +132,13 @@ Place (RED): front on the red wall, right edge on the A4/A3 seam. BLUE: front on
 | 19.8 to 24.7 | parked | drives back and shoots 4 (our tip) |
 | 24.7 to 26.4 | parked | parks at the corner end |
 
-**Open question: for now, use this route only if Coastside stays out of our LOADING ZONE.** If they park there, our robot passes them only **0.96 in** away by plan. A move may end 1.5 in off and still count as arrived, and the real path error is not measured yet: **contact is possible**. No other route of ours keeps clear of a robot parked there. Without their park the alliance has 5 points less.
+**Coastside may park there only after box D27 in [`ROBOT-DAY.md`](ROBOT-DAY.md) passed and Coastside agreed.** Until then use route 7 only if they stay out of our LOADING ZONE.
 
 Coastside must:
 
 * Tip, COMPLETE by 8.0 s (11.3 s at the latest).
-* Only if both teams agree to that gap: be **parked by 11.0 s** at the HIVE end, against our alliance wall. Our robot drives past after that.
-* Reach no more than **16.4 in** into the zone.
+* Be **parked by 11.0 s** at the HIVE end, against our alliance wall. Our robot drives past after that.
+* Reach no more than **14.3 in** into the zone.
 
 ### Route 8 M&Ms with MERCY MECHS
 
@@ -258,8 +259,8 @@ Press **X** in the picker. Watch: ends at the corner end of the zone, off the wa
 
 ### TEAM ROUTES
 
-- [ ] **A12** Route **7**. Front on the red wall, right edge on the A4/A3 seam. Tip COMPLETE at **8.0 s**. In place of the parked Coastside put a **cardboard box**, not a robot (our robot can touch it): against the red wall, 18 in out from it, from the zone's HIVE end 16.4 in into the zone.
-  Watch: never under the HIVE; turns onto the rear cell, then shoots 4; rear FLOWER; shoots 4 (it tips); parks at the corner end above Coastside. Front gap to the rear wall ____ in, smallest gap to the box ____ in (plan 0.96), POLLEN in ____ . Time: ____ s (plan 26).
+- [ ] **A12** Route **7**. Front on the red wall, right edge on the A4/A3 seam. Tip COMPLETE at **8.0 s**. A cardboard box stands in for the parked Coastside robot: against the red wall at the HIVE end, reaching **18 in** out from the wall and **14.3 in** into the zone. Planned gap **3 in**. A real robot there only after box **D27** in [`ROBOT-DAY.md`](ROBOT-DAY.md) passed.
+  Watch: never under the HIVE; turns onto the rear cell, then shoots 4; rear FLOWER; shoots 4 (it tips); parks at the corner end above the box. Front gap to the rear wall ____ in, gap to the box ____ in, POLLEN in ____ . Time: ____ s (plan 26).
   Once with no tip: gives up at 12.1 s, no volley, straight to the zone, parks (about 15 s).
 - [ ] **A13** Route **8**, placed as A4. Tip at about **6 s** (at the latest 9.8 s). MERCY MECHS player parked at the corner end by 20.0 s.
   Watch: waits until the tip is seen; 4, rear FLOWER, 4 (it tips), down the side corridor, parks at the HIVE end. Gap to the parked partner ____ in (plan 3.5 or more). Time: ____ s (plan 27).

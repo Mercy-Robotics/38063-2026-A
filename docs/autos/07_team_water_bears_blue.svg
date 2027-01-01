@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -42 1320 893" width="1320" height="893" role="img" aria-labelledby="svg-title svg-desc" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="print">
 <title id="svg-title">Route 7: WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK | WATER BEARS: up the side outside the HIVE early, Coastside tip planned at 8.0 s, shoot 4, collect the end-wall FLOWER, shoot its 4 (our tip), park at the corner end - BLUE alliance</title>
-<desc id="svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile F4  |  Ends: PARK  |  about 26 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start F4, front on wall (at 0 s); 2 Drive up our side of HIVE (0-2 s); 3 Drive past FLOWER (HIVE side) (2-3.2 s); 4 Drive to shot spot (3.2-4 s); 5 Wait for tip (until 12.1 s) (planned 4-8.5 s); 6 Shoot 4 into new UP cell (8.5-12.3 s); 7 If early, hold until 11 s (only if early); 8 Drive to FLOWER (skip if no tip) (12.3-13.2 s); 9 Collect FLOWER (skip if no tip) (13.2-19.8 s); 10 Back to shot spot (skip if no tip) (19.8-21 s); 11 Shoot 4, tips the HIVE (+20 points) (21-24.7 s); 12 Drive into LOADING ZONE (24.7-26.4 s); 13 Park (at 26.4 s). Partner&apos;s tip must be COMPLETE by 11.3 s (usually at 8.0 s). Our robot waits until 12.1 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: COASTSIDE CIRCUITS parked. We would pass it less than 1 in away: use this route only if they do not park there.</desc>
+<desc id="svg-desc">Top view of the BIOBUZZ field, audience at the bottom, red alliance on the left. Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK for the BLUE alliance: Start tile F4  |  Ends: PARK  |  about 26 s of 30 s  |  28 AUTO points for tip, LEAVE and PARK + scored POLLEN. Steps: 1 Start F4, front on wall (at 0 s); 2 Drive up our side of HIVE (0-2 s); 3 Drive past FLOWER (HIVE side) (2-3.2 s); 4 Drive to shot spot (3.2-4 s); 5 Wait for tip (until 12.1 s) (planned 4-8.5 s); 6 Shoot 4 into new UP cell (8.5-12.3 s); 7 If early, hold until 11 s (only if early); 8 Drive to FLOWER (skip if no tip) (12.3-13.2 s); 9 Collect FLOWER (skip if no tip) (13.2-19.8 s); 10 Back to shot spot (skip if no tip) (19.8-21 s); 11 Shoot 4, tips the HIVE (+20 points) (21-24.7 s); 12 Drive into LOADING ZONE (24.7-26.4 s); 13 Park (at 26.4 s). Partner&apos;s tip must be COMPLETE by 11.3 s (usually at 8.0 s). Our robot waits until 12.1 s (its camera needs a moment to be sure of the tip); with no tip seen, it skips its shot and still parks. Gray dotted box: COASTSIDE CIRCUITS parked.</desc>
 <rect id="background" x="0" y="-42" width="1320" height="893" fill="#ffffff"/>
 <text class="title" id="title" x="24" y="-12" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="25" font-weight="bold" fill="#15181D">Route 7 &#183; WATER BEARS: WAIT, SHOOT 4, FLOWER, SHOOT 4, PARK</text>
 <text id="info" class="info" x="24" y="14" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#000000"><tspan font-weight="bold" fill="#1565c0">BLUE alliance</tspan>   |   Start tile F4   |   Ends: PARK   |   about 26 s of 30 s   |   28 AUTO points for tip, LEAVE and PARK + scored POLLEN</text>
@@ -134,7 +134,7 @@
 <rect x="122.9" y="62" width="654.2" height="654.2"/>
 </clipPath>
 <g id="route" data-ink="#1565c0" data-alliance="BLUE" data-route="team_water_bears" clip-path="url(#field-clip)">
-<rect class="partner-spot" x="692.3" y="501" width="82.8" height="73.6" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
+<rect class="partner-spot" x="692.3" y="491.34" width="82.8" height="73.6" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
 <g class="drive-leg" data-step="2" data-mode="LINEAR">
 <title>step 2: Drive up our side of HIVE (0-2 s)</title>
 <path class="leg" d="M 735.36 347.72 L 646.3 524" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -433,7 +433,7 @@
 <g>
 <rect x="746.24" y="310.94" width="106.47" height="208.75" fill="#1565c0" fill-opacity="0.08" stroke="#1565c0" stroke-width="1.5" rx="2"/>
 </g>
-<rect x="687.11" y="314.77" width="165.6" height="147.2" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
+<rect x="687.11" y="295.45" width="165.6" height="147.2" fill="#6b7280" fill-opacity="0.08" stroke="#6b7280" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round" rx="2"/>
 <g>
 <path d="M 773.23 8.21 L 595.11 360.77" fill="none" stroke="#ffffff" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M 773.23 8.21 L 769.09 16.41" fill="none" stroke="#ae624d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -829,8 +829,7 @@
 <text class="partner-text" x="872" y="498" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#7a3b3b">s). Our robot waits until 12.1 s (its camera needs a</text>
 <text class="partner-text" x="872" y="518" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#7a3b3b">moment to be sure of the tip); with no tip seen, it skips its</text>
 <text class="partner-text" x="872" y="538" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#7a3b3b">shot and still parks. Gray dotted box: COASTSIDE</text>
-<text class="partner-text" x="872" y="558" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#7a3b3b">CIRCUITS parked. We would pass it less than 1 in away:</text>
-<text class="partner-text" x="872" y="578" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#7a3b3b">use this route only if they do not park there.</text>
+<text class="partner-text" x="872" y="558" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="bold" fill="#7a3b3b">CIRCUITS parked.</text>
 </g>
 </g>
 </svg>

@@ -74,7 +74,7 @@ final class PartnerNotes {
         if (route.id().equals(PartnerTeamRoutes.M2)) {
             sb.append(" Gray dotted box: TEAM M's spot.");
         } else if (route.id().equals(PartnerTeamRoutes.WATER_BEARS)) {
-            sb.append(" Gray dotted box: COASTSIDE CIRCUITS parked. We would pass it less than 1 in away: use this route only if they do not park there.");
+            sb.append(" Gray dotted box: COASTSIDE CIRCUITS parked.");
         } else if (route.id().equals(PartnerTeamRoutes.M_AND_MS)) {
             sb.append(" Gray dotted box: MERCY MECHS parked.");
         }

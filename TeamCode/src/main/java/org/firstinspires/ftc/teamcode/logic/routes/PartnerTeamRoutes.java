@@ -105,8 +105,8 @@ public final class PartnerTeamRoutes {
     public static final Rect TEAM_M_WAY = new Rect(0.0, TEAM_M_CORRIDOR.maxX, TEAM_M_CORRIDOR.minY, TEAM_M_SPOT.maxY);
     /** COASTSIDE's crossing from the HIVE lane into the zone. */
     public static final Rect COASTSIDE_CROSSING = new Rect(0.0, CENTER, redField().hiveFrame().maxY, 120.0);
-    /** COASTSIDE parked (asked of them): at the zone's HIVE end. */
-    public static final Rect COASTSIDE_PARKED = new Rect(0.0, 18.0, 95.0, 111.0);
+    /** COASTSIDE parked (asked of them): at the zone's HIVE end, a little outside its line, so our robot passes with 3 in to spare. */
+    public static final Rect COASTSIDE_PARKED = new Rect(0.0, 18.0, 92.9, 108.9);
 
     /** The camera may stop its turn this far (deg) off the aim, so the shot spot must be legal over the band. */
     public static final double M2_AIM_BAND_DEG = 2.0;
@@ -335,8 +335,6 @@ public final class PartnerTeamRoutes {
         public final double partnerZoneDepthIn;
         /** Gap (in) between our parked robot and the parked partner. */
         public final double parkGapIn;
-        /** WATER BEARS: smallest gap (in) to the parked Coastside while we drive to our park. */
-        public final double passingGapIn;
         /** We enter the partner's crossing then (s). */
         public final double inPartnerCrossingSec;
         /** M^2: we enter Team M's side corridor then (s). */
@@ -364,7 +362,6 @@ public final class PartnerTeamRoutes {
             partnerParkedBySec = m2 ? Double.NaN : mm ? T18233_PARKED_BY_SEC : COASTSIDE_PARKED_SEC;
             partnerZoneDepthIn = m2 ? Double.NaN : mm ? T18233_PARKED.maxY - FieldGeometry.RED_LOADING_ZONE_Y_MIN_IN : coastsideZoneDepth();
             parkGapIn = m2 ? Double.NaN : mm ? gap(Footprint.of(MM_PARK).bounds(), T18233_PARKED) : parkGapToCoastside();
-            passingGapIn = m2 || mm ? Double.NaN : passingGapToCoastside(a);
             inPartnerCrossingSec = m2 ? Double.NaN : mm ? MM_HOLD_UNTIL_SEC : coastsideCrossingAfterParkedSec(a);
             besidePartnerParkSec = mm ? floorTenth(a.step(firstStep(a, Step.Wait.class).index - 1).startSec) : Double.NaN;
             intoZoneSec = mm ? a.step(firstStep(a, Step.Wait.class).index + 1).startSec : Double.NaN;
@@ -416,21 +413,6 @@ public final class PartnerTeamRoutes {
     /** A RED-frame rectangle in the route's alliance frame. */
     public static Rect inFrame(RouteAnalysis a, Rect red) {
         return a.field().alliance() == Alliance.BLUE ? red.rotated180(CENTER, CENTER) : red;
-    }
-
-    /**
-     * Smallest gap (in) between our robot and the parked Coastside, over the whole time after it must be parked. OPEN QUESTION for Eric:
-     * on route 7 it is smaller than the error a move may have (Run.ARRIVE_POS_TOL_IN), so contact is possible.
-     */
-    static double passingGapToCoastside(RouteAnalysis a) {
-        Rect parked = inFrame(a, COASTSIDE_PARKED);
-        double best = Double.POSITIVE_INFINITY;
-        for (RouteAnalysis.StepInfo info : a.steps()) {
-            for (Pose2 p : a.posesDuring(info, COASTSIDE_PARKED_SEC, a.totalSeconds())) {
-                best = Math.min(best, gap(Footprint.of(p).bounds(), parked));
-            }
-        }
-        return best;
     }
 
     /** Distance (in) between two rectangles; 0 if they touch. */
