@@ -350,7 +350,10 @@ public final class RoutePicker {
 
     /** Goes {@code step} routes on (-1 = back) inside the set shown, wrapping inside it. */
     private void stepInSet(int step) {
-        missingRoute = 0;
+        if (mustPickRoute()) {
+            missingRoute = 0;       // the first press takes the route on the screen
+            return;
+        }
         List<Integer> members = setRoutes.get(set);
         int at = Math.floorMod(members.indexOf(index) + step, members.size());
         index = members.get(at);
@@ -668,9 +671,12 @@ public final class RoutePicker {
         if (odometryFailure == null) {
             out.add(ready.canStart() ? ">>> READY: place robot, press PLAY" : ">>> REFUSED: " + ready.shortRefusal);
         }
-        if (mustPickRoute()) {       // no route and no start tile: nobody picked them
+        if (mustPickRoute()) {       // no start tile yet: nobody picked the route
             out.add(missingRouteLine());
             out.add(allianceLine());
+            out.add(setLine());
+            out.add("D-pad up/down takes this route:");
+            out.addAll(ScreenText.wrap("Route " + (index + 1) + "/" + routes.size() + ": " + c.menuName));
             out.add(buttonsLine());
             return out;
         }

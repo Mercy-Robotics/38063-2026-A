@@ -117,19 +117,26 @@ public final class RouteMenuSync {
             if (pickedOnLaptop(dashAlliance, lastAlliance) && !dashAlliance.isEmpty()) {
                 picker.setAlliance(Alliance.valueOf(dashAlliance));
             }
-            lastRoute = ids[picker.routeIndex()];
-            Kinetic.put(ROUTE, lastRoute);
-            if (DashboardHooks.linkOn()) {   // in competition mode put() writes nothing
-                sentRoute = lastRoute;
+            if (picker.mustPickRoute()) {        // the dropdown keeps the old route, so every pick is a change, also route 1
+                lastRoute = dashRoute;
+            } else {
+                lastRoute = ids[picker.routeIndex()];
+                Kinetic.put(ROUTE, lastRoute);
+                if (DashboardHooks.linkOn()) {   // in competition mode put() writes nothing
+                    sentRoute = lastRoute;
+                }
             }
-            if (picker.mustPickAlliance()) { // no alliance and no start pose to show yet
+            if (picker.mustPickAlliance()) {
                 lastAlliance = dashAlliance;
-                return;
+            } else {
+                lastAlliance = picker.alliance().name();
+                // the chip follows the robot in competition mode too (nothing is sent then, but the chip keeps it)
+                Kinetic.setAlliance(lastAlliance);
+                sentAlliance = lastAlliance;
             }
-            lastAlliance = picker.alliance().name();
-            // the chip follows the robot in competition mode too (nothing is sent then, but the chip keeps it)
-            Kinetic.setAlliance(lastAlliance);
-            sentAlliance = lastAlliance;
+            if (picker.mustPickRoute() || picker.mustPickAlliance()) {
+                return;                          // no plan and no start pose to show yet
+            }
             RoutePicker.Choice c = picker.choice();
             Kinetic.put("Auto/Set", picker.routeSet().title);
             Kinetic.put("Auto/Title", c.route.title());

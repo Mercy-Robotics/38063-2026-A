@@ -11,6 +11,11 @@ android {
     packagingOptions {
         jniLibs.useLegacyPackaging true
     }
+
+    // Unit tests only: Android's own methods (the log) return 0 or null instead of throwing, so an OpMode can run in a test.
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
 }
 
 dependencies {

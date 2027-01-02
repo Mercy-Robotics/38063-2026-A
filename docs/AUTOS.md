@@ -58,7 +58,7 @@ It opens on your last INIT's choice. After the robot app restarts (power off and
 * The route check found an ERROR: pick another route.
 * The route waits for a tip and the Limelight is not working (`camera down, route needs it`).
 * `choose your alliance`: nobody pressed RED or BLUE since the robot app started.
-* `>>> REFUSED: choose a route` and `Saved route 13 is not in this program.`: your last INIT was in another program that has one route more. The alliance stays. Pick a route with the D-pad.
+* `>>> REFUSED: choose a route` and `Saved route 13 is not in this program.`: your last INIT was in another program that has one route more. The alliance stays. The first press of D-pad up or down takes the route on the screen, the next one moves on.
 * `>>> REFUSED: NO ODOMETRY, every route`: check the `pinpoint` name and cables, restart the robot app, or use "Manual TeleOp".
 
 **During the run:**
