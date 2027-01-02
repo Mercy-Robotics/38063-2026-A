@@ -13,7 +13,12 @@ public final class IndicatorLight {
     private String meaning = "";
 
     public IndicatorLight(HardwareMap hardwareMap) {
-        servo = hardwareMap.tryGet(Servo.class, HardwareNames.LIGHT);
+        this(hardwareMap.tryGet(Servo.class, HardwareNames.LIGHT));
+    }
+
+    /** Public for tests. */
+    public IndicatorLight(Servo servo) {
+        this.servo = servo;
     }
 
     public boolean present() {

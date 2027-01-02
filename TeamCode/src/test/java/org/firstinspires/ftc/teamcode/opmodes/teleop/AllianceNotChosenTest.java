@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.config.ConstantsCheck;
@@ -47,7 +47,7 @@ public class AllianceNotChosenTest {
             }
             return method.getReturnType() == boolean.class ? (Object) false : method.getReturnType() == int.class ? (Object) 0 : null;
         });
-        set("light", new IndicatorLight(new HardwareMap(null, null)));
+        set("light", new IndicatorLight((Servo) null));
         set("launcher", new Launcher());
         set("shovel", new Shovel());
         set("autoShovel", new AutoShovelHold());

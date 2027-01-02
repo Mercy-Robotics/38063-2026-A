@@ -13,8 +13,8 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.I2cDeviceSynchSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.hardware.IndicatorLight;
@@ -104,7 +104,7 @@ public class PlayWithoutAChoiceTest {
         set(op, "drive", drive);
         set(op, "pinpoint", pinpoint);
         set(op, "shovel", shovel);
-        set(op, "light", new IndicatorLight(new HardwareMap(null, null)));
+        set(op, "light", new IndicatorLight((Servo) null));
         set(op, "hardware", new RouteRunnerHardware(drive, launcher, intake, shovel, null, pinpoint, null, null));
         set(op, "initNanos", System.nanoTime());
         moved.clear();
