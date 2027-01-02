@@ -138,6 +138,16 @@ public class BioBuzzRobot extends OpMode {
     private static final double ALLIANCE_HOLD_SEC = 0.5;
     private final Debounce redHold = new Debounce(ALLIANCE_HOLD_SEC, 0.0);
     private final Debounce blueHold = new Debounce(ALLIANCE_HOLD_SEC, 0.0);
+    /** True from the press of the hold button until all buttons of the choice are let go; park stays off a little longer (s since PLAY). */
+    private boolean choosingAlliance;
+    private double parkOffUntilSec = Double.NEGATIVE_INFINITY;
+    private static final double PARK_OFF_AFTER_CHOICE_SEC = 0.5;
+    /** The choice waits until the robot stands still. */
+    private boolean stopToChoose;
+    /** How long the change took, for the robot day list (shown this long). */
+    private String allianceTimeLine = "";
+    private double allianceTimeUntilSec;
+    private static final double ALLIANCE_TIME_SHOWN_SEC = 10.0;
     /** Field-centric "up" stays where it was for the driver when the alliance changes after PLAY (rad); 0 after a heading reset. */
     private double driverUpShiftRad;
     private final StartChoice startChoice = new StartChoice();
@@ -395,21 +405,33 @@ public class BioBuzzRobot extends OpMode {
 
     /**
      * After PLAY, only while nobody chose: hold {@link Controls#ALLIANCE_HOLD_BUTTON} and an alliance button. Not while an assist works or
-     * the shovel is out (it may be in a FLOWER, and the new assist would not know).
+     * the shovel is out (it may be in a FLOWER, and the new assist would not know). Only while the robot stands still: nobody knows how
+     * long the change takes on the robot, and the motors keep their last power meanwhile.
      */
     private void chooseAllianceAfterPlay() {
+        boolean hold = GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_HOLD_BUTTON);
+        boolean redButton = GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_RED_BUTTON);
+        boolean blueButton = GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_BLUE_BUTTON);
+        choosingAlliance = hold && !allianceChosen || choosingAlliance && (hold || redButton || blueButton);
+        if (choosingAlliance) {
+            parkOffUntilSec = now + PARK_OFF_AFTER_CHOICE_SEC;
+        }
+        stopToChoose = false;
         if (allianceChosen) {
             return;
         }
-        boolean free = !assistActive() && !autoShovel.active() && !shovel.extended() && !odometryStop.shovelStuck()
+        boolean still = TeleOpRules.standsStill(stickSize(), motionKnown, motionKnown ? drive.speedInPerSec() : 0.0,
+                motionKnown ? drive.omegaRadPerSec() : 0.0);
+        stopToChoose = hold && (redButton || blueButton) && !still;
+        boolean free = still && !assistActive() && !autoShovel.active() && !shovel.extended() && !odometryStop.shovelStuck()
                 && !GamepadButtons.pressed(gamepad1, Controls.SHOOT_BUTTON) && !GamepadButtons.pressed(gamepad1, Controls.FLOWER_BUTTON)
                 && !GamepadButtons.pressed(gamepad1, Controls.PARK_BUTTON);
-        boolean held = free && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_HOLD_BUTTON);
-        boolean red = redHold.update(held && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_RED_BUTTON), now);
-        boolean blue = blueHold.update(held && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_BLUE_BUTTON), now);
+        boolean red = redHold.update(free && hold && redButton, now);
+        boolean blue = blueHold.update(free && hold && blueButton, now);
         if (!red && !blue) {
             return;
         }
+        long startedNanos = System.nanoTime();
         Alliance before = alliance;
         double fromUp = headingFromUpRad(TeleOpRules.driveHeadingRad(odom, estimator));
         chooseAlliance(red ? Alliance.RED : Alliance.BLUE);
@@ -421,9 +443,17 @@ public class BioBuzzRobot extends OpMode {
                 driverUpShiftRad += headingFromUpRad(odom.heading) - fromUp;     // the sticks keep their directions
             }
             buildForAlliance(null);
+            allianceTimeLine = String.format(Locale.ROOT, "Alliance changed in %.0f ms", (System.nanoTime() - startedNanos) / 1.0e6);
+            allianceTimeUntilSec = now + ALLIANCE_TIME_SHOWN_SEC;
+            ActionLog.log(allianceTimeLine);
         }
         gamepad1.rumble(Controls.RUMBLE_STARTED_MS);
         ActionLog.log("alliance chosen after PLAY: " + alliance);
+    }
+
+    /** The largest push of the two sticks (0 to 1). */
+    private double stickSize() {
+        return Math.max(Math.hypot(gamepad1.left_stick_x, gamepad1.left_stick_y), Math.hypot(gamepad1.right_stick_x, gamepad1.right_stick_y));
     }
 
     /** Seconds since PLAY. */
@@ -487,6 +517,9 @@ public class BioBuzzRobot extends OpMode {
         sense();
 
         sticks = readSticks();
+        if (choosingAlliance && stickSize() <= TeleOpRules.STICK_AT_REST) {
+            sticks = new double[4];           // pressing the right stick in tilts it a little: no turn from that
+        }
         double driveHeading = TeleOpRules.driveHeadingRad(odom, estimator);   // a reset counts from the next loop
         updateDriveMode();
         updateHeadingReset();
@@ -793,7 +826,7 @@ public class BioBuzzRobot extends OpMode {
     private boolean parkButtonCounts() {
         boolean parkButton = GamepadButtons.pressed(gamepad1, Controls.PARK_BUTTON);
         // A thumb that slips from D-pad right to down while choosing the alliance must not park.
-        boolean choosing = !allianceChosen && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_HOLD_BUTTON);
+        boolean choosing = now < parkOffUntilSec;
         parkBlocked = TeleOpRules.blockedUntilRelease(parkButton, parkBlocked, TeleOpRules.flowerBusy(flowerAssist) || choosing);
         return parkButton && !parkBlocked;
     }
@@ -982,6 +1015,11 @@ public class BioBuzzRobot extends OpMode {
             for (String line : TeleOpRules.allianceNotChosen(alliance, true)) {
                 telemetry.addLine(line);
             }
+            if (stopToChoose) {
+                telemetry.addLine(TeleOpRules.STOP_TO_CHOOSE_LINE);
+            }
+        } else if (now < allianceTimeUntilSec) {
+            telemetry.addLine(allianceTimeLine);
         }
         if (odometryStop.tripped()) {
             telemetry.addLine(ODOMETRY_LOST_LINE);

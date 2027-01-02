@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import java.util.function.BooleanSupplier;
 
+import org.firstinspires.ftc.teamcode.config.BioBuzzConstants;
 import org.firstinspires.ftc.teamcode.config.Button;
 import org.firstinspires.ftc.teamcode.config.Controls;
 import org.firstinspires.ftc.teamcode.logic.driving.FieldCentric;
@@ -17,6 +18,16 @@ final class TeleOpRules {
     }
 
     // ---- alliance
+
+    /** A stick pushed less than this is at rest for the alliance choice: pressing a stick in tilts it a little. */
+    static final double STICK_AT_REST = 0.2;
+    static final String STOP_TO_CHOOSE_LINE = "Stop to change the alliance";
+
+    /** Both sticks at rest and, if the odometry can tell, no motion (in/s, rad/s). */
+    static boolean standsStill(double stickSize, boolean motionKnown, double speedInS, double omegaRadS) {
+        return stickSize <= STICK_AT_REST && (!motionKnown || Math.abs(speedInS) <= BioBuzzConstants.Auto.ODOMETRY_FIX_STILL_IN_S
+                && Math.abs(omegaRadS) <= Math.toRadians(BioBuzzConstants.Auto.ODOMETRY_FIX_STILL_DEG_S));
+    }
 
     /** Top of the screen while nobody chose the alliance. PLAY still works: a team must be able to drive. */
     static String[] allianceNotChosen(Alliance used, boolean afterPlay) {

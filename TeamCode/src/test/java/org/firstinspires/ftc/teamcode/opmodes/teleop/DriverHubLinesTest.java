@@ -54,6 +54,7 @@ public class DriverHubLinesTest {
         fits(BioBuzzRobot.SHOVEL_STUCK_LINE);
         fits(BioBuzzRobot.STICKS_LOST_LINE);
         fits(ManualTeleOp.shovelFromAutoLine());
+        fits(TeleOpRules.STOP_TO_CHOOSE_LINE);
         for (Alliance a : Alliance.values()) {
             for (boolean afterPlay : new boolean[]{false, true}) {
                 for (String line : TeleOpRules.allianceNotChosen(a, afterPlay)) {

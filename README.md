@@ -91,7 +91,7 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
 6. Connect gamepad 1: press **Menu and A** together.
    A second person's gamepad 2 (optional): press **Menu and B** together. Never press Menu and A on the second pad: it takes over driving.
    Logitech gamepad: the light next to **MODE** must be off.
-7. "BioBuzzRobot": press **D-pad left** (RED) or **D-pad right** (BLUE) during INIT. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<` stays on the screen until an auto saved one or you press. PLAY still works then, but as RED: aiming, FLOWER collect and park use RED's side. To choose after PLAY: let go of RT, LT and D-pad down, then hold the **right stick button (RS)** and D-pad left or right together for 0.5 s (one buzz). Works once, and only while the line shows; if it was BLUE, the position is unknown until the camera sees HIVE tags.
+7. "BioBuzzRobot": press **D-pad left** (RED) or **D-pad right** (BLUE) during INIT. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<` stays on the screen until an auto saved one or you press. PLAY still works then, but as RED: aiming, FLOWER collect and park use RED's side. To choose after PLAY: stop the robot and let go of RT, LT and D-pad down, then hold the **right stick button (RS)** and D-pad left or right together for 0.5 s (one buzz). Works once, and only while the line shows; if it was BLUE, the position is unknown until the camera sees HIVE tags.
 8. Press STOP before you choose the auto.
 
 ### Choosing the auto

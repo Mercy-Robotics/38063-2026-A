@@ -135,21 +135,66 @@ public class AllianceNotChosenTest {
         assertEquals(Alliance.BLUE, field("alliance").get(op));
     }
 
-    /** The thumb slips from D-pad right to down: no park, also not when RS is let go first. */
+    /** A pushed stick: the choice waits, and the screen says why. */
+    @Test
+    public void notWhileAStickIsPushed() throws Exception {
+        play();
+        op.gamepad1.right_stick_button = true;
+        op.gamepad1.dpad_right = true;
+        op.gamepad1.left_stick_y = -0.5f;
+        hold(1.0, 3.0);
+        assertEquals(false, field("allianceChosen").get(op));
+        assertEquals(true, field("stopToChoose").get(op));
+        op.gamepad1.left_stick_y = 0.0f;
+        op.gamepad1.right_stick_x = 0.15f;       // the thumb tilts it while pressing it in
+        hold(3.0, 4.0);
+        assertEquals(Alliance.BLUE, field("alliance").get(op));
+        assertEquals(false, field("stopToChoose").get(op));
+    }
+
+    /** The thumb slips to D-pad down during the choice, right after it, or while RS is let go: no park until a new, later press. */
     @Test
     public void aSlipToDpadDownDoesNotPark() throws Exception {
         play();
-        Method counts = BioBuzzRobot.class.getDeclaredMethod("parkButtonCounts");
-        counts.setAccessible(true);
         op.gamepad1.right_stick_button = true;
+        op.gamepad1.dpad_right = true;
+        hold(1.0, 2.0);
+        assertEquals(true, field("allianceChosen").get(op));
+        op.gamepad1.dpad_right = false;
         op.gamepad1.dpad_down = true;
-        assertEquals(false, counts.invoke(op));
+        hold(2.0, 3.0);
+        assertFalse("RS still held", parkCounts());
         op.gamepad1.right_stick_button = false;
-        assertEquals("still the same press", false, counts.invoke(op));
+        hold(3.05, 5.0);
+        assertFalse("still the same press", parkCounts());
         op.gamepad1.dpad_down = false;
-        assertEquals(false, counts.invoke(op));
+        assertFalse(parkCounts());
         op.gamepad1.dpad_down = true;
-        assertEquals("a new press parks", true, counts.invoke(op));
+        assertTrue("a new press parks", parkCounts());
+    }
+
+    @Test
+    public void parkStaysOffForAMomentAfterTheChoice() throws Exception {
+        play();
+        op.gamepad1.right_stick_button = true;
+        op.gamepad1.dpad_right = true;
+        hold(1.0, 2.0);
+        op.gamepad1.right_stick_button = false;
+        op.gamepad1.dpad_right = false;
+        hold(2.05, 2.2);
+        op.gamepad1.dpad_down = true;
+        assertFalse(parkCounts());
+        op.gamepad1.dpad_down = false;
+        assertFalse(parkCounts());
+        hold(2.2, 3.0);
+        op.gamepad1.dpad_down = true;
+        assertTrue(parkCounts());
+    }
+
+    private boolean parkCounts() throws Exception {
+        Method m = BioBuzzRobot.class.getDeclaredMethod("parkButtonCounts");
+        m.setAccessible(true);
+        return (Boolean) m.invoke(op);
     }
 
     private static final Pose2 ODOM = new Pose2(-500, 0, 0.3);
