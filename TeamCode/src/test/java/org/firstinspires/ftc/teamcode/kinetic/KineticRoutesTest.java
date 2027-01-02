@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -29,6 +30,9 @@ import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.Step;
 import org.firstinspires.ftc.teamcode.logic.run.MenuMemory;
 import org.firstinspires.ftc.teamcode.logic.run.RoutePicker;
+import org.firstinspires.ftc.teamcode.logic.text.ScreenText;
+import org.firstinspires.ftc.teamcode.logic.vision.VisionFrame;
+import org.junit.After;
 import org.junit.Test;
 
 /** The Java routes, written as Auto Builder files and read back, are the same routes. */
@@ -72,23 +76,27 @@ public class KineticRoutesTest {
     /** The files in the app, as drawn (and edited) in Kinetic. */
     static synchronized KineticRoutes shipped() {
         if (shipped == null) {
-            Map<String, String> files = new TreeMap<String, String>();
-            File root = new File("src/main/assets/kinetic");
-            for (String dir : new String[] {".", "paths", "autos"}) {
-                File[] found = new File(root, dir).listFiles();
-                for (File f : found == null ? new File[0] : found) {
-                    if (f.isFile()) {
-                        try {
-                            files.put((dir.equals(".") ? "" : dir + "/") + f.getName(), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
-                        } catch (IOException e) {
-                            throw new IllegalStateException(e);
-                        }
-                    }
-                }
+            try {
+                shipped = new KineticRoutes(new AutoFiles(null, new Memory(shippedFiles())));
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
             }
-            shipped = new KineticRoutes(new AutoFiles(null, new Memory(files)));
         }
         return shipped;
+    }
+
+    private static Map<String, String> shippedFiles() throws IOException {
+        Map<String, String> files = new TreeMap<String, String>();
+        File root = new File("src/main/assets/kinetic");
+        for (String dir : new String[] {".", "paths", "autos"}) {
+            File[] found = new File(root, dir).listFiles();
+            for (File f : found == null ? new File[0] : found) {
+                if (f.isFile()) {
+                    files.put((dir.equals(".") ? "" : dir + "/") + f.getName(), new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
+                }
+            }
+        }
+        return files;
     }
 
     @Test
@@ -119,22 +127,83 @@ public class KineticRoutesTest {
         }
     }
 
-    /** Route 13 on BLUE in "Kinetic Auto Routes", then "Auto Route Picker", which has no route 13: still BLUE, from the same start tile. */
+    /** Route 13 in "Kinetic Auto Routes", then "Auto Route Picker", which has no route 13: the alliance stays, nothing runs until a route is picked. */
     @Test
-    public void theMenuStaysBlueAfterTheShortRoute1() {
-        try {
-            RoutePicker kinetic = new RoutePicker(shipped().all(), Alliance.RED);
-            kinetic.select(shipped().all().size() - 1);
-            kinetic.setAlliance(Alliance.BLUE);
-            assertEquals(KineticRoutes.SHORT_ROUTE_1, kinetic.choice().route.id());
-            MenuMemory.remember(kinetic);
-            RoutePicker java = new RoutePicker(RouteCatalog.all(), Alliance.RED);
-            assertFalse(MenuMemory.restoreInto(java));
-            assertEquals(Alliance.BLUE, java.alliance());
-            assertEquals(kinetic.choice().route.startTile(), java.choice().route.startTile());
-        } finally {
-            MenuMemory.clear();
+    public void aMenuWithoutRoute13KeepsTheAllianceAndAsksForARoute() {
+        for (Alliance a : Alliance.values()) {
+            rememberTheShortRoute1(a);
+            assertAsksForARoute(RouteCatalog.all(), a);
         }
+    }
+
+    /** The same if the file of route 13 is damaged, or gone, at the next INIT. */
+    @Test
+    public void aDamagedOrMissingFileKeepsTheAllianceAndAsksForARoute() throws IOException {
+        for (String text : new String[] {"{ damaged", null}) {
+            Map<String, String> files = shippedFiles();
+            for (String f : shippedFiles().keySet()) {
+                if (f.startsWith("autos/R01S ")) {
+                    files.remove(f);
+                    if (text != null) {
+                        files.put(f, text);
+                    }
+                }
+            }
+            KineticRoutes k = new KineticRoutes(new AutoFiles(null, new Memory(files)));
+            assertEquals(text, RouteCatalog.all().size(), k.all().size());
+            assertEquals(text == null, k.problems().isEmpty());
+            rememberTheShortRoute1(Alliance.BLUE);
+            assertAsksForARoute(k.all(), Alliance.BLUE);
+        }
+    }
+
+    @After
+    public void forgetTheMenu() {
+        MenuMemory.clear();
+    }
+
+    private static void rememberTheShortRoute1(Alliance a) {
+        RoutePicker p = new RoutePicker(shipped().all(), Alliance.RED);
+        p.select(shipped().all().size() - 1);
+        p.setAlliance(a);
+        assertEquals(KineticRoutes.SHORT_ROUTE_1, p.choice().route.id());
+        MenuMemory.remember(p);
+        RoutePicker again = new RoutePicker(shipped().all(), a.opposite());
+        assertTrue("the same program opens on it", MenuMemory.restoreInto(again));
+        assertEquals(KineticRoutes.SHORT_ROUTE_1, again.choice().route.id());
+        assertEquals(a, again.alliance());
+        assertTrue(again.readiness(VisionFrame.Status.OK).canStart());
+    }
+
+    private static void assertAsksForARoute(List<AutoRoute> routes, Alliance a) {
+        for (int init = 1; init <= 2; init++) {         // the second INIT asks again
+            RoutePicker p = new RoutePicker(routes, a.opposite());
+            assertFalse(MenuMemory.restoreInto(p));
+            assertEquals(a, p.alliance());
+            press(p, false, false);
+            MenuMemory.remember(p);
+            assertEquals("Saved route 13 is not in this program. Choose a route.", p.readiness(VisionFrame.Status.OK).refusal);
+            List<String> screen = p.screen(VisionFrame.Status.OK, null);
+            assertEquals(">>> REFUSED: choose a route", screen.get(0));
+            assertEquals("Saved route 13 is not in this program.", screen.get(1));
+            for (String line : screen) {
+                assertTrue(line, line.length() <= ScreenText.MAX && !line.startsWith("Start"));
+            }
+        }
+        RoutePicker p = new RoutePicker(routes, a.opposite());
+        MenuMemory.restoreInto(p);
+        press(p, false, true);                          // the alliance alone is not a route
+        assertFalse(p.readiness(VisionFrame.Status.OK).canStart());
+        press(p, true, false);
+        assertTrue(p.readiness(VisionFrame.Status.OK).canStart());
+        assertEquals(Alliance.BLUE, p.alliance());
+        MenuMemory.remember(p);
+        assertTrue("the picked route is kept", MenuMemory.restoreInto(new RoutePicker(routes, Alliance.RED)));
+    }
+
+    private static void press(RoutePicker p, boolean nextRoute, boolean blue) {
+        p.buttons(false, false, false, nextRoute, false, blue, false);
+        p.buttons(false, false, false, false, false, false, false);
     }
 
     @Test

@@ -55,7 +55,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Shovel;
 /**
  * The autonomous OpMode. In INIT, gamepad 1 picks the set, the route, the alliance and the park side (buttons: {@code Controls}); PLAY
  * runs it. REFUSED (the robot stays still): a route with a checker ERROR, a tip-waiting route without the Limelight, and every route
- * while the Pinpoint is not READY.
+ * while the Pinpoint is not READY or while the last INIT's route is not in this program and none was picked.
  */
 @Autonomous(name = "Auto Route Picker", group = "2 Autonomous", preselectTeleOp = "BioBuzzRobot")
 public class AutoRoutePicker extends OpMode {
@@ -190,7 +190,7 @@ public class AutoRoutePicker extends OpMode {
         picker.warmUpInBackground();          // the other park side takes 2.5 s: a STOP during it in init_loop restarted the app
         // Open on the last INIT's choice: a menu back on RED once ran RED on BLUE.
         String kept = MenuMemory.describe();
-        ActionLog.log(MenuMemory.restoreInto(picker) ? "menu restored from the last INIT: " + kept : "menu opens on route 1, " + picker.alliance() + " (last INIT: " + kept + ")");
+        ActionLog.log(MenuMemory.restoreInto(picker) ? "menu restored from the last INIT: " + kept : (picker.mustPickRoute() ? "menu waits for a route, " + picker.alliance() : "menu opens fresh") + " (kept: " + kept + ")");
         startCheck = new StartAllianceCheck(new TagPoseSolver(new FieldModel(), TagPoseSolver.Config.fromConstants()));
         menuSync = new RouteMenuSync(routes());
         String fromLaptop = menuSync.adoptLaptopPick(picker);

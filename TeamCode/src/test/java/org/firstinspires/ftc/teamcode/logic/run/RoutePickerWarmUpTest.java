@@ -142,7 +142,7 @@ public class RoutePickerWarmUpTest {
         assertTrue(MenuMemory.describe(), MenuMemory.describe().contains("BLUE") && MenuMemory.describe().contains("LEFT"));
     }
 
-    /** Nothing kept yet (the first INIT after an app start), or a kept route not in the list (only the alliance is kept). */
+    /** Nothing kept yet (the first INIT after an app start), or a kept route not in the list (the alliance is kept, a route must be picked). */
     @Test
     public void nothingKeptLeavesThePickerAsBuiltAndAnUnknownRouteKeepsTheAlliance() {
         RoutePicker p = new RoutePicker(RouteCatalog.all(), Alliance.RED);
@@ -150,9 +150,11 @@ public class RoutePickerWarmUpTest {
         assertFalse("nothing kept", MenuMemory.restoreInto(p));
         assertEquals("nothing", MenuMemory.describe());
         assertEquals(Alliance.RED, p.alliance());
-        assertFalse("not in the catalog", p.restore("NO_SUCH_ROUTE", Alliance.BLUE, ParkSide.LEFT));
+        assertTrue("nothing kept: as always", p.readiness(OK).canStart());
+        assertFalse("not in the catalog", p.restore("NO_SUCH_ROUTE", 99, Alliance.BLUE, ParkSide.LEFT));
         assertEquals(opened, p.routeIndex());
         assertEquals(Alliance.BLUE, p.alliance());
+        assertEquals("Saved route 99 is not in this program. Choose a route.", p.readiness(OK).refusal);
 
         List<AutoRoute> one = new ArrayList<AutoRoute>();
         one.add(RouteCatalog.byId(RouteCatalog.RED_LEAVE_PARK));
