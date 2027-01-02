@@ -194,7 +194,10 @@ public class KineticRoutesTest {
         MenuMemory.restoreInto(p);
         press(p, false, true);                          // the alliance alone is not a route
         assertFalse(p.readiness(VisionFrame.Status.OK).canStart());
+        int shown = p.routeIndex();
+        assertTrue(p.screen(VisionFrame.Status.OK, null).toString().contains("Route " + (shown + 1) + "/"));
         press(p, true, false);
+        assertEquals("the first press takes the route on the screen", shown, p.routeIndex());
         assertTrue(p.readiness(VisionFrame.Status.OK).canStart());
         assertEquals(Alliance.BLUE, p.alliance());
         MenuMemory.remember(p);

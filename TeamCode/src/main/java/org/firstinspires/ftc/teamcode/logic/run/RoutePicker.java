@@ -152,6 +152,8 @@ public final class RoutePicker {
     private String pendingSideRouteId;
     /** The menu number of the last INIT's route if this program does not have it (0 = none): nothing runs until a route is picked. */
     private int missingRoute;
+    /** True until someone presses RED or BLUE on the gamepad after an app restart: nothing runs, no alliance is guessed. */
+    private boolean mustPickAlliance;
     private static final long NANOS_PER_MS = 1_000_000L;
 
     /** @param routes the routes to choose from, authored for RED (as in {@code RouteCatalog.all()}); at least one */
@@ -234,9 +236,11 @@ public final class RoutePicker {
         }
         if (redPress.pressed(red)) {
             alliance = Alliance.RED;
+            mustPickAlliance = false;
         }
         if (bluePress.pressed(blue)) {
             alliance = Alliance.BLUE;
+            mustPickAlliance = false;
         }
         if (parkSidePress.pressed(parkSide) && !mustPickRoute()) {
             ParkSide now = parkSide();
@@ -346,7 +350,10 @@ public final class RoutePicker {
 
     /** Goes {@code step} routes on (-1 = back) inside the set shown, wrapping inside it. */
     private void stepInSet(int step) {
-        missingRoute = 0;
+        if (mustPickRoute()) {
+            missingRoute = 0;       // the first press takes the route on the screen
+            return;
+        }
         List<Integer> members = setRoutes.get(set);
         int at = Math.floorMod(members.indexOf(index) + step, members.size());
         index = members.get(at);
@@ -365,6 +372,19 @@ public final class RoutePicker {
             }
             lastInSet[set] = index;
         }
+    }
+
+    /** No alliance was chosen since the app started: refuses every route until the gamepad's RED or BLUE button. */
+    void askForAlliance() {
+        mustPickAlliance = true;
+    }
+
+    /**
+     * True until RED or BLUE was pressed on the gamepad. A laptop value does not count: Kinetic apps before 1.9.29 fill in the last
+     * alliance by themselves.
+     */
+    public boolean mustPickAlliance() {
+        return mustPickAlliance;
     }
 
     public void setAlliance(Alliance alliance) {
@@ -566,6 +586,9 @@ public final class RoutePicker {
 
     /** Whether the robot may start with the chosen route when the Limelight reports {@code camera}. */
     public Readiness readiness(VisionFrame.Status camera) {
+        if (mustPickAlliance) {
+            return new Readiness("no alliance was chosen since the robot app started. " + allianceButtons(), "choose your alliance", new ArrayList<String>(), false);
+        }
         if (mustPickRoute()) {
             return new Readiness(missingRouteLine() + " Choose a route.", "choose a route", new ArrayList<String>(), false);
         }
@@ -635,12 +658,25 @@ public final class RoutePicker {
         if (odometryFailure != null) {
             out.add(">>> REFUSED: NO ODOMETRY, every route");
             out.add(odometryLine(odometryFailure));
-        } else {
+        }
+        if (mustPickAlliance) {      // no start tile: it depends on the alliance
+            out.add(">>> CHOOSE YOUR ALLIANCE");
+            out.add(allianceButtons());
+            out.add(setLine());
+            out.addAll(mustPickRoute() ? Collections.singletonList(missingRouteLine())
+                    : ScreenText.wrap("Route " + (index + 1) + "/" + routes.size() + ": " + c.menuName));
+            out.add(buttonsLine());
+            return out;
+        }
+        if (odometryFailure == null) {
             out.add(ready.canStart() ? ">>> READY: place robot, press PLAY" : ">>> REFUSED: " + ready.shortRefusal);
         }
-        if (mustPickRoute()) {       // no route and no start tile: nobody picked them
+        if (mustPickRoute()) {       // no start tile yet: nobody picked the route
             out.add(missingRouteLine());
             out.add(allianceLine());
+            out.add(setLine());
+            out.add("D-pad up/down takes this route:");
+            out.addAll(ScreenText.wrap("Route " + (index + 1) + "/" + routes.size() + ": " + c.menuName));
             out.add(buttonsLine());
             return out;
         }
@@ -663,6 +699,11 @@ public final class RoutePicker {
         }
         out.add(buttonsLine());
         return out;
+    }
+
+    /** "D-pad left: RED, D-pad right: BLUE". */
+    private static String allianceButtons() {
+        return Controls.ALLIANCE_RED_BUTTON.label() + ": RED, " + Controls.ALLIANCE_BLUE_BUTTON.label() + ": BLUE";
     }
 
     /** "RED alliance; D-pad right: BLUE". */

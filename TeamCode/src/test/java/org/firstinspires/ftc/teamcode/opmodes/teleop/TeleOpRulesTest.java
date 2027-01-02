@@ -25,6 +25,17 @@ public class TeleOpRulesTest {
     private static final AutoShootController.State ALIGN = AutoShootController.State.ALIGN;
     private static final AutoShootController.State FEED = AutoShootController.State.FEED;
 
+    /** The alliance changes after PLAY only while the robot stands still. */
+    @Test
+    public void standsStillNeedsRestingSticksAndNoMotion() {
+        assertTrue(TeleOpRules.standsStill(0.15, true, 0.5, 0.0));
+        assertFalse("a stick is pushed", TeleOpRules.standsStill(0.5, true, 0.0, 0.0));
+        assertFalse("it rolls", TeleOpRules.standsStill(0.0, true, -10.0, 0.0));
+        assertFalse("it turns", TeleOpRules.standsStill(0.0, true, 0.0, -1.0));
+        assertFalse("unreadable", TeleOpRules.standsStill(0.0, true, Double.NaN, 0.0));
+        assertTrue("no odometry: the sticks decide", TeleOpRules.standsStill(0.0, false, Double.NaN, Double.NaN));
+    }
+
     // ---- sticks
 
     /** A centered stick is 0 even with no dead zone, never 0/0 = NaN (NaN would reach the motors). */

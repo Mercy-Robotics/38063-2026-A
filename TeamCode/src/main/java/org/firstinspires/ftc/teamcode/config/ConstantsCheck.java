@@ -151,7 +151,7 @@ public final class ConstantsCheck {
         }
         // Buttons clash only if both are read at the same time: after PLAY, or at INIT (SHOOT also steps the start choice there).
         checkDifferent(r, Controls.SHOOT_BUTTON, Controls.FLOWER_BUTTON, Controls.HAND_SHOOT_BUTTON, Controls.DRIVE_MODE_BUTTON,
-                Controls.HEADING_RESET_BUTTON, Controls.INTAKE_BUTTON, Controls.SLOW_MODE_BUTTON);
+                Controls.HEADING_RESET_BUTTON, Controls.INTAKE_BUTTON, Controls.SLOW_MODE_BUTTON, Controls.ALLIANCE_HOLD_BUTTON);
         checkDifferent(r, Controls.SHOOT_BUTTON, Controls.ALLIANCE_RED_BUTTON, Controls.ALLIANCE_BLUE_BUTTON);
         checkParkButton(r, Controls.PARK_BUTTON);
         if (driving.contains(Controls.HIVE_FLIP_BUTTON) || Arrays.asList(Controls.UNJAM_INDEXER_BUTTON, Controls.UNJAM_SHOOTER_BUTTON,

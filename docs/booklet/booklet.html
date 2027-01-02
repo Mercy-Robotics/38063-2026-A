@@ -246,7 +246,7 @@ table.timeline .bcol { width: 19pt; }
 <div class="card"><h2>Auto</h2>
 <ul class="ticks">
 <li><span class="box"></span>INIT <b>&quot;Auto Route Picker&quot;</b> (30 s timer ON)</li>
-<li><span class="box"></span>Alliance: <b>D-pad left</b> RED, <b>D-pad right</b> BLUE (opens on the last one)</li>
+<li><span class="box"></span>Alliance: <b>D-pad left</b> RED, <b>D-pad right</b> BLUE. Check the color every time</li>
 <li><span class="box"></span>Pick the route</li>
 <li><span class="box"></span><span class="ds">Park</span> line: the agreed end (<b>X</b> = other end). Partner parks after us (TEAM ROUTES: as agreed)</li>
 <li><span class="box"></span>Place the robot as the <span class="ds">Start</span> line says, then <b>hands off</b></li>
@@ -256,7 +256,7 @@ table.timeline .bcol { width: 19pt; }
 <ul class="ticks">
 <li><span class="box"></span><span class="ds">PROBLEM</span> line? Photo the screen first (the hub log keeps it too)</li>
 <li><span class="box"></span>INIT <b>&quot;BioBuzzRobot&quot;</b> (already picked)</li>
-<li><span class="box"></span>Check the alliance light</li>
+<li><span class="box"></span>Alliance right? If not: <b>D-pad</b></li>
 <li><span class="box"></span><span class="ds">Start</span> line says AUTO (<b>RT</b> to change), then PLAY</li>
 </ul>
 </div>
@@ -285,8 +285,8 @@ table.timeline .bcol { width: 19pt; }
 <section class="page" id="controller-biobuzz-1" data-page="3" data-title="BioBuzzRobot: Gamepad 1 (Driver)">
 <header><span class="kicker">CONTROLLERS: COMPETITION TELEOP</span><h1>BioBuzzRobot: Gamepad 1 (Driver)</h1></header>
 <div class="content">
-<div class="controller"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 36 1200 516.63" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="controller" role="img">
-<rect x="0" y="36" width="1200" height="516.63" fill="#FFFFFF"/>
+<div class="controller"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 36 1200 541.13" font-family="Roboto, Helvetica, Arial, sans-serif" data-style="controller" role="img">
+<rect x="0" y="36" width="1200" height="541.13" fill="#FFFFFF"/>
 <g id="pad-biobuzz_robot-1-controller" transform="translate(600 205) scale(0.83) translate(-600 0)">
 <rect x="405" y="-88" width="100" height="48" rx="20" fill="#E8F0FD" stroke="#15181D" stroke-width="2.4"/>
 <text x="455" y="-57.5" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#15181D">LT</text>
@@ -388,9 +388,10 @@ table.timeline .bcol { width: 19pt; }
 <text x="882" y="463.93" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#15181D"><tspan>other cell is UP</tspan></text>
 </g>
 <g class="callout" data-group="right_stick">
-<rect x="862" y="489.63" width="326" height="55" rx="8" fill="#F4F5F7"/>
+<rect x="862" y="489.63" width="326" height="79.5" rx="8" fill="#F4F5F7"/>
 <text x="870" y="511.43" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#15181D"><tspan font-weight="bold" fill="#15181D">Right stick (move): </tspan><tspan>Turn (right =</tspan></text>
 <text x="882" y="530.93" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#15181D"><tspan>clockwise)</tspan></text>
+<text x="870" y="555.43" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#15181D"><tspan font-weight="bold" fill="#15181D">RS (hold): </tspan><tspan>With D-pad: missing alliance</tspan></text>
 </g>
 <g class="callout" data-group="view">
 <rect x="352" y="44" width="240" height="74.5" rx="8" fill="#F4F5F7"/>
@@ -450,7 +451,7 @@ table.timeline .bcol { width: 19pt; }
 <li>Place the robot as the <span class="ds">Start</span> line says. Hands off.</li>
 <li><span class="ds">Gyro: OK</span> and <span class="ds">&gt;&gt;&gt; READY</span>: stand back, PLAY.</li>
 </ol>
-<p class="if"><span class="ds">&gt;&gt;&gt; REFUSED</span>: the robot will not move. Fix the reason or pick another route.</p>
+<p class="if"><span class="ds">&gt;&gt;&gt; REFUSED</span>: the robot will not move. Fix the reason or pick another route.<br><b>Check the color before PLAY every time.</b> After a restart it asks for the alliance. Without a restart it opens on the last match's alliance.</p>
 <h2>Which Route in the Set</h2>
 <ul class="tips">
 <li><b>SELF TIP:</b> both our FLOWERS free → 1 (ends about 29 s). Partner wants a FLOWER → 2 (GARDEN, ends about 21 s).</li>

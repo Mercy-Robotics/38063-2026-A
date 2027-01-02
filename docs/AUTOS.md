@@ -51,13 +51,14 @@ The INIT screen shows alerts first (camera, gyro, Pinpoint, shovel servo, settin
 * The time and points. On a route that waits, also `Partner tip COMPLETE by ... s`: **tell the partner this time**.
 * The park side, for example `Park: RIGHT (HIVE end); X: LEFT`.
 
-It opens on set 1, route 1, parking RIGHT, or on your last INIT's choice until the robot app restarts.
+It opens on your last INIT's choice. After the robot app restarts (power off and on, a new install) it opens on set 1, route 1, parking RIGHT, and you must choose the alliance: `>>> CHOOSE YOUR ALLIANCE`. Press **D-pad left** (RED) or **right** (BLUE) on the gamepad; a pick on the laptop does not count. You can change it until PLAY.
 
 **Why a route is REFUSED** (the robot stays still after PLAY):
 
 * The route check found an ERROR: pick another route.
 * The route waits for a tip and the Limelight is not working (`camera down, route needs it`).
-* `>>> REFUSED: choose a route` and `Saved route 13 is not in this program.`: your last INIT was in another program that has one route more. The alliance stays. Pick a route with the D-pad.
+* `choose your alliance`: nobody pressed RED or BLUE since the robot app started.
+* `>>> REFUSED: choose a route` and `Saved route 13 is not in this program.`: your last INIT was in another program that has one route more. The alliance stays. The first press of D-pad up or down takes the route on the screen, the next one moves on.
 * `>>> REFUSED: NO ODOMETRY, every route`: check the `pinpoint` name and cables, restart the robot app, or use "Manual TeleOp".
 
 **During the run:**

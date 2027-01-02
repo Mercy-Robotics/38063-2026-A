@@ -51,7 +51,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 
 | Control | What it does | Setting |
 |---|---|---|
-| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
+| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<`: no auto saved one in the last 5 minutes; PLAY still works, as RED (to choose after PLAY, see below). | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
 | RT (press) | Next start pose. NONE: the camera finds the position. AUTO: where the autonomous ended. START PLACE: the robot stands exactly on the start place. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen. If the robot was moved since, press RT until the screen says NONE (the order is NONE, AUTO, START PLACE). | `Controls.SHOOT_BUTTON`, `AutoAimSettings.Positioning.START_CARRYOVER_MAX_AGE_SEC` |
 
 **After PLAY:**
@@ -72,6 +72,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 | Y (hold) | Either | Indexer (feeder) runs slowly **backward**: clears a jam. Also cancels auto-score. | `Controls.UNJAM_INDEXER_BUTTON`, `Shooter.FEEDER_REVERSE_POWER` |
 | B (hold) | Either | Flywheel runs slowly **backward**: clears a jam. Brakes when you let go. Also cancels auto-score. | `Controls.UNJAM_SHOOTER_BUTTON`, `Shooter.FLYWHEEL_UNJAM_POWER` |
 | A (hold) | Either | Intake roller runs **backward**: pushes a POLLEN out of the front. | `Controls.REVERSE_INTAKE_BUTTON`, `IntakePower.ROLLER_REVERSE_POWER` |
+| RS (hold) | 1 | Only while `>>> ALLIANCE NOT CHOSEN <<<` shows: hold it with D-pad left (RED) or right (BLUE) for 0.5 s. See below. | `Controls.ALLIANCE_HOLD_BUTTON` |
 
 - **Shovel left out by AUTO:** the screen says `SHOVEL OUT from AUTO`. Drive straight back about 8 in: then it stows. RT and D-pad down wait until it is stowed.
 - **`ODOMETRY LOST: no assists until next INIT`** (one long rumble): the Pinpoint gave 5 bad readings in a row, or 6 of 20, the rule AUTO uses. RT auto-score, the FLOWER collect, park assist and View are off until STOP and INIT. Driving and shooting by hand (D-pad up) still work. A Pinpoint restart that moves the position only a little can go unseen.
@@ -83,7 +84,8 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 - **Wall guard:** once clear of a FLOWER, a shovel still out is stowed at once if its swing could hit a wall, the HIVE or another FLOWER.
 - A hard push of the left stick (pushed more than 60% of the way for 0.15 s) cancels automatic driving. RT pressed while you are still driving: let the stick go once first, then a push cancels. (`AutoAimSettings.AutoShoot.DRIVER_OVERRIDE_STICK`, `DRIVER_OVERRIDE_SEC`)
 - `NO ODOMETRY: legacy drive, no auto-shoot`: the sticks drive robot-centric only. No View, auto-score, FLOWER collect or park; LT puts the shovel out by hand. The other buttons still work.
-- Not used: left stick press, right stick press, and D-pad left and right after PLAY. The camera chooses the HIVE cell; X is only for a tip it missed.
+- `>>> ALLIANCE NOT CHOSEN <<<` after PLAY: hold **RS** (press the right stick in) and **D-pad left** (RED) or **right** (BLUE) together for 0.5 s (`Controls.ALLIANCE_HOLD_BUTTON`). One buzz, and the line is gone. Only while the robot stands still and both sticks are at rest (else `Stop to change the alliance`), and not while RT, LT or D-pad down is held or the shovel is out. D-pad down does not park during the choice and for 0.5 s after it. The sticks keep their directions; BLUE starts with the position unknown until the camera sees HIVE tags. Works once: to change it again, STOP and INIT.
+- Not used: left stick press. The right stick press and D-pad left and right after PLAY only choose a missing alliance. The camera chooses the HIVE cell; X is only for a tip it missed.
 
 **Park assist, in more detail.**
 
@@ -144,7 +146,7 @@ The gate arm opens only while the robot stands still: during the wait for the HI
 |---|---|---|
 | LB / RB (press) | Previous / next set: SELF TIP (routes 1–2, 10), PARTNER TIP (3–5, 11), NO TIP (6), TEAM ROUTES (7–9, 12). Wraps round. Goes back to the route last chosen in that set. | `Controls.MENU_PREVIOUS_SET_BUTTON`, `MENU_NEXT_SET_BUTTON` |
 | D-pad up / down (press) | Previous / next route in the set. Wraps round inside the set. | `Controls.MENU_PREVIOUS_ROUTE_BUTTON`, `MENU_NEXT_ROUTE_BUTTON` |
-| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
+| D-pad left / right (press) | Choose RED / BLUE. Needed once after the robot app starts (`>>> CHOOSE YOUR ALLIANCE`); can be changed until PLAY. The gamepad light shows the alliance. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
 | X (press) | Park at the other end of the LOADING ZONE: LEFT (corner end) or RIGHT (HIVE end), as the drive team sees it from behind its alliance wall. The `Park` line shows it. A side that fails the route check is not offered (the line says `not offered`; the match log says why). TEAM ROUTES keep the park agreed with the partner. | `Controls.MENU_PARK_SIDE_BUTTON` |
 
 ## "Shooter Tuner"
