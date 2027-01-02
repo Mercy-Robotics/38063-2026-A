@@ -1,6 +1,6 @@
 # First day back at the robot
 
-One pass, in this order, for code that has only run in simulation (written for the robot code of `c96eeec`, Kinetic 1.9.39). About 1 to 2 hours. RED unless a box says otherwise.
+One pass, in this order, for code that has only run in simulation (written for the robot code of `c96eeec`, now with Kinetic 1.9.40). About 1 to 2 hours. RED unless a box says otherwise.
 Kinetic's **Test Day** page opens this file as a checklist ([`KINETIC.md`](KINETIC.md#checklists-on-the-test-day-page)).
 
 **You need:** 3 people, 2 charged batteries, blocks, 2 USB gamepads (light next to **MODE** off), a laptop with Kinetic, a tape measure, 4 POLLEN.
@@ -17,7 +17,7 @@ D6 also needs a third gamepad and a second laptop with Kinetic. D11 needs a loos
 
 All 4 wheels off the floor, no POLLEN inside, hands and hair away. The gate arm and the shovel move at INIT.
 
-- [ ] **D1** Update Kinetic on the laptop to 1.9.39, get the current `main` and install it ([Build and deploy](../README.md#build-and-deploy)). Then check which version is on the robot: Kinetic **Code & Deploy**, card **Project**, tab **Robot**. **Must happen:** it says `The robot runs your current commit` with nothing about uncommitted changes, and the Driver Station lists "Kinetic Auto Routes". Commit on the robot: ____. **If not:** another USB cable, install again. Do not start with another version: this list does not fit it.
+- [ ] **D1** Update Kinetic on the laptop to 1.9.40, get the current `main` and install it ([Build and deploy](../README.md#build-and-deploy)). Then check which version is on the robot: Kinetic **Code & Deploy**, card **Project**, tab **Robot**. **Must happen:** it says `The robot runs your current commit` with nothing about uncommitted changes, and the Driver Station lists "Kinetic Auto Routes". Commit on the robot: ____. **If not:** another USB cable, install again. Do not start with another version: this list does not fit it.
 - [ ] **D2** INIT "Manual TeleOp", gamepad **Menu and A**. **Must happen:** `Ready: press PLAY`, no `NO GATE SERVO`, no `NO SHOVEL SERVO`, no `IMU FAILED`. **If not:** check that cable and the active configuration `Competition`.
 - [ ] **D3** PLAY. Hold the left stick a little forward, then press **STOP** on the Driver Station with the stick still held. **Must happen:** the wheels turn, then stop at once. **If not:** power off. Nobody drives this robot until it is fixed.
 - [ ] **D4** INIT and PLAY again. Stick forward, stick right, turn right, then let go each time. **Must happen:** forward: the top of every wheel moves toward the intake. Letting go stops the wheels. **If not:** Logitech **MODE** light off; else do D8 and look at its wheel step.
