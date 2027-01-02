@@ -443,7 +443,7 @@ public class BioBuzzRobot extends OpMode {
                 driverUpShiftRad += headingFromUpRad(odom.heading) - fromUp;     // the sticks keep their directions
             }
             buildForAlliance(null);
-            allianceTimeLine = String.format(Locale.ROOT, "Alliance changed in %.0f ms", (System.nanoTime() - startedNanos) / 1.0e6);
+            allianceTimeLine = String.format(Locale.ROOT, "Alliance changed in %.0f ms", (System.nanoTime() - startedNanos) / 1.0e9 * 1000.0);
             allianceTimeUntilSec = now + ALLIANCE_TIME_SHOWN_SEC;
             ActionLog.log(allianceTimeLine);
         }
