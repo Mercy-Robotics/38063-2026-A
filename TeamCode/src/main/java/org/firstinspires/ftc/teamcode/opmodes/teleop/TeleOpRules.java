@@ -18,9 +18,10 @@ final class TeleOpRules {
 
     // ---- alliance
 
-    /** Top of the INIT screen while nobody chose the alliance. PLAY still works: a team must be able to drive. */
-    static String[] allianceNotChosen(Alliance used) {
-        return new String[]{">>> ALLIANCE NOT CHOSEN <<<", "PLAY now drives as " + used,
+    /** Top of the screen while nobody chose the alliance. PLAY still works: a team must be able to drive. */
+    static String[] allianceNotChosen(Alliance used, boolean afterPlay) {
+        return new String[]{">>> ALLIANCE NOT CHOSEN <<<",
+                afterPlay ? "Drives as " + used + ". To choose hold " + Controls.ALLIANCE_HOLD_BUTTON.shortLabel() + " and" : "PLAY now drives as " + used,
                 Controls.ALLIANCE_RED_BUTTON.label() + ": RED, " + Controls.ALLIANCE_BLUE_BUTTON.label() + ": BLUE"};
     }
 

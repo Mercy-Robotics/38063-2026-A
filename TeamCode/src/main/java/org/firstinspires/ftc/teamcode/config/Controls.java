@@ -61,6 +61,9 @@ public final class Controls {
     /** TUNE: press when the HIVE tipped and the robot missed it: the OTHER cell is UP (either gamepad). The camera must still see it. */
     public static final Button HIVE_FLIP_BUTTON = Button.X;
 
+    /** TUNE: only while nobody chose the alliance: HOLD this with the alliance button in TeleOp. Nothing else may use it. */
+    public static final Button ALLIANCE_HOLD_BUTTON = Button.RIGHT_STICK_BUTTON;
+
     // ---- INIT menus (gamepad 1) ----
     /** TUNE: press during INIT to choose RED. */
     @KineticTunable(exclude = true)

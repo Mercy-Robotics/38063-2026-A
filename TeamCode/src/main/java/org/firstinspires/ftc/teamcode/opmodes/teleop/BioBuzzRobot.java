@@ -134,6 +134,12 @@ public class BioBuzzRobot extends OpMode {
     private Alliance alliance = Alliance.RED;
     /** False = nobody chose: no auto saved one and no press. INIT says so; PLAY still works, as RED. */
     private boolean allianceChosen;
+    /** After PLAY: how long the two buttons are held (s). */
+    private static final double ALLIANCE_HOLD_SEC = 0.5;
+    private final Debounce redHold = new Debounce(ALLIANCE_HOLD_SEC, 0.0);
+    private final Debounce blueHold = new Debounce(ALLIANCE_HOLD_SEC, 0.0);
+    /** Field-centric "up" stays where it was for the driver when the alliance changes after PLAY (rad); 0 after a heading reset. */
+    private double driverUpShiftRad;
     private final StartChoice startChoice = new StartChoice();
     private final ButtonPress startPress = new ButtonPress(true);   // held when INIT begins = needs a release first
     private boolean fieldCentric = BioBuzzConstants.Driving.FIELD_CENTRIC_START;
@@ -288,7 +294,7 @@ public class BioBuzzRobot extends OpMode {
     /** The INIT screen: alerts first, then the alliance and the start choice. */
     private void initScreen() {
         if (!allianceChosen) {
-            for (String line : TeleOpRules.allianceNotChosen(alliance)) {
+            for (String line : TeleOpRules.allianceNotChosen(alliance, false)) {
                 telemetry.addLine(line);
             }
         }
@@ -345,31 +351,14 @@ public class BioBuzzRobot extends OpMode {
         startNanos = System.nanoTime();
         DashboardHooks.headingResetClicked();   // a click during INIT does nothing, like the button
         ActionLog.start("BioBuzzRobot: PLAY, " + alliance + (allianceChosen ? "" : " (NOT CHOSEN)"));
-        tracker = new HiveTracker(field, alliance, HiveTracker.Config.fromConstants());
-        AutoShootController.Config cc = AutoShootController.Config.fromConstants();
-        // Fused: the camera steers whenever it sees the UP cell; with a known field pose the planner drives to the arc first.
-        cc.fused = true;
-        cc.cameraOnly = false;
-        cc.servoLeashTurnDeg = Double.POSITIVE_INFINITY;
-        cc.servoLeashMoveIn = Double.POSITIVE_INFINITY;
-        cc.visionTrim = false;                // the camera steers already; a trim on top fought it
-        cc.feedUntilRelease = true;           // no shot or time limit: it feeds until RT is let go
-        controller = new AutoShootController(alliance, field, arcPlanner, table, tracker, cc);
         preSpin = new PreSpin(PreSpin.Config.fromConstants(), table);
-        parkAssist = new ParkAssist(alliance, field, parkPlanner, ParkAssist.Config.fromConstants());
-        flowerAssist = new FlowerAssist(new AllianceField(field, alliance), FlowerAssist.Config.fromConstants());
 
         // Uses AUTO's pose up, so a restarted TeleOp is never offered it again. Dropped if it got too old during INIT.
         Pose2 start = startChoice.atPlay(System.nanoTime(), AutoAimSettings.Positioning.START_CARRYOVER_MAX_AGE_SEC, alliance,
                 startPlace());
         // AUTO's HIVE belief and fill count whatever start pose was chosen.
         PoseStore.Snapshot auto = startChoice.autoSnapshotAnyOption();
-        if (auto != null) {
-            tracker.reset(auto.hiveUpSide, auto.hiveConfirmed);
-        }
-        hiveFill = new HiveFillTracker(tracker, auto);
-        parkCue = new ParkCue(ParkCue.Config.fromConstants(), new TimingModel());
-        cueAssist = new ParkAssist(alliance, field, parkPlanner, ParkCue.assistConfig());
+        buildForAlliance(auto);
         autoShovel.startWaiting(flowerAssist, auto);
         if (drive != null) {
             // Without a start pose odometry starts in its own frame, facing away from the driver; the field pose stays unknown
@@ -380,6 +369,61 @@ public class BioBuzzRobot extends OpMode {
                 position.start(start, odomStart);
             }
         }
+    }
+
+    /** Everything that works for one alliance. {@code auto} = the autonomous' hand-off, or null. */
+    private void buildForAlliance(PoseStore.Snapshot auto) {
+        tracker = new HiveTracker(field, alliance, HiveTracker.Config.fromConstants());
+        AutoShootController.Config cc = AutoShootController.Config.fromConstants();
+        // Fused: the camera steers whenever it sees the UP cell; with a known field pose the planner drives to the arc first.
+        cc.fused = true;
+        cc.cameraOnly = false;
+        cc.servoLeashTurnDeg = Double.POSITIVE_INFINITY;
+        cc.servoLeashMoveIn = Double.POSITIVE_INFINITY;
+        cc.visionTrim = false;                // the camera steers already; a trim on top fought it
+        cc.feedUntilRelease = true;           // no shot or time limit: it feeds until RT is let go
+        controller = new AutoShootController(alliance, field, arcPlanner, table, tracker, cc);
+        parkAssist = new ParkAssist(alliance, field, parkPlanner, ParkAssist.Config.fromConstants());
+        flowerAssist = new FlowerAssist(new AllianceField(field, alliance), FlowerAssist.Config.fromConstants());
+        if (auto != null) {
+            tracker.reset(auto.hiveUpSide, auto.hiveConfirmed);
+        }
+        hiveFill = new HiveFillTracker(tracker, auto);
+        parkCue = new ParkCue(ParkCue.Config.fromConstants(), new TimingModel());
+        cueAssist = new ParkAssist(alliance, field, parkPlanner, ParkCue.assistConfig());
+    }
+
+    /**
+     * After PLAY, only while nobody chose: hold {@link Controls#ALLIANCE_HOLD_BUTTON} and an alliance button. Not while an assist works or
+     * the shovel is out (it may be in a FLOWER, and the new assist would not know).
+     */
+    private void chooseAllianceAfterPlay() {
+        if (allianceChosen) {
+            return;
+        }
+        boolean free = !assistActive() && !autoShovel.active() && !shovel.extended() && !odometryStop.shovelStuck()
+                && !GamepadButtons.pressed(gamepad1, Controls.SHOOT_BUTTON) && !GamepadButtons.pressed(gamepad1, Controls.FLOWER_BUTTON)
+                && !GamepadButtons.pressed(gamepad1, Controls.PARK_BUTTON);
+        boolean held = free && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_HOLD_BUTTON);
+        boolean red = redHold.update(held && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_RED_BUTTON), now);
+        boolean blue = blueHold.update(held && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_BLUE_BUTTON), now);
+        if (!red && !blue) {
+            return;
+        }
+        Alliance before = alliance;
+        double fromUp = headingFromUpRad(TeleOpRules.driveHeadingRad(odom, estimator));
+        chooseAlliance(red ? Alliance.RED : Alliance.BLUE);
+        if (alliance != before) {
+            // A start place or a heading reset was for the other alliance: the camera finds the position again.
+            position = new TeleOpPosition(field);
+            estimator = position.estimator;
+            if (odom != null) {
+                driverUpShiftRad += headingFromUpRad(odom.heading) - fromUp;     // the sticks keep their directions
+            }
+            buildForAlliance(null);
+        }
+        gamepad1.rumble(Controls.RUMBLE_STARTED_MS);
+        ActionLog.log("alliance chosen after PLAY: " + alliance);
     }
 
     /** Seconds since PLAY. */
@@ -439,6 +483,7 @@ public class BioBuzzRobot extends OpMode {
         DashboardHooks.loopTick();
         wheelReadout.send();
         now = nowSec();
+        chooseAllianceAfterPlay();
         sense();
 
         sticks = readSticks();
@@ -665,6 +710,7 @@ public class BioBuzzRobot extends OpMode {
 
     private void resetHeading() {
         position.setHeading(awayFromDriverRad(), odom);
+        driverUpShiftRad = 0.0;
         gamepad1.rumbleBlips(Controls.RUMBLE_DONE_BLIPS);
     }
 
@@ -685,8 +731,13 @@ public class BioBuzzRobot extends OpMode {
         }
         pinpointLostNow = lost;
         if (odom != null && TeleOpRules.fieldCentricSticks(fieldCentric, assistDriving(), pinpointLostNow, odometryStop.tripped())) {
-            TeleOpRules.rotateToField(sticks, heading - awayFromDriverRad());
+            TeleOpRules.rotateToField(sticks, headingFromUpRad(heading));
         }
+    }
+
+    /** A drive heading measured from "stick up" (rad). */
+    private double headingFromUpRad(double heading) {
+        return heading - awayFromDriverRad() - driverUpShiftRad;
     }
 
     /** "Away from the driver" on the field (rad): away from our alliance wall. */
@@ -920,6 +971,11 @@ public class BioBuzzRobot extends OpMode {
      * explains each "Waiting:" and "Stopped:" line.
      */
     private void report(AutoShootController.Outputs out) {
+        if (!allianceChosen) {
+            for (String line : TeleOpRules.allianceNotChosen(alliance, true)) {
+                telemetry.addLine(line);
+            }
+        }
         if (odometryStop.tripped()) {
             telemetry.addLine(ODOMETRY_LOST_LINE);
         }

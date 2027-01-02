@@ -191,8 +191,10 @@ public final class ControllerBindings {
                 headingReset(),
                 "Only when no automatic feature runs.");
         jamAndReverse(t, "");
-        t.init("ALLIANCE_RED_BUTTON", Controls.ALLIANCE_RED_BUTTON, "Alliance RED", "The gamepad light shows the alliance.");
-        t.init("ALLIANCE_BLUE_BUTTON", Controls.ALLIANCE_BLUE_BUTTON, "Alliance BLUE", "The gamepad light shows the alliance.");
+        t.init("ALLIANCE_RED_BUTTON", Controls.ALLIANCE_RED_BUTTON, "Alliance RED",
+                "The gamepad light shows the alliance. `NOT CHOSEN` after PLAY: hold " + Controls.ALLIANCE_HOLD_BUTTON.shortLabel() + " with it for 0.5 s.");
+        t.init("ALLIANCE_BLUE_BUTTON", Controls.ALLIANCE_BLUE_BUTTON, "Alliance BLUE",
+                "The gamepad light shows the alliance. `NOT CHOSEN` after PLAY: hold " + Controls.ALLIANCE_HOLD_BUTTON.shortLabel() + " with it for 0.5 s.");
         t.init("SHOOT_BUTTON", Controls.SHOOT_BUTTON, "Next Start choice", "NONE, AUTO, START PLACE (`Start` line). "
                 + "START PLACE: tile C1 middle, front on the audience wall (BLUE: D6, rear wall).");
         return t.rows();

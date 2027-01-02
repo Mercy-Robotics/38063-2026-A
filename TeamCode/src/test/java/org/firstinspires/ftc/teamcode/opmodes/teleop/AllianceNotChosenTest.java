@@ -2,9 +2,12 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +19,18 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.config.ConstantsCheck;
 import org.firstinspires.ftc.teamcode.hardware.IndicatorLight;
 import org.firstinspires.ftc.teamcode.logic.field.Alliance;
+import org.firstinspires.ftc.teamcode.logic.field.FieldModel;
+import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
+import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
+import org.firstinspires.ftc.teamcode.logic.position.FieldPoseEstimator;
+import org.firstinspires.ftc.teamcode.logic.shooting.ScoringPlanner;
+import org.firstinspires.ftc.teamcode.logic.shooting.ShotTable;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Shovel;
 import org.junit.Before;
 import org.junit.Test;
 
-/** Runs the real INIT loop of "BioBuzzRobot" with no alliance from an auto. */
+/** Runs the real INIT loop, PLAY and the alliance buttons of "BioBuzzRobot" with no alliance from an auto. */
 public class AllianceNotChosenTest {
     private static final String NOT_CHOSEN = ">>> ALLIANCE NOT CHOSEN <<<";
     private final List<String> screen = new ArrayList<String>();
@@ -66,6 +75,96 @@ public class AllianceNotChosenTest {
         loopAgain();
         assertFalse(screen.contains(NOT_CHOSEN));
         assertEquals(Alliance.RED, field("alliance").get(op));
+    }
+
+    /** Nobody chose before PLAY: RS + D-pad right for 0.5 s makes it BLUE. The sticks keep their directions; the RED start place is dropped. */
+    @Test
+    public void twoButtonsChooseItAfterPlay() throws Exception {
+        play();
+        ((TeleOpPosition) field("position").get(op)).start(new Pose2(20, 20, 1.0), ODOM);
+        set("estimator", ((TeleOpPosition) field("position").get(op)).estimator);
+        double up = headingFromUp();
+        Object redPark = field("parkAssist").get(op);
+
+        op.gamepad1.dpad_right = true;
+        hold(1.0, 3.0);
+        assertEquals("D-pad alone", false, field("allianceChosen").get(op));
+        op.gamepad1.right_stick_button = true;
+        hold(3.0, 3.4);
+        assertEquals("too short", false, field("allianceChosen").get(op));
+        hold(3.4, 3.6);
+        assertEquals(true, field("allianceChosen").get(op));
+        assertEquals(Alliance.BLUE, field("alliance").get(op));
+        assertNotSame(redPark, field("parkAssist").get(op));
+        assertFalse("RED's start place", ((TeleOpPosition) field("position").get(op)).estimator.poseKnown());
+        assertEquals("stick directions", 0.0, Angles.normalize(headingFromUp() - up), 1e-9);
+
+        op.gamepad1.dpad_right = false;
+        op.gamepad1.dpad_left = true;
+        hold(4.0, 6.0);
+        assertEquals("once only", Alliance.BLUE, field("alliance").get(op));
+    }
+
+    @Test
+    public void redAfterPlayChangesNothingElse() throws Exception {
+        play();
+        Object park = field("parkAssist").get(op);
+        op.gamepad1.right_stick_button = true;
+        op.gamepad1.dpad_left = true;
+        hold(1.0, 2.0);
+        assertEquals(true, field("allianceChosen").get(op));
+        assertEquals(Alliance.RED, field("alliance").get(op));
+        assertSame(park, field("parkAssist").get(op));
+    }
+
+    /** A new assist would not know that the shovel is in a FLOWER, and a held RT would start it at once. */
+    @Test
+    public void notWhileTheShovelIsOutOrRtIsHeld() throws Exception {
+        play();
+        op.gamepad1.right_stick_button = true;
+        op.gamepad1.dpad_right = true;
+        ((Shovel) field("shovel").get(op)).setExtended(true);
+        hold(1.0, 2.0);
+        assertEquals(false, field("allianceChosen").get(op));
+        ((Shovel) field("shovel").get(op)).stow();
+        op.gamepad1.right_trigger = 1.0f;
+        hold(2.0, 3.0);
+        assertEquals(false, field("allianceChosen").get(op));
+        op.gamepad1.right_trigger = 0.0f;
+        hold(3.0, 4.0);
+        assertEquals(Alliance.BLUE, field("alliance").get(op));
+    }
+
+    private static final Pose2 ODOM = new Pose2(-500, 0, 0.3);
+
+    /** The real PLAY without a drive, then an odometry pose. */
+    private void play() throws Exception {
+        FieldModel field = new FieldModel();
+        ShotTable table = ShotTable.fromConstants();
+        set("table", table);
+        set("arcPlanner", new ScoringPlanner(field, ScoringPlanner.Config.scoringArc(table)));
+        set("parkPlanner", new ScoringPlanner(field, ScoringPlanner.Config.fromConstants(table)));
+        TeleOpPosition position = new TeleOpPosition(field);
+        set("position", position);
+        set("estimator", position.estimator);
+        op.init_loop();
+        op.start();
+        set("odom", ODOM);
+    }
+
+    private void hold(double fromSec, double toSec) throws Exception {
+        Method m = BioBuzzRobot.class.getDeclaredMethod("chooseAllianceAfterPlay");
+        m.setAccessible(true);
+        for (double t = fromSec; t <= toSec; t += 0.05) {
+            set("now", t);
+            m.invoke(op);
+        }
+    }
+
+    private double headingFromUp() throws Exception {
+        Method m = BioBuzzRobot.class.getDeclaredMethod("headingFromUpRad", double.class);
+        m.setAccessible(true);
+        return (Double) m.invoke(op, TeleOpRules.driveHeadingRad(ODOM, (FieldPoseEstimator) field("estimator").get(op)));
     }
 
     private void loopAgain() {

@@ -55,8 +55,10 @@ public class DriverHubLinesTest {
         fits(BioBuzzRobot.STICKS_LOST_LINE);
         fits(ManualTeleOp.shovelFromAutoLine());
         for (Alliance a : Alliance.values()) {
-            for (String line : TeleOpRules.allianceNotChosen(a)) {
-                fits(line);
+            for (boolean afterPlay : new boolean[]{false, true}) {
+                for (String line : TeleOpRules.allianceNotChosen(a, afterPlay)) {
+                    fits(line);
+                }
             }
         }
         fits(DiagnosticsSettings.KINETIC_LINK_ON_LINE);

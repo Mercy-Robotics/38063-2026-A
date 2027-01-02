@@ -51,7 +51,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 
 | Control | What it does | Setting |
 |---|---|---|
-| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<`: no auto saved one in the last 5 minutes; PLAY still works, as RED. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
+| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<`: no auto saved one in the last 5 minutes; PLAY still works, as RED (to choose after PLAY, see below). | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
 | RT (press) | Next start pose. NONE: the camera finds the position. AUTO: where the autonomous ended. START PLACE: the robot stands exactly on the start place. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen. If the robot was moved since, press RT until the screen says NONE (the order is NONE, AUTO, START PLACE). | `Controls.SHOOT_BUTTON`, `AutoAimSettings.Positioning.START_CARRYOVER_MAX_AGE_SEC` |
 
 **After PLAY:**
@@ -83,7 +83,8 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 - **Wall guard:** once clear of a FLOWER, a shovel still out is stowed at once if its swing could hit a wall, the HIVE or another FLOWER.
 - A hard push of the left stick (pushed more than 60% of the way for 0.15 s) cancels automatic driving. RT pressed while you are still driving: let the stick go once first, then a push cancels. (`AutoAimSettings.AutoShoot.DRIVER_OVERRIDE_STICK`, `DRIVER_OVERRIDE_SEC`)
 - `NO ODOMETRY: legacy drive, no auto-shoot`: the sticks drive robot-centric only. No View, auto-score, FLOWER collect or park; LT puts the shovel out by hand. The other buttons still work.
-- Not used: left stick press, right stick press, and D-pad left and right after PLAY. The camera chooses the HIVE cell; X is only for a tip it missed.
+- `>>> ALLIANCE NOT CHOSEN <<<` after PLAY: hold **RS** (press the right stick in) and **D-pad left** (RED) or **right** (BLUE) together for 0.5 s (`Controls.ALLIANCE_HOLD_BUTTON`). One buzz, and the line is gone. Not while RT, LT or D-pad down is held or the shovel is out. The sticks keep their directions; BLUE starts with the position unknown until the camera sees HIVE tags. Works once: to change it again, STOP and INIT.
+- Not used: left stick press. The right stick press and D-pad left and right after PLAY only choose a missing alliance. The camera chooses the HIVE cell; X is only for a tip it missed.
 
 **Park assist, in more detail.**
 
