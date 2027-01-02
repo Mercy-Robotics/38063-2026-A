@@ -135,6 +135,23 @@ public class AllianceNotChosenTest {
         assertEquals(Alliance.BLUE, field("alliance").get(op));
     }
 
+    /** The thumb slips from D-pad right to down: no park, also not when RS is let go first. */
+    @Test
+    public void aSlipToDpadDownDoesNotPark() throws Exception {
+        play();
+        Method counts = BioBuzzRobot.class.getDeclaredMethod("parkButtonCounts");
+        counts.setAccessible(true);
+        op.gamepad1.right_stick_button = true;
+        op.gamepad1.dpad_down = true;
+        assertEquals(false, counts.invoke(op));
+        op.gamepad1.right_stick_button = false;
+        assertEquals("still the same press", false, counts.invoke(op));
+        op.gamepad1.dpad_down = false;
+        assertEquals(false, counts.invoke(op));
+        op.gamepad1.dpad_down = true;
+        assertEquals("a new press parks", true, counts.invoke(op));
+    }
+
     private static final Pose2 ODOM = new Pose2(-500, 0, 0.3);
 
     /** The real PLAY without a drive, then an odometry pose. */

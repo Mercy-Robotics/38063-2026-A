@@ -50,7 +50,7 @@ Never edit `TeamCode/src/main/java/com/kinetic/`: it is Kinetic's own copy.
 | `Robot/HeadingDeg` | heading (deg, counter-clockwise +) | Manual TeleOp, pose OpModes |
 | `Field/Robot`, `Robot/Velocity` | pose (in, Pedro frame) and speed | BioBuzzRobot, Auto Route Picker |
 | `Field/Start`, `Field/Target`, `Field/Path`, `Field/Auto`, `Field/AutoStep` | start, target (dashed outline), path, route plan, step running now | Auto Route Picker, auto-score |
-| `Auto/Route`, `Match/Alliance` | route dropdown and **Red / Blue** chip; laptop and gamepad can both change them, the last change wins | app start, Auto Route Picker INIT |
+| `Auto/Route`, `Match/Alliance` | route dropdown and **Red / Blue** chip; laptop and gamepad can both change them, the last change wins. After a restart of the robot app the alliance counts only once RED or BLUE was pressed on the gamepad | app start, Auto Route Picker INIT |
 | `Auto/Set`, `Title`, `Placement`, `Park`, `Errors`, `Warnings` | route menu text | Auto Route Picker INIT |
 | `Drive/Mode`, `Drive/Mode request` | `field` / `robot`, and the laptop's request | BioBuzzRobot |
 | `Drive/Reset heading` | the **Drive mode** card's button: same as holding View. Refused while the robot drives itself | BioBuzzRobot |
@@ -184,7 +184,7 @@ It has one more: **route 13**, `SHORT: SHOOT 4, SIDE FLOWER, SHOOT 4, PARK`. Tha
 
 First run on the robot, wheels off the ground, then on the field at an empty spot:
 
-- [ ] **B1** INIT "Kinetic Auto Routes". You should see `KINETIC DRIVES` and no `FILE` line. The log says how long reading took: ____ ms.
+- [ ] **B1** INIT "Kinetic Auto Routes". You should see `KINETIC DRIVES` and no `FILE` line. Press D-pad left (RED): after the robot was switched on, PLAY is refused until you choose. The log says how long reading took: ____ ms.
 - [ ] **B2** On blocks, route 6, PLAY: the robot wants to slide to its right. Tops of the front left and back right wheels move toward the front, front right and back left toward the back. **STOP** once you have seen all four, or at once if one is wrong. `PROBLEM` lines are normal: the robot does not move.
 - [ ] **B3** On the field, route 6. It parks in the zone. Off by ____ in.
 - [ ] **B4** Tune `Auto/Controller` on the dashboard: shaking = lower **kP**; stops short = raise **kStatic**; slides past = lower the paths' slowing-down limit. Copy the values into `kinetic.project.json`.
@@ -250,7 +250,7 @@ Not yet checked on our robot with 1.9.40. Robot on blocks, one person at **STOP*
 - [ ] **K4** "Shooter Tuner", PLAY, press **A**: the **Flywheel tuner** shows target, speed and 4 gains.
 - [ ] **K5** **Shot table** tab, **Record row**: the row shows on the laptop and the Driver Station. Then **Revert**.
 - [ ] **K6** Feed 3 POLLEN one at a time (nobody behind the robot): `Shooter/Shots` goes 1, 2, 3, with a mark on each speed dip.
-- [ ] **K7** "Auto Route Picker", INIT: change the route and the alliance on the laptop, then on the gamepad. Both follow; the Field card draws the route.
+- [ ] **K7** "Auto Route Picker", INIT, press D-pad left or right once: change the route and the alliance on the laptop, then on the gamepad. Both follow; the Field card draws the route.
 - [ ] **K8** PLAY a short route: marks `Auto step 1`, `Auto step 2` ... `Auto done` on the recording, in order.
 - [ ] **K9** "BioBuzzRobot", PLAY: press Menu, then the **Drive mode** card. The card follows Menu, the robot follows the card. The next run starts robot-centric. In field-centric click **Reset heading**: two blips, and stick up is the robot's front now.
 - [ ] **K10** Hold RT with the camera on the UP cell: the **Field** card draws the shooting line; the **Drive** tab shows the gate and shovel move.

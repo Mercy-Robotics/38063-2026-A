@@ -789,11 +789,18 @@ public class BioBuzzRobot extends OpMode {
         return controller.update(in);
     }
 
+    /** The park button, if it may start the park assist. Call once per loop. */
+    private boolean parkButtonCounts() {
+        boolean parkButton = GamepadButtons.pressed(gamepad1, Controls.PARK_BUTTON);
+        // A thumb that slips from D-pad right to down while choosing the alliance must not park.
+        boolean choosing = !allianceChosen && GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_HOLD_BUTTON);
+        parkBlocked = TeleOpRules.blockedUntilRelease(parkButton, parkBlocked, TeleOpRules.flowerBusy(flowerAssist) || choosing);
+        return parkButton && !parkBlocked;
+    }
+
     /** Park assist (hold the park button). Auto-score, jam buttons and the FLOWER assist win over it. */
     private ParkAssist.Outputs decidePark(boolean automatic) {
-        boolean parkButton = GamepadButtons.pressed(gamepad1, Controls.PARK_BUTTON);
-        parkBlocked = TeleOpRules.blockedUntilRelease(parkButton, parkBlocked, TeleOpRules.flowerBusy(flowerAssist));
-        boolean parkHeld = parkButton && !parkBlocked && !odometryStop.tripped();
+        boolean parkHeld = parkButtonCounts() && !odometryStop.tripped();
         if (!fieldKnown || !parkHeld) {
             parkT = null;
         } else if (parkT == null) {
