@@ -150,6 +150,8 @@ public final class RoutePicker {
     /** A park side restored from the last INIT that still waits for its check. */
     private ParkSide pendingSide;
     private String pendingSideRouteId;
+    /** The menu number of the last INIT's route if this program does not have it (0 = none): nothing runs until a route is picked. */
+    private int missingRoute;
     private static final long NANOS_PER_MS = 1_000_000L;
 
     /** @param routes the routes to choose from, authored for RED (as in {@code RouteCatalog.all()}); at least one */
@@ -236,7 +238,7 @@ public final class RoutePicker {
         if (bluePress.pressed(blue)) {
             alliance = Alliance.BLUE;
         }
-        if (parkSidePress.pressed(parkSide)) {
+        if (parkSidePress.pressed(parkSide) && !mustPickRoute()) {
             ParkSide now = parkSide();
             if (now != null) {
                 setParkSide(now.other());
@@ -337,12 +339,14 @@ public final class RoutePicker {
 
     /** Goes {@code step} sets on (-1 = back), wrapping, to the route last chosen in that set. */
     private void changeSet(int step) {
+        missingRoute = 0;
         set = Math.floorMod(set + step, sets.size());
         index = lastInSet[set];
     }
 
     /** Goes {@code step} routes on (-1 = back) inside the set shown, wrapping inside it. */
     private void stepInSet(int step) {
+        missingRoute = 0;
         List<Integer> members = setRoutes.get(set);
         int at = Math.floorMod(members.indexOf(index) + step, members.size());
         index = members.get(at);
@@ -352,6 +356,7 @@ public final class RoutePicker {
     /** Jumps to a route and its set (the laptop's menu); an index outside the list is ignored. */
     public void select(int routeIndex) {
         if (routeIndex >= 0 && routeIndex < routes.size()) {
+            missingRoute = 0;
             index = routeIndex;
             for (int k = 0; k < sets.size(); k++) {
                 if (setRoutes.get(k).contains(routeIndex)) {
@@ -506,9 +511,10 @@ public final class RoutePicker {
 
     /**
      * Opens on the menu of the last INIT ({@link MenuMemory}). A park side still being checked is put in later ({@link #buttons},
-     * {@link #finishRestore}). False (nothing changed) if there is no route with that id.
+     * {@link #finishRestore}). False if there is no route with that id: then the alliance is kept and every route is refused until one is
+     * picked. {@code menuNumber}: the number that menu showed for the route.
      */
-    public boolean restore(String routeId, Alliance alliance, ParkSide side) {
+    public boolean restore(String routeId, int menuNumber, Alliance alliance, ParkSide side) {
         for (int i = 0; i < routes.size(); i++) {
             if (routes.get(i).id().equals(routeId)) {
                 select(i);
@@ -520,7 +526,18 @@ public final class RoutePicker {
                 return true;
             }
         }
+        setAlliance(alliance);      // "Kinetic Auto Routes" has a route more: RED here would run RED from the BLUE start
+        missingRoute = menuNumber;
         return false;
+    }
+
+    /** True while the last INIT's route is not in this program and no route was picked yet. */
+    public boolean mustPickRoute() {
+        return missingRoute > 0;
+    }
+
+    private String missingRouteLine() {
+        return "Saved route " + missingRoute + " is not in this program.";
     }
 
     /** The park side to keep for the next INIT. */
@@ -549,6 +566,9 @@ public final class RoutePicker {
 
     /** Whether the robot may start with the chosen route when the Limelight reports {@code camera}. */
     public Readiness readiness(VisionFrame.Status camera) {
+        if (mustPickRoute()) {
+            return new Readiness(missingRouteLine() + " Choose a route.", "choose a route", new ArrayList<String>(), false);
+        }
         Choice c = choice();
         List<String> warnings = new ArrayList<String>();
         String refusal = null;
@@ -617,6 +637,12 @@ public final class RoutePicker {
             out.add(odometryLine(odometryFailure));
         } else {
             out.add(ready.canStart() ? ">>> READY: place robot, press PLAY" : ">>> REFUSED: " + ready.shortRefusal);
+        }
+        if (mustPickRoute()) {       // no route and no start tile: nobody picked them
+            out.add(missingRouteLine());
+            out.add(allianceLine());
+            out.add(buttonsLine());
+            return out;
         }
         String cameraLine = cameraLine(camera, ready.cameraWarning, hasTopUp(a));
         if (cameraLine != null) {

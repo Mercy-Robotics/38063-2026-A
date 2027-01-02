@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.logic.routes.ParkSide;
  */
 public final class MenuMemory {
     private static String routeId;
+    private static int menuNumber;
     private static Alliance alliance;
     private static ParkSide parkSide;
 
@@ -17,14 +18,18 @@ public final class MenuMemory {
 
     /** Call every INIT loop and at PLAY. */
     public static synchronized void remember(RoutePicker picker) {
-        routeId = picker.choice().route.id();
         alliance = picker.alliance();
+        if (picker.mustPickRoute()) {
+            return;                 // keep the route that is not in this program: the next INIT must ask again
+        }
+        routeId = picker.choice().route.id();
+        menuNumber = picker.routeIndex() + 1;
         parkSide = picker.parkSideToRemember();
     }
 
-    /** Opens {@code picker} on the kept choice; false (picker unchanged) if nothing is kept or the route is no longer in its list. */
+    /** Opens {@code picker} on the kept choice; false if nothing is kept (picker unchanged) or the route is not in its list (the alliance is kept, a route must be picked). */
     public static synchronized boolean restoreInto(RoutePicker picker) {
-        return routeId != null && picker.restore(routeId, alliance, parkSide);
+        return routeId != null && picker.restore(routeId, menuNumber, alliance, parkSide);
     }
 
     /** "FLOWER_COLLECT_PARK, BLUE, park LEFT", or "nothing" before the first INIT (for the Act log). */
@@ -35,6 +40,7 @@ public final class MenuMemory {
     /** Forgets the kept choice (as after an app restart). */
     public static synchronized void clear() {
         routeId = null;
+        menuNumber = 0;
         alliance = null;
         parkSide = null;
     }

@@ -57,6 +57,7 @@ It opens on set 1, route 1, parking RIGHT, or on your last INIT's choice until t
 
 * The route check found an ERROR: pick another route.
 * The route waits for a tip and the Limelight is not working (`camera down, route needs it`).
+* `>>> REFUSED: choose a route` and `Saved route 13 is not in this program.`: your last INIT was in another program that has one route more. The alliance stays. Pick a route with the D-pad.
 * `>>> REFUSED: NO ODOMETRY, every route`: check the `pinpoint` name and cables, restart the robot app, or use "Manual TeleOp".
 
 **During the run:**

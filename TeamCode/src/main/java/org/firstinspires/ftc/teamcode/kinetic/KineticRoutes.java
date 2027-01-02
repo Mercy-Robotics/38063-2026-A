@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.AllianceField;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
 import org.firstinspires.ftc.teamcode.logic.routes.FilePath;
+import org.firstinspires.ftc.teamcode.logic.routes.FlowerRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.HeadingMode;
 import org.firstinspires.ftc.teamcode.logic.routes.IntakeSource;
 import org.firstinspires.ftc.teamcode.logic.routes.LegStop;
@@ -69,8 +70,15 @@ public final class KineticRoutes {
     /** Point-towards zones become a rotation target every this many degrees. */
     private static final double TURN_SAMPLE_DEG = 2.0;
 
+    /** Route 1 without the rear FLOWER: only here, to compare with route 1 on the robot. Its files are drawn by hand. */
+    public static final String SHORT_ROUTE_1 = "self_flower_short_park";
+    private static final String SHORT_PREFIX = "R01S";
+
     /** Menu number and Java route id: "R01" is the auto of route 1. */
     static String prefix(String id) {
+        if (id.equals(SHORT_ROUTE_1)) {
+            return SHORT_PREFIX;
+        }
         return String.format(Locale.ROOT, "R%02d", RouteCatalog.menuNumber(id));
     }
 
@@ -86,7 +94,11 @@ public final class KineticRoutes {
     public KineticRoutes(AutoFiles files) {
         this.files = files;
         project = KineticProject.parse(text(AutoFiles.PROJECT_FILE));
-        for (AutoRoute java : RouteCatalog.all()) {
+        List<AutoRoute> wanted = new ArrayList<AutoRoute>(RouteCatalog.all());
+        if (autoName(SHORT_PREFIX, false) != null) {
+            wanted.add(shortRoute1());
+        }
+        for (AutoRoute java : wanted) {
             String name = autoName(prefix(java.id()), false);
             if (name == null) {
                 problems.put(prefix(java.id()), "no auto file");
@@ -98,6 +110,15 @@ public final class KineticRoutes {
                 problems.put(name, String.valueOf(e.getMessage()));
             }
         }
+    }
+
+    /** Name, text and start of the short route 1; its steps come from its file. */
+    private static AutoRoute shortRoute1() {
+        AutoRoute r = RouteCatalog.byId(FlowerRoutes.FLOWER_COLLECT_PARK);
+        Pose2 s = r.startPose();
+        return AutoRoute.builder(SHORT_ROUTE_1).title("SHORT: SHOOT 4, SIDE FLOWER, SHOOT 4, PARK")
+                .description("Route 1 without the rear FLOWER: it parks earlier and holds no POLLEN at the end.")
+                .startTile(r.startTile()).start(s.x, s.y, s.headingDegrees()).note(r.step(0).note()).build();
     }
 
     /** Autos that could not be read, and why ("name: reason"). A copy: the other park side is read in the background. */

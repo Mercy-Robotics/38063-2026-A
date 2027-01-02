@@ -127,7 +127,7 @@ final class PartnerPages {
         general.addAll(noShot);
         Collections.sort(general);
         b.append("<li><b>Routes ").append(AutoPages.shortRange(general)).append("</b> fill the HIVE end of our LOADING ZONE, ").append(oneDecimal(parkLength))
-                .append(" in along the wall. After that you can use the corner end, ").append(Math.round(REACH_ROUTE_6_IN)).append(" in at most.</li>\n");
+                .append(" in along the wall (if we press <b>").append(buttonName(Controls.MENU_PARK_SIDE_BUTTON)).append("</b>: the corner end). After that you can use the other end, ").append(Math.round(REACH_ROUTE_6_IN)).append(" in at most.</li>\n");
         b.append("<li><b>We park at</b> ").append(parkTimes(routes, timing, general)).append(". After 27 s is often too late for your PARK points.</li>\n</ul>\n");
         b.append("<h2>Parked Before Us: How Far Into the Zone</h2>\n<table class=\"md tight\">\n");
         reachRow(b, String.valueOf(RouteCatalog.menuNumber(SelfTipRoutes.GARDEN_BANK_PARK)), "corner end", oneDecimal(REACH_ROUTE_2_IN));
