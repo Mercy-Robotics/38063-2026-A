@@ -16,10 +16,12 @@ import com.kinetic.core.AssetLister;
 import com.kinetic.core.AssetProvider;
 import com.kinetic.core.AutoFiles;
 
+import org.firstinspires.ftc.teamcode.config.GameRules;
 import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
 import org.firstinspires.ftc.teamcode.logic.routes.DrivePath;
+import org.firstinspires.ftc.teamcode.logic.routes.ParkSide;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.Step;
@@ -92,7 +94,25 @@ public class KineticRoutesTest {
             k.withParkSide(r, RouteCatalog.PLANNED_PARK_SIDE.other());
         }
         assertTrue(k.problems().toString(), k.problems().isEmpty());
-        assertEquals(RouteCatalog.all().size(), k.all().size());
+        assertEquals("the menu routes and the short route 1", RouteCatalog.all().size() + 1, k.all().size());
+    }
+
+    /** The short route 1 is route 1 without the rear FLOWER, and its plan ends 1 s or more before AUTO does. */
+    @Test
+    public void theShortRoute1HasTimeToSpare() {
+        KineticRoutes k = shipped();
+        AutoRoute full = k.all().get(0);
+        AutoRoute quick = k.all().get(k.all().size() - 1);
+        assertEquals(KineticRoutes.SHORT_ROUTE_1, quick.id());
+        for (ParkSide side : ParkSide.values()) {
+            AutoRoute a = k.withParkSide(full, side);
+            AutoRoute b = k.withParkSide(quick, side);
+            double end = b.analyze().totalSeconds();
+            System.out.printf("short route 1, park %s: %.2f s, full %.2f s%n", side, end, a.analyze().totalSeconds());
+            assertTrue("ends at " + end, end <= GameRules.AUTO_DURATION_SEC - 1.0);
+            assertEquals("the same shots", a.analyze().pollenShot(), b.analyze().pollenShot());
+            assertEquals(0.0, a.analyze().endPose().distanceTo(b.analyze().endPose()), 0.01);
+        }
     }
 
     @Test

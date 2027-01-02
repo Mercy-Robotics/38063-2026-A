@@ -159,8 +159,9 @@ Only when you redo the shot table (`Shooter.SHOT_TABLE`, rows `{range in, speed 
 ## Auto Builder
 
 "Kinetic Auto Routes" runs the 12 routes from the files in `TeamCode/src/main/assets/kinetic`, which you edit on Kinetic's **Auto Builder** page. "Auto Route Picker" still runs the Java routes. A Java route is removed only after its Kinetic version has passed on the robot.
+It has one more: **route 13**, `SHORT: SHOOT 4, SIDE FLOWER, SHOOT 4, PARK`. That is route 1 without the rear FLOWER: the same AUTO points, a planned end at 23.1 s instead of 30.3 s, but no 4 POLLEN for TELEOP. As with route 1, a partner stays out of our LOADING ZONE until we have parked. The robot decides which one stays (box **D24** in [`ROBOT-DAY.md`](ROBOT-DAY.md)).
 
-- **Names:** `R04 ...` is route 4. `... other park` parks at the corner end. `R05 no tip` holds the steps for when no tip was seen.
+- **Names:** `R04 ...` is route 4, `R01S ...` is route 13. `... other park` parks at the corner end. `R05 no tip` holds the steps for when no tip was seen.
 - **Draw for RED.** The robot turns the paths for BLUE. Edits count from the next INIT.
 - **Speeds** are in each path's constraints. The robot also slows by itself where mecanum wheels cannot go that fast (sideways, diagonal, turning).
 - **Named commands** work where the path before them ends and use the live tunables (shovel, intake, shooting):
