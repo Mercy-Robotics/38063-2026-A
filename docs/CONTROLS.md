@@ -72,6 +72,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 | Y (hold) | Either | Indexer (feeder) runs slowly **backward**: clears a jam. Also cancels auto-score. | `Controls.UNJAM_INDEXER_BUTTON`, `Shooter.FEEDER_REVERSE_POWER` |
 | B (hold) | Either | Flywheel runs slowly **backward**: clears a jam. Brakes when you let go. Also cancels auto-score. | `Controls.UNJAM_SHOOTER_BUTTON`, `Shooter.FLYWHEEL_UNJAM_POWER` |
 | A (hold) | Either | Intake roller runs **backward**: pushes a POLLEN out of the front. | `Controls.REVERSE_INTAKE_BUTTON`, `IntakePower.ROLLER_REVERSE_POWER` |
+| RS (hold) | 1 | Only while `>>> ALLIANCE NOT CHOSEN <<<` shows: hold it with D-pad left (RED) or right (BLUE) for 0.5 s. See below. | `Controls.ALLIANCE_HOLD_BUTTON` |
 
 - **Shovel left out by AUTO:** the screen says `SHOVEL OUT from AUTO`. Drive straight back about 8 in: then it stows. RT and D-pad down wait until it is stowed.
 - **`ODOMETRY LOST: no assists until next INIT`** (one long rumble): the Pinpoint gave 5 bad readings in a row, or 6 of 20, the rule AUTO uses. RT auto-score, the FLOWER collect, park assist and View are off until STOP and INIT. Driving and shooting by hand (D-pad up) still work. A Pinpoint restart that moves the position only a little can go unseen.

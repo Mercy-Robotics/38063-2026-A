@@ -190,8 +190,7 @@ public final class ControllerBindings {
         t.play("HEADING_RESET_BUTTON", Controls.HEADING_RESET_BUTTON, Pad.ONE, Mode.HOLD,
                 headingReset(),
                 "Only when no automatic feature runs.");
-        t.play("ALLIANCE_HOLD_BUTTON", Controls.ALLIANCE_HOLD_BUTTON, Pad.ONE, Mode.HOLD, "With D-pad left / right: alliance, if NOT CHOSEN",
-                "Only while `ALLIANCE NOT CHOSEN` shows: hold both for 0.5 s. D-pad left RED, right BLUE.");
+        t.play("ALLIANCE_HOLD_BUTTON", Controls.ALLIANCE_HOLD_BUTTON, Pad.ONE, Mode.HOLD, "With D-pad: missing alliance", "");
         jamAndReverse(t, "");
         t.init("ALLIANCE_RED_BUTTON", Controls.ALLIANCE_RED_BUTTON, "Alliance RED", "The gamepad light shows the alliance.");
         t.init("ALLIANCE_BLUE_BUTTON", Controls.ALLIANCE_BLUE_BUTTON, "Alliance BLUE", "The gamepad light shows the alliance.");
