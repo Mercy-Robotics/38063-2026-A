@@ -109,8 +109,8 @@ final class AutoPages {
         flow(b, "<span class=\"cap\">" + esc(buttonName(Controls.MENU_PARK_SIDE_BUTTON)) + "</span> park LEFT / RIGHT (as you see it): the <span class=\"ds\">Park</span> line.");
         flow(b, "Place the robot as the <span class=\"ds\">Start</span> line says. Hands off.");
         flow(b, "<span class=\"ds\">Gyro: OK</span> and <span class=\"ds\">&gt;&gt;&gt; READY</span>: stand back, PLAY.");
-        b.append("</ol>\n<p class=\"if\"><span class=\"ds\">&gt;&gt;&gt; REFUSED</span>: the robot will not move. Fix the reason or pick another route.</p>\n");
-        b.append("<p class=\"if\"><b>Check the color before PLAY every time.</b> After a restart it asks for the alliance. Without a restart it opens on the last match's alliance.</p>\n");
+        b.append("</ol>\n<p class=\"if\"><span class=\"ds\">&gt;&gt;&gt; REFUSED</span>: the robot will not move. Fix the reason or pick another route."
+                + "<br><b>Check the color before PLAY every time.</b> After a restart it asks for the alliance. Without a restart it opens on the last match's alliance.</p>\n");
         b.append("<h2>Which Route in the Set</h2>\n<ul class=\"tips\">\n");
         // FLOWERS named for RED (BLUE turns the field half a turn)
         AutoRoute flower1 = RouteCatalog.byId(FlowerRoutes.FLOWER_COLLECT_PARK);
