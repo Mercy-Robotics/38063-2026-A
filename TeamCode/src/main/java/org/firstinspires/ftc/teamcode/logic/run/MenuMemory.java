@@ -22,7 +22,7 @@ public final class MenuMemory {
         parkSide = picker.parkSideToRemember();
     }
 
-    /** Opens {@code picker} on the kept choice; false (picker unchanged) if nothing is kept or the route is no longer in its list. */
+    /** Opens {@code picker} on the kept choice; false if nothing is kept (picker unchanged) or the route is not in its list (only the alliance is kept). */
     public static synchronized boolean restoreInto(RoutePicker picker) {
         return routeId != null && picker.restore(routeId, alliance, parkSide);
     }

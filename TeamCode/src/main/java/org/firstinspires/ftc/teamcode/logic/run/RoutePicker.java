@@ -506,7 +506,7 @@ public final class RoutePicker {
 
     /**
      * Opens on the menu of the last INIT ({@link MenuMemory}). A park side still being checked is put in later ({@link #buttons},
-     * {@link #finishRestore}). False (nothing changed) if there is no route with that id.
+     * {@link #finishRestore}). False if there is no route with that id: only the alliance is kept then.
      */
     public boolean restore(String routeId, Alliance alliance, ParkSide side) {
         for (int i = 0; i < routes.size(); i++) {
@@ -520,6 +520,7 @@ public final class RoutePicker {
                 return true;
             }
         }
+        setAlliance(alliance);      // "Kinetic Auto Routes" has a route more: RED here would run RED from the BLUE start
         return false;
     }
 

@@ -190,7 +190,7 @@ public class AutoRoutePicker extends OpMode {
         picker.warmUpInBackground();          // the other park side takes 2.5 s: a STOP during it in init_loop restarted the app
         // Open on the last INIT's choice: a menu back on RED once ran RED on BLUE.
         String kept = MenuMemory.describe();
-        ActionLog.log(MenuMemory.restoreInto(picker) ? "menu restored from the last INIT: " + kept : "menu opens fresh (kept: " + kept + ")");
+        ActionLog.log(MenuMemory.restoreInto(picker) ? "menu restored from the last INIT: " + kept : "menu opens on route 1, " + picker.alliance() + " (last INIT: " + kept + ")");
         startCheck = new StartAllianceCheck(new TagPoseSolver(new FieldModel(), TagPoseSolver.Config.fromConstants()));
         menuSync = new RouteMenuSync(routes());
         String fromLaptop = menuSync.adoptLaptopPick(picker);

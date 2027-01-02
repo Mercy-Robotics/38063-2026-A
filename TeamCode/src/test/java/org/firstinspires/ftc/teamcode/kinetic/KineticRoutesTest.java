@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.kinetic;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -17,6 +18,7 @@ import com.kinetic.core.AssetProvider;
 import com.kinetic.core.AutoFiles;
 
 import org.firstinspires.ftc.teamcode.config.GameRules;
+import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.geometry.Angles;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.routes.AutoRoute;
@@ -25,6 +27,8 @@ import org.firstinspires.ftc.teamcode.logic.routes.ParkSide;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteAnalysis;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
 import org.firstinspires.ftc.teamcode.logic.routes.Step;
+import org.firstinspires.ftc.teamcode.logic.run.MenuMemory;
+import org.firstinspires.ftc.teamcode.logic.run.RoutePicker;
 import org.junit.Test;
 
 /** The Java routes, written as Auto Builder files and read back, are the same routes. */
@@ -112,6 +116,24 @@ public class KineticRoutesTest {
             assertTrue("ends at " + end, end <= GameRules.AUTO_DURATION_SEC - 1.0);
             assertEquals("the same shots", a.analyze().pollenShot(), b.analyze().pollenShot());
             assertEquals(0.0, a.analyze().endPose().distanceTo(b.analyze().endPose()), 0.01);
+        }
+    }
+
+    /** Route 13 on BLUE in "Kinetic Auto Routes", then "Auto Route Picker", which has no route 13: still BLUE, from the same start tile. */
+    @Test
+    public void theMenuStaysBlueAfterTheShortRoute1() {
+        try {
+            RoutePicker kinetic = new RoutePicker(shipped().all(), Alliance.RED);
+            kinetic.select(shipped().all().size() - 1);
+            kinetic.setAlliance(Alliance.BLUE);
+            assertEquals(KineticRoutes.SHORT_ROUTE_1, kinetic.choice().route.id());
+            MenuMemory.remember(kinetic);
+            RoutePicker java = new RoutePicker(RouteCatalog.all(), Alliance.RED);
+            assertFalse(MenuMemory.restoreInto(java));
+            assertEquals(Alliance.BLUE, java.alliance());
+            assertEquals(kinetic.choice().route.startTile(), java.choice().route.startTile());
+        } finally {
+            MenuMemory.clear();
         }
     }
 
