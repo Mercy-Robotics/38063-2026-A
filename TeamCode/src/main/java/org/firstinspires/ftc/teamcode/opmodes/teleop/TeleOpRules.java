@@ -3,8 +3,10 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop;
 import java.util.function.BooleanSupplier;
 
 import org.firstinspires.ftc.teamcode.config.Button;
+import org.firstinspires.ftc.teamcode.config.Controls;
 import org.firstinspires.ftc.teamcode.logic.driving.FieldCentric;
 import org.firstinspires.ftc.teamcode.logic.driving.FlowerAssist;
+import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.geometry.Pose2;
 import org.firstinspires.ftc.teamcode.logic.position.FieldPoseEstimator;
 import org.firstinspires.ftc.teamcode.logic.shooting.AutoShootController;
@@ -12,6 +14,14 @@ import org.firstinspires.ftc.teamcode.logic.shooting.AutoShootController;
 /** BioBuzzRobot's small rules without hardware, so unit tests can check them. Sticks are {forward, strafe (+ = left), turn (+ = ccw), push}. */
 final class TeleOpRules {
     private TeleOpRules() {
+    }
+
+    // ---- alliance
+
+    /** Top of the INIT screen while nobody chose the alliance. PLAY still works: a team must be able to drive. */
+    static String[] allianceNotChosen(Alliance used) {
+        return new String[]{">>> ALLIANCE NOT CHOSEN <<<", "PLAY now drives as " + used,
+                Controls.ALLIANCE_RED_BUTTON.label() + ": RED, " + Controls.ALLIANCE_BLUE_BUTTON.label() + ": BLUE"};
     }
 
     // ---- sticks

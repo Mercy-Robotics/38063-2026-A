@@ -132,6 +132,8 @@ public class BioBuzzRobot extends OpMode {
 
     // ---- driver
     private Alliance alliance = Alliance.RED;
+    /** False = nobody chose: no auto saved one and no press. INIT says so; PLAY still works, as RED. */
+    private boolean allianceChosen;
     private final StartChoice startChoice = new StartChoice();
     private final ButtonPress startPress = new ButtonPress(true);   // held when INIT begins = needs a release first
     private boolean fieldCentric = BioBuzzConstants.Driving.FIELD_CENTRIC_START;
@@ -230,10 +232,9 @@ public class BioBuzzRobot extends OpMode {
         // If a recent OpMode saved its pose, start with the same alliance.
         PoseStore.Snapshot snap = PoseStore.load(System.nanoTime(), AutoAimSettings.Positioning.POSE_CARRYOVER_MAX_AGE_SEC);
         if (snap != null) {
-            alliance = snap.alliance;
+            chooseAlliance(snap.alliance);
         }
         updateStartChoice();
-        OpModeSetup.showAlliance(gamepad1, alliance);
         // The INIT screen shows only what the drive team acts on; the rest is in the match log.
         ActionLog.log("drive: " + driveNote + "; camera: " + visionNote);
         for (String w : constantsReport.warnings) {
@@ -255,15 +256,13 @@ public class BioBuzzRobot extends OpMode {
     public void init_loop() {
         DashboardHooks.loopTick();
         readDriveMode();                      // a Drive mode card click counts
-        if (GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_RED_BUTTON) && alliance != Alliance.RED) {
-            alliance = Alliance.RED;
-            OpModeSetup.showAlliance(gamepad1, alliance);
-        } else if (GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_BLUE_BUTTON) && alliance != Alliance.BLUE) {
-            alliance = Alliance.BLUE;
-            OpModeSetup.showAlliance(gamepad1, alliance);
+        if (GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_RED_BUTTON)) {
+            chooseAlliance(Alliance.RED);
+        } else if (GamepadButtons.pressed(gamepad1, Controls.ALLIANCE_BLUE_BUTTON)) {
+            chooseAlliance(Alliance.BLUE);
         }
         updateStartChoice();
-        light.show(LightPattern.init(alliance, true), System.nanoTime() / 1.0e9);
+        light.show(LightPattern.init(alliance, allianceChosen), System.nanoTime() / 1.0e9);
         // Before PLAY the shoot button steps through the start choices.
         if (startPress.pressed(GamepadButtons.pressed(gamepad1, Controls.SHOOT_BUTTON))) {
             startChoice.next();
@@ -276,8 +275,23 @@ public class BioBuzzRobot extends OpMode {
         initScreen();
     }
 
+    /** An auto's saved alliance or the driver's press. The gamepad light stays off this color until then. */
+    private void chooseAlliance(Alliance chosen) {
+        if (allianceChosen && alliance == chosen) {
+            return;
+        }
+        alliance = chosen;
+        allianceChosen = true;
+        OpModeSetup.showAlliance(gamepad1, alliance);
+    }
+
     /** The INIT screen: alerts first, then the alliance and the start choice. */
     private void initScreen() {
+        if (!allianceChosen) {
+            for (String line : TeleOpRules.allianceNotChosen(alliance)) {
+                telemetry.addLine(line);
+            }
+        }
         if (!launcher.hasGate()) {
             telemetry.addLine("NO GATE SERVO (port 4)");
         }
@@ -305,9 +319,11 @@ public class BioBuzzRobot extends OpMode {
             telemetry.addLine(DiagnosticsSettings.KINETIC_LINK_ON_LINE);
         }
         telemetry.addLine(BioBuzzConstants.Shovel.screenLine());
-        Alliance other = alliance.opposite();
-        telemetry.addLine(alliance + " alliance; "
-                + (other == Alliance.RED ? Controls.ALLIANCE_RED_BUTTON : Controls.ALLIANCE_BLUE_BUTTON).label() + ": " + other);
+        if (allianceChosen) {
+            Alliance other = alliance.opposite();
+            telemetry.addLine(alliance + " alliance; "
+                    + (other == Alliance.RED ? Controls.ALLIANCE_RED_BUTTON : Controls.ALLIANCE_BLUE_BUTTON).label() + ": " + other);
+        }
         telemetry.addLine("Start: " + startChoice.screenText() + "; " + Controls.SHOOT_BUTTON.shortLabel() + ": next");
     }
 
@@ -328,7 +344,7 @@ public class BioBuzzRobot extends OpMode {
     public void start() {
         startNanos = System.nanoTime();
         DashboardHooks.headingResetClicked();   // a click during INIT does nothing, like the button
-        ActionLog.start("BioBuzzRobot: PLAY, " + alliance);
+        ActionLog.start("BioBuzzRobot: PLAY, " + alliance + (allianceChosen ? "" : " (NOT CHOSEN)"));
         tracker = new HiveTracker(field, alliance, HiveTracker.Config.fromConstants());
         AutoShootController.Config cc = AutoShootController.Config.fromConstants();
         // Fused: the camera steers whenever it sees the UP cell; with a known field pose the planner drives to the arc first.

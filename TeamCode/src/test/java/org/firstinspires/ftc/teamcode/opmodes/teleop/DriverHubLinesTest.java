@@ -10,6 +10,7 @@ import org.junit.Test;
 import org.firstinspires.ftc.teamcode.config.Button;
 import org.firstinspires.ftc.teamcode.config.Controls;
 import org.firstinspires.ftc.teamcode.config.DiagnosticsSettings;
+import org.firstinspires.ftc.teamcode.logic.field.Alliance;
 import org.firstinspires.ftc.teamcode.logic.field.Side;
 import org.firstinspires.ftc.teamcode.logic.position.StartChoice;
 import org.firstinspires.ftc.teamcode.logic.routes.HiveFill;
@@ -53,6 +54,11 @@ public class DriverHubLinesTest {
         fits(BioBuzzRobot.SHOVEL_STUCK_LINE);
         fits(BioBuzzRobot.STICKS_LOST_LINE);
         fits(ManualTeleOp.shovelFromAutoLine());
+        for (Alliance a : Alliance.values()) {
+            for (String line : TeleOpRules.allianceNotChosen(a)) {
+                fits(line);
+            }
+        }
         fits(DiagnosticsSettings.KINETIC_LINK_ON_LINE);
         for (String line : ScreenText.wrap(HeadingStatus.warning(true, true, false, Controls.HEADING_RESET_BUTTON, 0.5))) {
             fits(line);

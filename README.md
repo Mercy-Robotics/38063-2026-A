@@ -91,7 +91,7 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
 6. Connect gamepad 1: press **Menu and A** together.
    A second person's gamepad 2 (optional): press **Menu and B** together. Never press Menu and A on the second pad: it takes over driving.
    Logitech gamepad: the light next to **MODE** must be off.
-7. "BioBuzzRobot": press **D-pad left** (RED) or **D-pad right** (BLUE) during INIT. The gamepad light shows the alliance.
+7. "BioBuzzRobot": press **D-pad left** (RED) or **D-pad right** (BLUE) during INIT. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<` stays on the screen until an auto saved one or you press. PLAY still works then, but as RED: aiming, FLOWER collect and park use RED's side.
 8. Press STOP before you choose the auto.
 
 ### Choosing the auto
@@ -117,7 +117,7 @@ Step 1 in the pit, with no POLLEN in the robot. Steps 2 to 8 at the field, about
 
 ### After the auto
 
-When AUTO ends, the Driver Station has already picked **"BioBuzzRobot"**. Press INIT and check the alliance (D-pad left = RED, D-pad right = BLUE).
+When AUTO ends, the Driver Station has already picked **"BioBuzzRobot"**. Press INIT and check the alliance (D-pad left = RED, D-pad right = BLUE). If it says `ALLIANCE NOT CHOSEN` (the app restarted, or no auto ran), press one of them before PLAY.
 The `Start` line should say AUTO (where the auto ended): if an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen.
 RT steps through the choices (the order is NONE, AUTO, START PLACE; the `Start` line shows the choice).
 `START PLACE` = the robot in the middle of tile C1, front on the audience wall (BLUE: tile D6, front on the rear wall). If the robot was moved after the auto, choose NONE: the camera finds the position. Then PLAY.

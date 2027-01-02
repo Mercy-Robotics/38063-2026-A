@@ -51,7 +51,7 @@ Gamepad 2 is optional. It can do everything in the "Either" rows, so one person 
 
 | Control | What it does | Setting |
 |---|---|---|
-| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
+| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. `>>> ALLIANCE NOT CHOSEN <<<`: no auto saved one in the last 5 minutes; PLAY still works, as RED. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
 | RT (press) | Next start pose. NONE: the camera finds the position. AUTO: where the autonomous ended. START PLACE: the robot stands exactly on the start place. If an autonomous ended (or was stopped) less than 30 s ago, AUTO is already chosen. If the robot was moved since, press RT until the screen says NONE (the order is NONE, AUTO, START PLACE). | `Controls.SHOOT_BUTTON`, `AutoAimSettings.Positioning.START_CARRYOVER_MAX_AGE_SEC` |
 
 **After PLAY:**

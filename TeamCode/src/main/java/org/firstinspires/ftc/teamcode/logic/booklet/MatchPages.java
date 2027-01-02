@@ -51,7 +51,7 @@ final class MatchPages {
         // PROBLEM lines are only on the auto's screen: INIT of BioBuzzRobot clears them
         tick(b, "`PROBLEM` line? Photo the screen first (the hub log keeps it too)");
         tick(b, "INIT **\"BioBuzzRobot\"** (already picked)");
-        tick(b, "Check the alliance light");
+        tick(b, "Check the alliance. `NOT CHOSEN`: press **" + red + "** or **" + blue + "**");
         tick(b, "`Start` line says AUTO (**" + shoot + "** to change), then PLAY");
         b.append("</ul>\n</div>\n");
         b.append("<div class=\"card\"><h2>TeleOp</h2>\n<ul class=\"keys\">\n");
