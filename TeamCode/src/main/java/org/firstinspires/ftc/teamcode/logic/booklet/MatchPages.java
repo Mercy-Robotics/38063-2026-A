@@ -41,8 +41,8 @@ final class MatchPages {
                 "STOP, then pick the auto (the Choosing the Auto page)");
         b.append("<div class=\"card\"><h2>Auto</h2>\n<ul class=\"ticks\">\n");
         tick(b, "INIT **\"Auto Route Picker\"** (30 s timer ON)");
-        // the picker reopens on its last alliance (MenuMemory), RED after an app restart; the BioBuzzRobot alliance does not carry over
-        tick(b, "Alliance: **" + red + "** RED, **" + blue + "** BLUE (opens on the last one)");
+        // the picker reopens on its last alliance (MenuMemory) and asks for one after an app restart; the BioBuzzRobot alliance does not carry over
+        tick(b, "Alliance: **" + red + "** RED, **" + blue + "** BLUE (after a restart it asks)");
         tick(b, "Pick the route");
         tick(b, "`Park` line: the agreed end (**" + buttonName(Controls.MENU_PARK_SIDE_BUTTON) + "** = other end). Partner parks after us (TEAM ROUTES: as agreed)");
         tick(b, "Place the robot as the `Start` line says, then **hands off**");

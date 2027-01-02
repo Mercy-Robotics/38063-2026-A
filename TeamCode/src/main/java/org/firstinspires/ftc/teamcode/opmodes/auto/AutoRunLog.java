@@ -65,14 +65,15 @@ final class AutoRunLog {
     /** Status line in INIT: the route, the alliance and READY or REFUSED. Built only when one of them changes. */
     void menuStatus(RoutePicker picker, VisionFrame.Status camera, boolean odometryOk, int warnings) {
         DashboardHooks.send(() -> {
-            String menu = picker.routeIndex() + "/" + picker.alliance() + "/" + picker.parkSide() + "/" + camera + "/" + odometryOk;
+            String menu = picker.routeIndex() + "/" + picker.alliance() + "/" + picker.parkSide() + "/" + camera + "/" + odometryOk
+                    + "/" + picker.mustPickAlliance() + "/" + picker.mustPickRoute();
             if (menu.equals(shownMenu)) {
                 return;
             }
             shownMenu = menu;
             boolean ready = odometryOk && picker.readiness(camera).canStart();
             DashboardHooks.status(ready && warnings == 0 ? "ok" : "warn",
-                    picker.choice().menuName + " (" + picker.alliance() + "): " + (ready ? "READY" : "REFUSED, see DS")
+                    picker.choice().menuName + " (" + (picker.mustPickAlliance() ? "no alliance" : picker.alliance()) + "): " + (ready ? "READY" : "REFUSED, see DS")
                             + (warnings == 0 ? "" : ", " + warnings + " constant warnings"));
         });
     }

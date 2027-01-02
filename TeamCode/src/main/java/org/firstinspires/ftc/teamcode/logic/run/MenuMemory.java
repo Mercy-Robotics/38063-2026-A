@@ -18,7 +18,7 @@ public final class MenuMemory {
 
     /** Call every INIT loop and at PLAY. */
     public static synchronized void remember(RoutePicker picker) {
-        alliance = picker.alliance();
+        alliance = picker.mustPickAlliance() ? null : picker.alliance();
         if (picker.mustPickRoute()) {
             return;                 // keep the route that is not in this program: the next INIT must ask again
         }
@@ -27,14 +27,20 @@ public final class MenuMemory {
         parkSide = picker.parkSideToRemember();
     }
 
-    /** Opens {@code picker} on the kept choice; false if nothing is kept (picker unchanged) or the route is not in its list (the alliance is kept, a route must be picked). */
+    /**
+     * Opens {@code picker} on the kept choice; false if nothing is kept or the route is not in its list
+     * (the alliance is kept, a route must be picked). Without a kept alliance the picker asks for one.
+     */
     public static synchronized boolean restoreInto(RoutePicker picker) {
+        if (alliance == null) {
+            picker.askForAlliance();        // RED by itself once made the robot run RED from the BLUE start
+        }
         return routeId != null && picker.restore(routeId, menuNumber, alliance, parkSide);
     }
 
     /** "FLOWER_COLLECT_PARK, BLUE, park LEFT", or "nothing" before the first INIT (for the Act log). */
     public static synchronized String describe() {
-        return routeId == null ? "nothing" : routeId + ", " + alliance + ", park " + parkSide;
+        return routeId == null ? "nothing" : routeId + ", " + (alliance == null ? "no alliance chosen" : alliance) + ", park " + parkSide;
     }
 
     /** Forgets the kept choice (as after an app restart). */

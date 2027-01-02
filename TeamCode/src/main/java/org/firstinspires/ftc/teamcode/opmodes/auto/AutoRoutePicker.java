@@ -55,7 +55,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Shovel;
 /**
  * The autonomous OpMode. In INIT, gamepad 1 picks the set, the route, the alliance and the park side (buttons: {@code Controls}); PLAY
  * runs it. REFUSED (the robot stays still): a route with a checker ERROR, a tip-waiting route without the Limelight, and every route
- * while the Pinpoint is not READY or while the last INIT's route is not in this program and none was picked.
+ * while the Pinpoint is not READY or while the last INIT's route is not in this program and none was picked,
+ * and until RED or BLUE was pressed once after the robot app started.
  */
 @Autonomous(name = "Auto Route Picker", group = "2 Autonomous", preselectTeleOp = "BioBuzzRobot")
 public class AutoRoutePicker extends OpMode {
@@ -220,7 +221,7 @@ public class AutoRoutePicker extends OpMode {
             ActionLog.log("menu ready " + picker.warmUpMs() + " ms" + (picker.warmUpError().isEmpty() ? "" : " (warm-up stopped: " + picker.warmUpError() + ")"));
         }
         ActionLog.gamepad("gamepad1", gamepad1);
-        ActionLog.change("menu", picker.choice().route.id() + ", " + picker.alliance() + ", park " + picker.parkSide());
+        ActionLog.change("menu", picker.choice().route.id() + ", " + (picker.mustPickAlliance() ? "no alliance chosen" : picker.alliance()) + ", park " + picker.parkSide());
         if (picker.alliance() != shownAlliance) {
             showAllianceColor();
         }
@@ -234,7 +235,7 @@ public class AutoRoutePicker extends OpMode {
         }
         String startWarning;
         try {
-            startWarning = startCheck.update(frame, picker.choice().route.startPose(), picker.alliance());
+            startWarning = picker.mustPickAlliance() ? null : startCheck.update(frame, picker.choice().route.startPose(), picker.alliance());
         } catch (RuntimeException e) {
             startWarning = null;              // the check is only a warning
         }
@@ -562,6 +563,9 @@ public class AutoRoutePicker extends OpMode {
 
     /** Lights the gamepad light bar in the alliance color. */
     private void showAllianceColor() {
+        if (picker.mustPickAlliance()) {
+            return;
+        }
         shownAlliance = picker.alliance();
         OpModeSetup.showAlliance(gamepad1, shownAlliance);
     }

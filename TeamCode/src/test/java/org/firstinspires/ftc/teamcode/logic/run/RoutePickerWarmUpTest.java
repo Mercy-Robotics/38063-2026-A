@@ -18,6 +18,7 @@ import org.firstinspires.ftc.teamcode.logic.routes.FlowerRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.ParkSide;
 import org.firstinspires.ftc.teamcode.logic.routes.PartnerTeamRoutes;
 import org.firstinspires.ftc.teamcode.logic.routes.RouteCatalog;
+import org.firstinspires.ftc.teamcode.logic.text.ScreenText;
 import org.firstinspires.ftc.teamcode.logic.vision.VisionFrame;
 
 /** The other park sides are built on their own thread (a STOP during that build once hung the app), and the next INIT keeps the last menu. */
@@ -144,13 +145,15 @@ public class RoutePickerWarmUpTest {
 
     /** Nothing kept yet (the first INIT after an app start), or a kept route not in the list (the alliance is kept, a route must be picked). */
     @Test
-    public void nothingKeptLeavesThePickerAsBuiltAndAnUnknownRouteKeepsTheAlliance() {
+    public void anUnknownRouteKeepsTheAllianceAndAsksForARoute() {
         RoutePicker p = new RoutePicker(RouteCatalog.all(), Alliance.RED);
         int opened = p.routeIndex();
         assertFalse("nothing kept", MenuMemory.restoreInto(p));
         assertEquals("nothing", MenuMemory.describe());
         assertEquals(Alliance.RED, p.alliance());
-        assertTrue("nothing kept: as always", p.readiness(OK).canStart());
+        assertFalse("nothing kept: it asks for the alliance", p.readiness(OK).canStart());
+        pressAlliance(p, Alliance.RED);
+        assertTrue(p.readiness(OK).canStart());
         assertFalse("not in the catalog", p.restore("NO_SUCH_ROUTE", 99, Alliance.BLUE, ParkSide.LEFT));
         assertEquals(opened, p.routeIndex());
         assertEquals(Alliance.BLUE, p.alliance());
@@ -165,6 +168,48 @@ public class RoutePickerWarmUpTest {
         RoutePicker small = new RoutePicker(one, Alliance.RED);
         assertFalse("the kept route is not in this list", MenuMemory.restoreInto(small));
         assertEquals(Alliance.BLUE, small.alliance());
+    }
+
+    /** After an app restart: nothing runs until RED or BLUE is pressed on the gamepad; STOP and INIT then keep it. */
+    @Test
+    public void afterAnAppRestartTheAllianceMustBeChosen() {
+        for (Alliance a : Alliance.values()) {
+            MenuMemory.clear();
+            for (int init = 1; init <= 2; init++) {          // INIT, STOP, INIT without a choice: it asks again
+                RoutePicker p = new RoutePicker(RouteCatalog.all(), Alliance.RED);
+                MenuMemory.restoreInto(p);
+                p.setAlliance(Alliance.BLUE);                // the laptop's value is no choice
+                p.select(menuIndex(FlowerRoutes.PARTNER_FLOWER_PARK));
+                pressParkSide(p);
+                MenuMemory.remember(p);
+                assertEquals("choose your alliance", p.readiness(OK).shortRefusal);
+                List<String> screen = p.screen(OK, null);
+                assertEquals(">>> CHOOSE YOUR ALLIANCE", screen.get(0));
+                assertEquals("D-pad left: RED, D-pad right: BLUE", screen.get(1));
+                assertTrue(p.screen(OK, "NO DRIVE").contains(">>> CHOOSE YOUR ALLIANCE"));
+                for (String line : screen) {
+                    assertTrue(line, line.length() <= ScreenText.MAX && !line.startsWith("Start") && !line.contains("READY"));
+                }
+            }
+            RoutePicker p = new RoutePicker(RouteCatalog.all(), Alliance.RED);
+            assertTrue("the route is kept", MenuMemory.restoreInto(p));
+            assertEquals(FlowerRoutes.PARTNER_FLOWER_PARK, p.choice().route.id());
+            pressAlliance(p, a.opposite());
+            pressAlliance(p, a);                             // can be changed until PLAY
+            MenuMemory.remember(p);
+            assertTrue(p.readiness(OK).canStart());
+            assertTrue(p.screen(OK, null).toString(), p.screen(OK, null).toString().contains(a + " alliance"));
+
+            RoutePicker next = new RoutePicker(RouteCatalog.all(), a.opposite());
+            assertTrue(MenuMemory.restoreInto(next));
+            assertEquals(a, next.alliance());
+            assertTrue("STOP and INIT keep the choice", next.readiness(OK).canStart());
+        }
+    }
+
+    private static void pressAlliance(RoutePicker p, Alliance a) {
+        p.buttons(false, false, false, false, a == Alliance.RED, a == Alliance.BLUE, false);
+        p.buttons(false, false, false, false, false, false, false);
     }
 
     /** A team route (fixed park) kept with BLUE: restored, its park stays fixed. */

@@ -144,7 +144,7 @@ The gate arm opens only while the robot stands still: during the wait for the HI
 |---|---|---|
 | LB / RB (press) | Previous / next set: SELF TIP (routes 1–2, 10), PARTNER TIP (3–5, 11), NO TIP (6), TEAM ROUTES (7–9, 12). Wraps round. Goes back to the route last chosen in that set. | `Controls.MENU_PREVIOUS_SET_BUTTON`, `MENU_NEXT_SET_BUTTON` |
 | D-pad up / down (press) | Previous / next route in the set. Wraps round inside the set. | `Controls.MENU_PREVIOUS_ROUTE_BUTTON`, `MENU_NEXT_ROUTE_BUTTON` |
-| D-pad left / right (press) | Choose RED / BLUE. The gamepad light shows the alliance. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
+| D-pad left / right (press) | Choose RED / BLUE. Needed once after the robot app starts (`>>> CHOOSE YOUR ALLIANCE`); can be changed until PLAY. The gamepad light shows the alliance. | `Controls.ALLIANCE_RED_BUTTON`, `ALLIANCE_BLUE_BUTTON` |
 | X (press) | Park at the other end of the LOADING ZONE: LEFT (corner end) or RIGHT (HIVE end), as the drive team sees it from behind its alliance wall. The `Park` line shows it. A side that fails the route check is not offered (the line says `not offered`; the match log says why). TEAM ROUTES keep the park agreed with the partner. | `Controls.MENU_PARK_SIDE_BUTTON` |
 
 ## "Shooter Tuner"

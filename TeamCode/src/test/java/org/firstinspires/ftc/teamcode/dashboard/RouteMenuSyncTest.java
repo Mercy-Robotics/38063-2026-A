@@ -192,6 +192,27 @@ public class RouteMenuSyncTest {
         assertEquals("BLUE", chip());
     }
 
+    /** After an app restart the robot writes no alliance to the chip, and the chip does not replace the press on the gamepad. */
+    @Test
+    public void theChipStaysEmptyUntilTheGamepadChooses() {
+        RoutePicker p = newPicker();
+        MenuMemory.restoreInto(p);
+        RouteMenuSync sync = new RouteMenuSync(routes);
+        sync.adoptLaptopPick(p);
+        sync.sync(p);
+        sync.sync(p);
+        assertEquals("", chip());
+        Kinetic.setAlliance("blue");
+        sync.sync(p);
+        assertEquals(Alliance.BLUE, p.alliance());
+        assertTrue(p.mustPickAlliance());
+        p.buttons(false, false, false, false, true, false, false);
+        sync.sync(p);
+        assertFalse(p.mustPickAlliance());
+        assertEquals(Alliance.RED, p.alliance());
+        assertEquals("RED", chip());
+    }
+
     /** A laptop pick, then competition mode on before INIT: nothing is taken, the picker keeps MenuMemory's choice. */
     @Test
     public void competitionModeTakesNothing() {

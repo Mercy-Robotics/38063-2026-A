@@ -118,14 +118,18 @@ public final class RouteMenuSync {
                 picker.setAlliance(Alliance.valueOf(dashAlliance));
             }
             lastRoute = ids[picker.routeIndex()];
-            lastAlliance = picker.alliance().name();
             Kinetic.put(ROUTE, lastRoute);
-            // the chip follows the robot in competition mode too (nothing is sent then, but the chip keeps it)
-            Kinetic.setAlliance(lastAlliance);
-            sentAlliance = lastAlliance;
             if (DashboardHooks.linkOn()) {   // in competition mode put() writes nothing
                 sentRoute = lastRoute;
             }
+            if (picker.mustPickAlliance()) { // no alliance and no start pose to show yet
+                lastAlliance = dashAlliance;
+                return;
+            }
+            lastAlliance = picker.alliance().name();
+            // the chip follows the robot in competition mode too (nothing is sent then, but the chip keeps it)
+            Kinetic.setAlliance(lastAlliance);
+            sentAlliance = lastAlliance;
             RoutePicker.Choice c = picker.choice();
             Kinetic.put("Auto/Set", picker.routeSet().title);
             Kinetic.put("Auto/Title", c.route.title());
